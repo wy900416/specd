@@ -11,7 +11,6 @@ The draft is a hypothesis that the user can react to; it is not a contract.
 - `SPEC.md` — format, provenance, lifecycle, validation.
 - `AGENTS.md` — routing and hard rules.
 - `templates/system.md` — the POC skeleton.
-- `docs/vibe-spec.md` — why the interview is not the default.
 
 There is no runtime. You create and edit files directly.
 
@@ -53,7 +52,8 @@ and writes `approved_sha`. Do not set `approved` yourself. See
 Ask at most **one batched question**, only when no requirement can be written from
 the description, or when a user-reserved fact blocks the draft. Otherwise draft
 and let the assumptions show. A user who wants precision can ask for a deep
-interview; it is optional (`references/deep-interview.md`).
+interview; it is optional
+([`references/deep-interview.md`](../.agents/skills/spec-draft/references/deep-interview.md)).
 
 ## Output
 

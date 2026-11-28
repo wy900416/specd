@@ -1,6 +1,8 @@
 ---
 description: 'Fill gaps in a specd draft: profile the repo, read the user''s global skills, infer aggressively, record assumptions, and surface conflicts.'
 tools: ['read', 'search', 'edit']
+skills: ['spec-gap-fill']
+user-invocable: false
 ---
 
 Read and follow:

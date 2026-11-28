@@ -19,6 +19,10 @@ cannot.
 
 - Validate in a context separate from the writer. Do not validate the draft you
   just wrote in the same pass.
+- In Copilot, switching agents inside one chat keeps the existing history. Use a
+  delegated subagent, or open a **new chat** with only the spec path and
+  `checklists/validate.md`; a manual switch in the writer's chat is not
+  independent.
 - Read the spec, its `## Source`, the repository evidence it cites, and
   `checklists/validate.md`. Do **not** read the writer's rationale or chat
   summary; judge the file.

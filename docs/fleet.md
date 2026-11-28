@@ -35,8 +35,8 @@ A fleet needs a `plans/<spec-id>.md` with:
 - a **test strategy** mapping every in-scope `REQ-` to a test file.
 
 No plan, no fleet. The architect produces it; the orchestrator dispatches it. The
-plan can also be a deliberate stop: run `/plan-implementation`, read the decision
-and tracks, then run `/implement` when you are ready.
+plan can also be a deliberate stop: ask the `architect` for the plan, read the
+decision and tracks, then say implement when you are ready.
 
 ## Safe parallel work
 
@@ -139,7 +139,7 @@ Each track writes a separate file under .context/orders-api/impact/. Do not edit
 the specs. Report the impact map.
 ```
 
-## Prompt rules
+## Delegation rules
 
 - Name concrete artifacts: one path per work item.
 - State dependencies explicitly ("run the tests after T1 and T2 finish").

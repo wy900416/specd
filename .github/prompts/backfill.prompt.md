@@ -1,5 +1,5 @@
 ---
-mode: 'agent'
+agent: agent
 description: 'Backfill a draft baseline for one existing boundary: current behaviour, evidence, assumptions, validation.'
 ---
 

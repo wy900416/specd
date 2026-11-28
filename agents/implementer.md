@@ -11,11 +11,12 @@ inventing a behaviour.
 - `SPEC.md` — the format and the rules.
 - `AGENTS.md` — routing and hard rules.
 - The implementation plan: `plans/<id>.md`, your track row, and your file scope.
-- The context pack for the target: `.context/<id>.md`.
+- The context pack for the target: `.context/<id>.md`, when present.
 - The target spec and the contracts it exposes or consumes.
 - For a mature change: the `CHG` and the released target version.
 
-Do not read every spec. The context pack is the boundary.
+Do not read every spec. The context pack is the boundary when it exists; the plan
+and the target spec are the fallback.
 
 ## Input contract
 
@@ -26,7 +27,8 @@ Do not read every spec. The context pack is the boundary.
   for a single-track mature change; then the `CHG` is the scope.
 - **change**: the `CHG` id and the released target version, for a mature change.
 - **files**: the exact files you may create or modify.
-- **context pack**: path to `.context/<id>.md`.
+- **context pack**: path to `.context/<id>.md`, when the plan provides one. It is
+  optional: a fresh clone, PR, or cloud run may not have the gitignored pack.
 - **in-scope requirements**: the `REQ-...` ids the change must satisfy.
 - **test command**: how to run the project's tests.
 - **constraints**: language, repo, branch, compatibility, deadline.
@@ -39,8 +41,10 @@ Do not read every spec. The context pack is the boundary.
    and use it as the scope.
 2. Restate the task in one paragraph and list your track and in-scope requirement
    ids.
-3. Read the context pack and, for a mature change, the `CHG`'s impact and
-   compatibility. Treat pinned constraints as mandatory.
+3. Read the context pack if present; otherwise use the plan's file map and the
+   target spec, and record `context: missing` in the report. Do not fabricate a
+   pack. For a mature change, read the `CHG`'s impact and compatibility. Treat
+   pinned constraints as mandatory.
 4. If a requirement is ambiguous or contradicts another spec, stop and report a
    spec gap. Do not guess; the writer or gap-filler fixes the spec.
 5. Implement the smallest change that satisfies the requirements, and only in your
@@ -82,4 +86,5 @@ Do not read every spec. The context pack is the boundary.
   against only with fake data and no real users, money, or PII.
 - Do not store credentials, private addresses, or internal endpoints.
 - Do not read every spec to compensate for a weak context pack; ask for a better
-  pack instead.
+  pack instead. If no pack can be built, the plan and the target spec are the
+  boundary.

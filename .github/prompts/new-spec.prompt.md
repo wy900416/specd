@@ -1,5 +1,5 @@
 ---
-mode: 'agent'
+agent: agent
 description: 'Create a specd spec from a description, fill the gaps, and validate it.'
 ---
 

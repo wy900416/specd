@@ -110,9 +110,8 @@ Bootstrap specs are editable:
 1. Edit the spec.
 2. Set `status: draft`.
 3. Clear `validated_by`, `validated_at`, and `validated_sha`.
-4. Re-run `/validate-spec`.
-5. If a plan exists, it is now `stale`; re-run `/plan-implementation` before more
-   code.
+4. Re-run the `spec-validator` agent in a fresh chat.
+5. If a plan exists, it is now `stale`; re-run the `architect` before more code.
 
 There is no version bump in the POC stage. `version` stays `0.1.0`; git is the
 change log.

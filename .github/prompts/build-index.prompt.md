@@ -1,5 +1,5 @@
 ---
-mode: 'agent'
+agent: agent
 description: 'Generate specs/INDEX.md from the spec front-matter once the graph is large enough to need it.'
 ---
 

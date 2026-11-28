@@ -6,12 +6,13 @@ first.
 
 ## 1. Produce the plan
 
-```text
-/plan-implementation specs/system/url-shortener.md
-```
+Ask the `architect` agent for the plan:
 
-The architect also writes `.context/url-shortener.md` (the bounded context pack).
-The plan lives at `plans/url-shortener.md` and contains:
+> Plan `specs/system/url-shortener.md`; do not implement yet.
+
+The architect also writes `.context/url-shortener.md` (the bounded context pack)
+when the environment can keep it. The plan lives at `plans/url-shortener.md` and
+contains:
 
 - **Decision:** build, build a slice, or wait;
 - **Architecture** and data flow;
@@ -27,11 +28,9 @@ changes, the plan is `stale` and must be re-planned.
 
 ## 2. Run the fleet
 
-```text
-/implement specs/system/url-shortener.md
-```
-
-Or, with `/fleet` in Copilot CLI/app:
+Say **implement**, or use `/fleet` in Copilot CLI/app. A single-track change can
+go straight to the `implementer`; a multi-track plan uses one implementer per
+track plus the verifier.
 
 ```text
 /fleet Implement plans/url-shortener.md.
@@ -46,8 +45,9 @@ If the plan has a setup track, run it first.
 After all finish, run `pnpm test` and report each REQ as pass/fail/blocked.
 ```
 
-Each track receives `.context/url-shortener.md` and its plan row. The verifier
-gets the `## Test Strategy` table as text, not the plan file.
+Each track receives `.context/url-shortener.md` when it exists, plus its plan row.
+If the pack is absent, the track uses the plan and the spec. The verifier gets the
+`## Test Strategy` table as text, not the plan file.
 
 ## 3. What runs in parallel
 
@@ -80,6 +80,6 @@ changes.
 
 ## Full rules
 
-Prompt patterns, unsafe parallel work, cost, and the verifier's independence are
+Delegation patterns, unsafe parallel work, cost, and the verifier's independence are
 in [`fleet.md`](fleet.md). The plan template is
 [`../templates/plan.md`](../templates/plan.md).

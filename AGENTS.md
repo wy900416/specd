@@ -37,9 +37,10 @@ Then:
 3. If the user wants quick feedback, a demo, or says the flow is slow, use the
    `spike` agent first. A spike skips validation, plan, and fleet.
 4. If the user asks to change an existing project, inspect the target spec:
-   - `approved` -> the mature lane: read `mature/README.md` and use `/change`;
+   - `approved` -> the mature lane: read `mature/README.md` and use the
+     `change-analyst` agent;
    - `draft` / `validated` -> edit the bootstrap spec and re-validate;
-   - no specs -> `/backfill` or `mature/docs/adoption.md`.
+   - no specs -> use the `backfiller` agent or `mature/docs/adoption.md`.
 5. Otherwise use the core path below: writer -> gap-filler -> validator, then
    architect -> implementer + verifier. If the runtime cannot spawn subagents,
    run draft -> gap-fill, then validate in a fresh session/context with only the
@@ -54,14 +55,16 @@ Then:
 | Draft | `spec-writer` | `specs/system/<id>.md`, draft |
 | Fill gaps | `gap-filler` | repo profile, assumptions, decisions, conflicts |
 | Validate | `spec-validator` | `## Validation`, `status: validated` |
-| Plan | `architect` | `plans/<id>.md` and `.context/<id>.md` |
+| Plan | `architect` | `plans/<id>.md` and, when the environment can keep it, `.context/<id>.md` |
 | Implement + write tests | `implementer` + `verifier` | code and conformance tests, disjoint files |
 | Run conformance | `verifier` | pass / fail / blocked per `REQ-`, plus acceptance tests |
 | Accept | user | uses the result against `## Acceptance`; accept -> promotion, revise -> draft |
 
-The validator gets the spec and the checklist, not the writer's rationale. The
-verifier gets the spec, its `## Acceptance`, and the Test Strategy table, not the
-plan or the implementer's summary.
+The validator gets the spec and the checklist, not the writer's rationale. Run it
+in a **fresh chat** or as a delegated subagent; switching agents in the same chat
+keeps the writer's history and breaks the gate. The verifier gets the spec, its
+`## Acceptance`, and the Test Strategy table, not the plan or the implementer's
+summary.
 
 ## Mature lane
 
@@ -142,8 +145,8 @@ Mature: `.agents/skills/spec-review`.
 ```text
 SPEC.md               format and lifecycle, normative
 AGENTS.md             this file
-.github/              Copilot instructions, agents, prompts
-.agents/skills/       skills
+.github/              Copilot instructions, path instructions, agents, prompt files
+.agents/skills/       skills; Copilot exposes them as slash commands
 agents/               role briefs
 checklists/           core: validate, context, plan, spike
 templates/            core: system, plan, spike
@@ -154,6 +157,12 @@ spikes/               timeboxed spike logs
 plans/                implementation plans
 changes/              mature-stage proposals only
 ```
+
+The VS Code Copilot harness, Copilot CLI, and Copilot app do not load
+`*.prompt.md` files; use an agent from `.github/agents/` or a skill slash command
+there. Visual Studio, JetBrains, and VS Code Local also load `.github/prompts/`.
+`.agents/skills/` is the cross-tool project skill location, so DSH, Codex, and
+other skills-aware agents read the same procedure.
 
 ## The loop in one line
 

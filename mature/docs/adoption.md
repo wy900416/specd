@@ -6,19 +6,19 @@ baseline. Bootstrap a baseline first, then every change goes through
 
 There are two paths. They can be combined.
 
-## Path A: guided backfill (`/backfill`)
+## Path A: guided backfill (the `backfiller` agent)
 
 Use it when the behaviour is discoverable from the repository.
 
 1. Pick **one boundary**: a service, a contract, or a flow with a high change
    frequency or a high blast radius. Do not start with the whole system.
-2. Run `/backfill <boundary>`. The `backfiller` agent reads the code, contracts,
+2. Select the `backfiller` agent with the boundary. It reads the code, contracts,
    tests, and docs, and writes a draft spec describing **current behaviour**, not
    desired behaviour. `## Source` records your backfill request; every requirement
    cites repository evidence.
 3. It marks every inferred requirement with evidence (`repo:<path>:<line>`) and
    every uncertainty in `## Assumptions`.
-4. Run `/validate-spec`. Fix mechanical findings.
+4. Select `spec-validator` in a fresh chat. Fix mechanical findings.
 5. A human reviews and approves the baseline: `stage: mature`, `status: approved`,
    `approved_by`, `approved_at`, `version: 1.0.0`; clear the `validated_*` fields,
    remove the validation block, and write `approved_sha`.

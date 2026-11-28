@@ -8,8 +8,11 @@ From an empty seed to a validated spec, then to code. For the reasoning, see
 
 - **Git.**
 - **One agent surface:**
-  - GitHub Copilot in VS Code (custom agents, prompt files, skills);
-  - GitHub Copilot CLI/app (custom agents, `/fleet`);
+  - GitHub Copilot in VS Code (custom agents and skills; the Local harness also
+    loads prompt files);
+  - GitHub Copilot CLI/app (custom agents and skills);
+  - Visual Studio 2026 or JetBrains (custom agents and prompt files; `AGENTS.md`
+    in both);
   - any agent that reads [`AGENTS.md`](../AGENTS.md) (DSH, Claude Code, Cursor).
 - **A shell** for the validator's canonical hash. Without one, the validator
   cannot bind a validation to the file.
@@ -33,13 +36,19 @@ Or click **Use this template** on GitHub and clone your copy.
 
 | Surface | What to do |
 |---|---|
-| VS Code + Copilot | Open the folder, open Copilot Chat, select the `specd` agent, and paste the description. If the picker does not show it, reload the window or run `/new-spec`. |
+| VS Code + Copilot | Open the folder, open Copilot Chat, select the `specd` agent, and paste the description. If the picker does not show it, reload the window and confirm `.github/agents/specd.agent.md` exists. |
 | Copilot CLI/app | Start in the folder and describe the product. Custom agents are in `.github/agents/`; `/fleet` is available for implementation. |
+| Visual Studio 2026 | Open the folder and select a `.github/agents/` agent, or run a `.github/prompts/` flow from the prompt picker. Custom instructions load. |
+| JetBrains | Open the folder and use a custom agent or the prompt menu. `AGENTS.md` and `.github/instructions/` load. |
+| VS Code Local | Select **Local** as the session target to run the prompt files. The Local harness is deprecated and removed by February 2027. |
 | Any other agent | Say: "Read `AGENTS.md` and follow `agents/orchestrator.md`." |
 
-Prompt files such as `/new-spec` are IDE surfaces. In Copilot CLI/app or another
-agent, describe the same step and name the agent. The full surface map, role list,
-and command reference are in [`agents.md`](agents.md).
+The VS Code Copilot harness, Copilot CLI, and Copilot app do not load
+`.github/prompts/`; use the agents and skills there (`/spike`, `/spec-draft`,
+`/spec-gap-fill`, `/spec-validate`, `/spec-context`, `/spec-review`). Visual
+Studio, JetBrains, and VS Code Local also load the prompt files, so the original
+`/spike`, `/new-spec`, and `/change` shortcuts remain available there. The full
+surface map, role list, and harness notes are in [`agents.md`](agents.md).
 
 ## 3. Describe the product
 
@@ -72,31 +81,25 @@ accept it at the first baseline.
 
 ## 5. Implement
 
-Say **implement**. The architect writes `plans/url-shortener.md` first, then the
-fleet implements the code and writes the conformance tests in parallel.
+Say **implement**. The `architect` agent writes `plans/url-shortener.md` first,
+then the implementer and the verifier work in parallel on disjoint files.
 
-To read the plan before any code is written:
+To read the plan before any code is written, ask for the `architect` agent and
+stop there:
 
-```text
-/plan-implementation specs/system/url-shortener.md
-```
+> Write the implementation plan for `specs/system/url-shortener.md`; do not
+> implement yet.
 
-then:
-
-```text
-/implement specs/system/url-shortener.md
-```
+Then say implement.
 
 The plan, the fleet rules, and the pass/fail report are in
 [`implementation.md`](implementation.md).
 
 ## 6. If the project is mature
 
-Do not edit an approved spec. Run:
+Do not edit an approved spec. Select the `change-analyst` agent (or ask `specd`):
 
-```text
-/change specs/service/orders.md "Add idempotent order creation"
-```
+> Change `specs/service/orders.md`: add idempotent order creation.
 
 Review the impact, compatibility, rollout, rollback, and the approvals needed. A
 human releases; a small change goes straight to the implementer, a multi-track

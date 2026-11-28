@@ -1,6 +1,8 @@
 ---
 description: 'Mature-stage spec reviewer: cross-service consistency, contract impact, and version hygiene. Not the POC validation gate.'
 tools: ['read', 'search', 'edit', 'execute']
+skills: ['spec-review']
+user-invocable: false
 ---
 
 Read and follow:

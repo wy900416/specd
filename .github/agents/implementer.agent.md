@@ -8,8 +8,10 @@ Read and follow:
 - `agents/implementer.md` — the role brief.
 - `SPEC.md` — the target spec and requirement format.
 - `plans/<id>.md` — the plan, its architecture notes, and your track row.
-- `.context/<id>.md` — the bounded context pack. It is required for a new build or
-  multi-track change; if it is missing, stop and ask the orchestrator to build it.
+- `.context/<id>.md` — the bounded context pack. Use it when present. A fresh
+  clone, PR, or cloud run may not have it because `.context/` is gitignored; then
+  use the plan and the target spec and record the degradation. Do not stop solely
+  because it is missing.
 
 Rules:
 

@@ -1,6 +1,7 @@
 ---
 description: 'Turn a product description into a specd draft. Builds the skeleton, writes requirements from the user''s words, and hands off to gap-fill and validation.'
 tools: ['read', 'search', 'edit', 'agent']
+skills: ['spec-draft']
 ---
 
 Read and follow:
@@ -23,7 +24,9 @@ Default behavior:
 - After the draft, hand off to the `gap-filler` agent, then the `spec-validator`
   agent. Pass only the spec path and the checklist; do not summarize your draft to
   the validator. If the runner cannot spawn subagents, stop and tell the user to
-  run `/fill-gaps` then `/validate-spec`.
+  open a fresh chat, select `spec-validator`, and pass only the spec path and
+  `checklists/validate.md`. On Visual Studio, JetBrains, or VS Code Local,
+  `/validate-spec` is the same step. Do not validate in this chat.
 - For a manual mature baseline, use `stage: mature`, `status: draft`,
   `version: 0.1.0`; validate, then a human approves the `1.0.0` baseline. See
   `mature/docs/adoption.md`.

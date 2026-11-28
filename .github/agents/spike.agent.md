@@ -1,6 +1,7 @@
 ---
 description: 'Spike agent: builds a 90-minute demo for one hypothesis with fake boundaries, then runs the feedback and kill/iterate/graduate decision.'
 tools: ['read', 'search', 'edit', 'execute']
+skills: ['spike']
 ---
 
 Read and follow:

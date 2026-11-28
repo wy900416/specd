@@ -10,7 +10,7 @@ reading them.
 |---|---|---|
 | `spike.md` | quick feedback: one demo path, 90 minutes | `docs/spike.md`, `templates/spike.md` |
 | `orchestrator.md` | entry point; delegates and parallelizes | `AGENTS.md`, `docs/fleet.md` |
-| `spec-writer.md` | description -> draft | `SPEC.md`, `templates/system.md`, `docs/vibe-spec.md` |
+| `spec-writer.md` | description -> draft | `SPEC.md`, `templates/system.md`, `.agents/skills/spec-draft/SKILL.md` |
 | `gap-filler.md` | infer, assume, escalate, conflict scan | `SPEC.md`, `.agents/skills/spec-gap-fill/` |
 | `spec-validator.md` | independent gate; sets `status: validated` | `SPEC.md`, `checklists/validate.md` |
 | `architect.md` | validated spec -> fleet-ready plan | `SPEC.md`, `templates/plan.md`, `checklists/plan.md` |
@@ -77,7 +77,11 @@ Read AGENTS.md. Follow agents/gap-filler.md and
 ```
 
 Copilot entry points live in `.github/agents/`. Each is a thin wrapper that points
-at one of these briefs. The `change-analyst`, `backfiller`, and `spec-reviewer`
+at one of these briefs. The skills in `.agents/skills/` are the portable slash
+commands (`/spike`, `/spec-draft`, `/spec-gap-fill`, `/spec-validate`,
+`/spec-context`, `/spec-review`). The prompt files in `.github/prompts/` remain a
+surface for Visual Studio, JetBrains, and VS Code Local; the VS Code Copilot
+harness does not load them. The `change-analyst`, `backfiller`, and `spec-reviewer`
 wrappers are mature-only; the core path does not use them.
 
 ## Why not a preset?

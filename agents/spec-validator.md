@@ -21,7 +21,9 @@ You receive:
 
 You do not receive the writer's chat summary, plan, or self-assessment. Validate
 in a context separate from the writer. If you wrote the draft, say so and stop;
-another run must validate it.
+another run must validate it. In Copilot, switching agents inside one chat keeps
+the existing history: use a delegated subagent, or a new chat with only the spec
+path and checklist. A manual switch in the writer's chat is not independent.
 
 ## Workflow
 

@@ -1,6 +1,7 @@
 ---
 description: 'System designer / architect: turns a validated spec into a fleet-ready implementation plan with architecture, file map, work tracks, and test strategy.'
 tools: ['read', 'search', 'edit', 'execute']
+skills: ['spec-context']
 ---
 
 Read and follow:

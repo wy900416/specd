@@ -28,7 +28,7 @@ derived spec index and follows its own rule in [`index.md`](index.md).
 | Understand the reasoning | [`vibe-spec.md`](vibe-spec.md), [`poc-mode.md`](poc-mode.md), [`decisions.md`](decisions.md) |
 | Run parallel agents safely | [`fleet.md`](fleet.md) — disjoint files, tests after writes |
 | Fix a stuck flow | [`troubleshooting.md`](troubleshooting.md) |
-| Look up a role or command | [`agents.md`](agents.md) |
+| Look up a role, skill, or surface | [`agents.md`](agents.md) |
 | Know the required spec format | [`../SPEC.md`](../SPEC.md) — normative |
 
 ## Documents
@@ -40,7 +40,7 @@ derived spec index and follows its own rule in [`index.md`](index.md).
 | [`workflow.md`](workflow.md) | The complete loop: spike, bootstrap, evolution, and human gates |
 | [`getting-started.md`](getting-started.md) | Prerequisites, clone, open an agent, first spec, first build |
 | [`repo-layout.md`](repo-layout.md) | The seed's directory tree, annotated |
-| [`agents.md`](agents.md) | Copilot surfaces, file layout, which agent, slash commands, global skills |
+| [`agents.md`](agents.md) | Copilot surfaces, file layout, which agent, skills, harness notes, global skills |
 
 ### Core lanes
 
@@ -62,7 +62,7 @@ derived spec index and follows its own rule in [`index.md`](index.md).
 | Document | What it covers |
 |---|---|
 | [`implementation.md`](implementation.md) | Plan → fleet: the plan's contents, running tracks, reading the result, when not to fleet |
-| [`fleet.md`](fleet.md) | Safe parallel work and prompt patterns for implementation and test generation |
+| [`fleet.md`](fleet.md) | Safe parallel work and delegation patterns for implementation and test generation |
 | [`one-big-spec.md`](one-big-spec.md) | Why one system spec is the POC default, and when to split |
 
 ### Model and policy

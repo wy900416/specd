@@ -7,7 +7,7 @@ you read, edit, or delete.
 AGENTS.md                 cross-tool agent entry point
 SPEC.md                   format and lifecycle, normative
 .github/
-  copilot-instructions.md always-on rules
+  copilot-instructions.md always-on pointer to AGENTS.md and SPEC.md
   instructions/           path-scoped rules (specs/**)
   agents/                 core orchestrator + role specialists; mature wrappers
   prompts/                core: spike, new-spec, fill-gaps, validate-spec,
@@ -34,7 +34,7 @@ changes/archive/          released proposals
 | `specs/system/<id>.md` | `spec-writer`, `gap-filler` | The bootstrap default; one per product |
 | `specs/<kind>/<id>.md` | mature-stage work | `service`, `contract`, `flow`, `domain`, `standard`, `nfr`, `adr` |
 | `plans/<spec-id>.md` | `architect` | Code starts only when the plan is `ready` and `spec_sha` matches |
-| `.context/<id>.md` | `architect` | Bounded implementation pack; `.context/<id>.review.md` for review. Gitignored. |
+| `.context/<id>.md` | `architect` | Bounded implementation pack; `.context/<id>.review.md` for review. Gitignored and optional: the implementer falls back to the plan and spec when it is absent. |
 | `spikes/<id>.md` | `spike` | Log on main; code on `spike/<id>` |
 | `changes/CHG-*.md` | `change-analyst` | Only for `stage: mature`, `status: approved` targets |
 | `mature/docs/` | maintainers | Opt-in mature lane: change mode and adoption |

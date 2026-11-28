@@ -1,5 +1,5 @@
 ---
-mode: 'agent'
+agent: agent
 description: 'Implement a validated spec from a ready plan: dispatch implementation and test tracks, then run the conformance gate.'
 ---
 

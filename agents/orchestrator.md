@@ -75,7 +75,9 @@ Do not use a fleet. The work is sequential:
 6. Report the path, key requirements, fenced high-risk facts, and validation.
 
 Use the agents one at a time, each in its own context. This is already
-parallelism-safe because only one agent writes the spec at a time.
+parallelism-safe because only one agent writes the spec at a time. In Copilot, a
+delegated subagent gets a fresh context; switching agents inside one chat does not,
+so a manual validation must start a new chat.
 
 ### Several independent specs or a large repo (fleet)
 
@@ -108,9 +110,10 @@ When the user says implement, build, or code it:
    `validated_sha` (or `approved_sha`). If the hash differs, set the plan to
    `stale`; archive the old plan as `plans/<spec-id>.<spec_sha>.md` and re-plan. If
    the plan is blocked, report the open questions and stop.
-   Require `.context/<spec-id>.md`, built per `checklists/context.md`; merge any
-   `.context/<spec-id>/` discovery fragments into it. It is the implementer's
-   boundary.
+   Prefer `.context/<spec-id>.md`, built per `checklists/context.md`; merge any
+   `.context/<spec-id>/` discovery fragments into it. If it cannot be generated
+   (fresh clone, PR, or cloud run), the implementer proceeds from the plan and
+   target spec and records the missing pack; it is not a stop condition.
 3. **Dispatch the plan's tracks.**
    - Run the setup track first (dependencies, shared config, schema), if the plan
      has one.
@@ -137,8 +140,11 @@ When the user says implement, build, or code it:
 - If two agents must contribute to one file, have each write a temporary fragment
   under `.context/` and merge yourself.
 - A subagent's prompt must be self-contained: it cannot see this conversation.
-- If the runner cannot invoke subagents, stop and tell the user which prompt to run
-  next (`/new-spec`, `/fill-gaps`, `/validate-spec`, `/plan-implementation`,
+- If the runner cannot invoke subagents: in the VS Code Copilot harness, stop and
+  tell the user which agent to select in a fresh chat, or which skill to run
+  (`/spec-draft`, `/spec-gap-fill`, `/spec-validate`, `/spec-context`). In Visual
+  Studio, JetBrains, or VS Code Local, point them at the matching prompt file
+  (`/new-spec`, `/fill-gaps`, `/validate-spec`, `/plan-implementation`,
   `/implement`, `/change`, `/backfill`).
 
 ## Output

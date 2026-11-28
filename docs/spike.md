@@ -93,10 +93,10 @@ Record the answers in `spikes/<id>.md`. Do not defend the demo; listen.
 
 ## Graduate to the bootstrap lane
 
-1. Write the spec from what the demo taught you: `/new-spec` with the hypothesis,
-   the demo path, and the feedback.
-2. Validate it.
-3. Run `/plan-implementation`.
+1. Write the spec from what the demo taught you: select the `specd` agent (or
+   `spec-writer`) with the hypothesis, the demo path, and the feedback.
+2. Validate it in a fresh chat.
+3. Ask the `architect` for the plan.
 4. Implement from the plan, not from the spike branch.
 5. Keep `spikes/<id>.md` as the evidence for the first requirements.
 

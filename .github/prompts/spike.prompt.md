@@ -1,5 +1,5 @@
 ---
-mode: 'agent'
+agent: agent
 description: 'Run a 90-minute spike: one hypothesis, one demo path, fake data, then feedback and a kill/iterate/graduate decision.'
 ---
 

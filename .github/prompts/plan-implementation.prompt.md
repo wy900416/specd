@@ -1,5 +1,5 @@
 ---
-mode: 'agent'
+agent: agent
 description: 'Design an implementation plan from a validated spec: architecture, file map, work tracks, and test strategy.'
 ---
 

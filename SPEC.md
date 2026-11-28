@@ -32,10 +32,10 @@ action, not a POC step.
 
 ```
 .github/                          GitHub Copilot surfaces
-  copilot-instructions.md         always-on repo rules
+  copilot-instructions.md         always-on routing pointer; hard rules in AGENTS.md
   instructions/*.instructions.md  path-scoped rules (applyTo)
   agents/*.agent.md               selectable agents
-  prompts/*.prompt.md             slash commands
+  prompts/*.prompt.md             slash commands (Visual Studio, JetBrains, Local)
 AGENTS.md                         cross-tool entry point
 SPEC.md                           this file, normative
 specs/<kind>/<id>.md              active specs; empty in a fresh seed
@@ -729,7 +729,8 @@ Create `specs/INDEX.md` when **any** of these is true:
 
 The index is **derived** and never the source of truth:
 
-- generate it with the `build-index` prompt or by hand from front-matter;
+- generate it by hand from front-matter, or ask an agent to; there is no runtime
+  generator;
 - include `id`, `kind`, `stage`, `status`, `owner`, `summary`, and outgoing links;
 - stamp it with `generated_at` and `spec_count`;
 - the validator checks staleness only when the index exists;

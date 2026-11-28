@@ -1,5 +1,5 @@
 ---
-mode: 'agent'
+agent: agent
 description: 'Fill gaps in an existing specd spec: repo profile, inference, assumptions, conflicts.'
 ---
 

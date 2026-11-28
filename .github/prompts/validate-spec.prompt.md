@@ -1,5 +1,5 @@
 ---
-mode: 'agent'
+agent: agent
 description: 'Validate a spec with checklists/validate.md, or a mature proposal with mature/checklists/validate-proposal.md.'
 ---
 

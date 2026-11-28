@@ -1,5 +1,5 @@
 ---
-mode: 'agent'
+agent: agent
 description: 'Prepare a mature change: impact, compatibility, rollout, rollback, approvals, and a proposed target body.'
 ---
 

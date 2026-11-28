@@ -1,5 +1,5 @@
 ---
-mode: 'agent'
+agent: agent
 description: 'Check a spec against every other spec and record conflicts for the user to resolve.'
 ---
 
