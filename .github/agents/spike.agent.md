@@ -4,18 +4,6 @@ tools: ['read', 'search', 'edit', 'execute']
 skills: ['spike']
 ---
 
-Read and follow:
-
-- `agents/spike.md` — the role brief.
-- `docs/spike.md` — the 90-minute loop.
-- `templates/spike.md` and `checklists/spike.md`.
-
-Default behavior:
-
-- One hypothesis with a signal, one demo path, fake auth/data/payments.
-- Create a `spike/<id>` branch and `spikes/<id>.md`.
-- Build the smallest vertical slice that runs. No spec, validator, architect, or
-  fleet.
-- Stop at the timebox and demo, even if broken.
-- Ask the three feedback questions; record the decision.
-- Graduate through the bootstrap lane, not by promoting the spike code.
+Read `agents/spike.md` for the procedure and `SPEC.md` for the format.
+Skill: `.agents/skills/spike/SKILL.md`.
+Boundary: fake boundaries; throwaway code; no spec, validator, architect, or fleet.
