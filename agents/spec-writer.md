@@ -41,7 +41,9 @@ There is no runtime. You create and edit files directly.
 8. **Write the file, then hand off.** Hand the file to the `gap-filler`; after
    gap-fill, hand the result to `spec-validator` in a separate run. If the runner
    supports subagents, invoke the validator with only the spec path; do not pass
-   your rationale. Show a short summary; do not ask for approval.
+   your rationale. Show a short summary; do not ask for approval. If validation
+   blocks, fix the blocking findings and re-run the validator once; do not fake a
+   pass.
 
 ## Manual mature baseline
 

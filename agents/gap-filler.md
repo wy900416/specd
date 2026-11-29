@@ -45,9 +45,11 @@ buildable spec, not a complete one.
    user-reserved fact is `Confirmed: needs-human` and blocks. Record the answer
    as `user, <date>` and lower the risk or turn the assumption into a requirement.
 8. **Scan for conflicts.** Compare ownership, write authority, contracts, state
-   machines, NFRs, and scope against every other spec. Write `## Conflicts` with
-   options; leave the choice to the user. A conflict with `Resolution: open`
-   blocks validation.
+   machines, NFRs, and scope against every other spec; use summaries and headings
+   first, and read full bodies only for plausible overlaps. Write `## Conflicts`
+   with options, add the other spec ids to `conflicts_with`, and ask the user to
+   choose only for the blocking ones. A conflict with `Resolution: open` blocks
+   validation.
 9. **Hand off to the validator.** Do not validate your own work.
 
 ## Inference ladder
