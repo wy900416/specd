@@ -456,7 +456,8 @@ validated_sha: "<canonical hash>"
 
 and writes a marker-delimited `## Validation` block with `Result: pass`. A
 validated spec is the current truth for the POC: the implementer and the verifier
-may rely on it.
+may rely on it. A validated spec is read-only until a semantic edit reopens it as
+a draft.
 
 The hash is **canonical**: it covers the spec with the marker-delimited validation
 block removed, the three `validated_*` lines removed, and the `approved_sha` line
@@ -666,13 +667,16 @@ Release steps:
 8. Update the index and any graph view.
 
 A mature project usually starts without specs. Backfill a baseline from code,
-contracts, and tests, then use this mode. See
+contracts, and tests, then use this mode. A backfilled baseline is a draft;
+backfill never approves it. A human approves the `1.0.0` baseline. See
 [`mature/docs/adoption.md`](mature/docs/adoption.md) and [`mature/docs/change-mode.md`](mature/docs/change-mode.md).
 
 ## 9. Validation
 
-- **Who.** The `spec-validator` agent, in a context separate from the writer. Do
-  not validate the draft you just wrote in the same pass.
+- **Who.** Only the `spec-validator` sets `status: validated`. It works in a
+  context separate from the writer. Do not validate the draft you just wrote in
+  the same pass. In a chat client that keeps history when switching agents, use a
+  new chat or a delegated subagent; a same-chat switch is not independent.
 - **How.** Apply every check in `checklists/validate.md` for a bootstrap spec, or
   `mature/checklists/validate-proposal.md` for a mature change; cite a file and line for
   every finding.
@@ -785,7 +789,10 @@ Full policy: [`docs/index.md`](docs/index.md).
 
 Do not read every spec. Use `checklists/context.md`: pinned constraints first,
 then the target, boundaries, constraints, structure, dependencies, decisions, and
-related specs. Emit a manifest listing what was included, omitted, and why.
+related specs. Emit a manifest listing what was included, omitted, and why. The
+context pack is optional when the environment cannot retain it (fresh clone, PR,
+or cloud run); the implementer falls back to the plan and target spec and records
+the missing pack.
 
 ## 13. Security
 
