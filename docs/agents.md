@@ -28,7 +28,7 @@ agents are the Copilot-harness entry points.
   preloads, `user-invocable`, instructions, and `.agents/skills/` work. Prompt
   files are not loaded. Delegation uses the native `task` tool. The `agents:`
   frontmatter field is Local-only, so it does not constrain a Copilot
-  orchestrator; routing comes from `AGENTS.md` and `specd.agent.md`.
+  orchestrator; routing comes from `AGENTS.md` and `.github/agents/specd.agent.md`.
 - **Visual Studio and JetBrains:** custom agents work; prompt files load from
   `.github/prompts/`. Visual Studio runs them from the prompt picker or
   `#prompt:`; JetBrains from its prompt menu and also reads `AGENTS.md`.
