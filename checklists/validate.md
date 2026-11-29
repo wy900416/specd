@@ -199,8 +199,8 @@ Only when `stage: mature`:
       `validated_sha`; approval clears the bootstrap validation. **block**
 - [ ] `status: approved` has no validation block. **block**
 - [ ] `version` is semver; an approved baseline is at least `1.0.0`. **block**
-- [ ] A draft or validated baseline has no `approved_by`, `approved_at`, or
-      `approved_sha`. **block**
+- [ ] A draft or validated baseline has no non-empty `approved_by`,
+      `approved_at`, or `approved_sha`. **block**
 - [ ] The service or contract kind rules in `SPEC.md` are satisfied. **block**
 
 ## Output

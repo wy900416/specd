@@ -86,11 +86,3 @@ State the decision in one paragraph, in the active voice.
 
 <!-- No open question yet. Add a question with an owner only if it blocks
      validation; an unchecked item blocks. -->
-
-<!-- BEGIN VALIDATION -->
-## Validation
-
-<!-- The validator replaces this block. Keep END as the last line of the file.
-     The canonical hash excludes everything between the two markers. -->
-- Not run yet. The validator writes this section.
-<!-- END VALIDATION -->

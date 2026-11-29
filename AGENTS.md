@@ -146,6 +146,7 @@ Mature: `.agents/skills/spec-review`.
 ```text
 SPEC.md               format and lifecycle, normative
 AGENTS.md             this file
+.gitattributes        LF normalization for portable spec hashes
 .github/              Copilot instructions, path instructions, agents, prompt files
 .agents/skills/       skills; Copilot exposes them as slash commands
 agents/               role briefs

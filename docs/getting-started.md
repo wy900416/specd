@@ -15,7 +15,9 @@ From an empty seed to a validated spec, then to code. For the reasoning, see
     in both);
   - any agent that reads [`AGENTS.md`](../AGENTS.md) (DSH, Claude Code, Cursor).
 - **A shell** for the validator's canonical hash. Without one, the validator
-  cannot bind a validation to the file.
+  cannot bind a validation to the file. Keep the seed's `.gitattributes`
+  (`*.md text eol=lf`); CRLF changes the canonical hash. If you copy specd into
+  an existing repo, copy `.gitattributes` too.
 - **A repository to build in.** The seed is the starting point; clone it or copy
   the files into an existing repo. For a mature project, start with
   [`adoption.md`](../mature/docs/adoption.md).

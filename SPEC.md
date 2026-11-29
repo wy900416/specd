@@ -38,6 +38,7 @@ action, not a POC step.
   prompts/*.prompt.md             slash commands (Visual Studio, JetBrains, Local)
 AGENTS.md                         cross-tool entry point
 SPEC.md                           this file, normative
+.gitattributes                    *.md text eol=lf; portable canonical hash
 specs/<kind>/<id>.md              active specs; empty in a fresh seed
 specs/INDEX.md                    generated on demand; never the source of truth
 plans/<spec-id>.md                implementation plans from the architect

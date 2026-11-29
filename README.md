@@ -141,6 +141,7 @@ Full walkthrough: [`docs/getting-started.md`](docs/getting-started.md).
 ```text
 AGENTS.md                 cross-tool agent entry point
 SPEC.md                   format and lifecycle, normative
+.gitattributes            LF normalization for portable spec hashes
 .github/                  Copilot instructions, path instructions, agents,
                           and prompt files for Visual Studio, JetBrains, and
                           VS Code Local

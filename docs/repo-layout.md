@@ -6,6 +6,7 @@ you read, edit, or delete.
 ```text
 AGENTS.md                 cross-tool agent entry point
 SPEC.md                   format and lifecycle, normative
+.gitattributes            LF normalization for portable spec hashes
 .github/
   copilot-instructions.md always-on pointer to AGENTS.md and SPEC.md
   instructions/           path-scoped rules (specs/**)
@@ -40,13 +41,14 @@ changes/archive/          released proposals
 | `mature/docs/` | maintainers | Opt-in mature lane: change mode and adoption |
 | `mature/checklists/` | maintainers | Opt-in mature gates: change, review, validate-proposal |
 | `mature/templates/` | maintainers | Opt-in kind and change templates |
+| `.gitattributes` | maintainers | `*.md text eol=lf`; required for a portable `validated_sha`. |
 
 ## Adding specd to an existing repository
 
-Copy `AGENTS.md`, `SPEC.md`, `.github/`, `agents/`, `.agents/skills/`,
-`checklists/`, `templates/`, and `docs/` into your repository. Create `specs/`,
-`spikes/`, `plans/`, and `changes/archive/`. Copy `mature/` only if you need the
-mature lane, and point `AGENTS.md` at it.
+Copy `AGENTS.md`, `SPEC.md`, `.gitattributes`, `.github/`, `agents/`,
+`.agents/skills/`, `checklists/`, `templates/`, and `docs/` into your repository.
+Create `specs/`, `spikes/`, `plans/`, and `changes/archive/`. Copy `mature/` only
+if you need the mature lane, and point `AGENTS.md` at it.
 
 **Merge, do not overwrite.** Keep your existing `README`, `AGENTS.md`,
 `.github/copilot-instructions.md`, CI, and test config; add the specd sections to

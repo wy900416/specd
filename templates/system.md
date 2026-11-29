@@ -110,11 +110,3 @@ test; it is what the user will try.
 | # | Other spec | Conflict | Options | Resolution |
 |---|---|---|---|---|
 | | | | | |
-
-<!-- BEGIN VALIDATION -->
-## Validation
-
-<!-- The validator replaces this block. Keep END as the last line of the file.
-     The canonical hash excludes everything between the two markers. -->
-- Not run yet. The validator writes this section.
-<!-- END VALIDATION -->
