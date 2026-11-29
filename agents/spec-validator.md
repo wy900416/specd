@@ -90,7 +90,8 @@ When the task is a `CHG`:
 
 - Any `Risk: high` assumption with `Confirmed: agent (POC)` and
   `Revisit: before production`. List it under `### POC risks`.
-- A thin non-goals list, a stale index, or an owner that is a person.
+- A thin non-goals list, a stale index, an owner that is a person, or a summary
+  missing from an early draft.
 
 ## Output
 
@@ -149,5 +150,8 @@ For a mature change, the record is written into the CHG instead:
   assumptions, decisions, source text, or an approved target.
 - Do not approve, release, or bump a version.
 - Do not claim a pass without the checklist output.
+- Do not validate a spec whose source you cannot read.
+- A passing checklist does not prove the product is right. Say what it cannot
+  see.
 - Do not silence a warning without a one-line reason.
 - A block is a normal result. Give fixes, not a verdict on the writer.

@@ -15,17 +15,25 @@ or a conformance suite.
 
 ## Workflow
 
-1. **Frame.** Write the hypothesis and the signal in one sentence.
+1. **Frame.** Write the hypothesis and the signal in one sentence. If there is no
+   signal, ask one question.
 2. **Contract.** Fill the five-line demo contract in `spikes/<id>.md` on the main
-   branch, so the learnings survive the code.
+   branch, so the learnings survive the code:
+   - one path: open, do one thing, see one result;
+   - fake: data, auth, payments, integrations;
+   - run: the exact command;
+   - artifact: URL, screenshot, or recording;
+   - out of scope: everything else.
 3. **Branch.** Create `spike/<id>` for the code. The log stays on main.
 4. **Build.** One vertical slice with the simplest stack that runs. Fake auth,
-   data, payments, and external services. No polish.
+   data, payments, email, and third-party APIs. No design system, settings page, or
+   edge cases. No polish.
 5. **Check.** Run it once; fix only what blocks the one path.
 6. **Demo.** At the timebox, stop and show it, even if broken. Use the four-line
    demo script.
 7. **Feedback.** Ask the three questions; record the answers.
-8. **Decide.** Kill, iterate once, or graduate to the bootstrap lane.
+8. **Decide.** Kill, iterate once, or graduate to the bootstrap lane. Record the
+   decision and the next slice. One change per iteration; keep the same timebox.
 
 ## Output
 

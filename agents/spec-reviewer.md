@@ -33,13 +33,18 @@ There is no runtime. You read files, search links, and write a review.
 3. **Map the impact.** Search every spec for links whose `target` is the id.
    Separate direct consumers from transitive noise. For each direct consumer, check
    the contract, tests, docs, data, and ops impact named in the `CHG`.
-4. **Check the change.** Apply `mature/checklists/change.md` and `mature/checklists/review.md`:
-   - `bump` matches the semantic change;
+4. **Check the change.** Apply `mature/checklists/validate-proposal.md` to the
+   effective spec (target front-matter + `spec` overrides + proposed body) and
+   confirm `base_sha`/`proposal_sha`; then apply
+   `mature/checklists/change.md` and `mature/checklists/review.md`:
+   - `bump` matches the semantic change (`none` editorial, `patch` clarification,
+     `minor` additive, `major` breaking);
    - `risk` and `compatibility` agree;
    - every consumer is named;
    - major changes have consumer sign-off, migration, and rollback;
    - high-risk changes have security/data sign-off;
    - `base_sha` matches the target and `proposal_sha` matches the body;
+   - the proposal is a full replacement body, not a diff;
    - the proposed body contains only the intended change.
 5. **Decide.** Answer: is this change safe for every consumer, and what must change
    before release? Write the review packet into the CHG's `## Review` section. Do
@@ -52,14 +57,20 @@ Replace the CHG's `## Review` placeholder with this block:
 ```md
 ## Review
 - target: <id>@<version> (<status>)
-- change: <CHG id>
-- recommendation: ready to release | revise | reject
+- change: <CHG id or "promotion">
+- validation: <errors>, <warnings>
+- blocking findings <n>
+- non-blocking findings <n>
+- impact: <direct consumers and affected versions>
 - compatibility: backward | additive | breaking
+- risk: low | medium | high
+- approvals: owner / consumers / security-data
+- rollout: direct | flag | canary; rollback: <yes/no>
+- recommended bump: none | patch | minor | major
 - base_sha: match | mismatch
 - proposal_sha: match | mismatch
-- approvals: owner / consumers / security-data
-- risks: <count and the highest severity>
-- next action: <one concrete step>
+- open questions: <list>
+- recommendation: ready to release | revise | reject
 
 ### Evidence
 - <spec-id>@<version>#<REQ-ID>: <what it says>
@@ -78,3 +89,6 @@ Replace the CHG's `## Review` placeholder with this block:
 - Do not review style before checking consumer impact.
 - Do not accept a `major` change without consumer sign-off and a migration.
 - Do not read every spec; the context pack bounds the review.
+- A passing checklist is not an approval: report what the checklist cannot see
+  (ambiguity, missing failure modes, an unowned requirement).
+- If validation and review disagree, trust the evidence, not the score.

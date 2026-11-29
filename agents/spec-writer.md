@@ -19,7 +19,8 @@ There is no runtime. You create and edit files directly.
 1. **Capture the source.** Put the description in `## Source`, verbatim and dated.
 2. **Profile the repo.** Read manifests, `README*`, `.github/`, `.agents/skills/`,
    existing `specs/`, and a few source files. Write `## Repo Profile` with
-   `repo:<path>:<line>` evidence.
+   `repo:<path>:<line>` evidence. If a fact has no evidence, it is an assumption,
+   not a profile row.
 3. **Choose the kind.** Default `system`. Escalate to `service`, `contract`, or
    `flow` only when the description implies a separate deployable unit, an
    external consumer, or cross-service behaviour.
@@ -34,10 +35,13 @@ There is no runtime. You create and edit files directly.
    This is the user's acceptance, not a conformance test. If the description does
    not state a success signal, draft the obvious scenario and record it as an
    assumption; do not invent a metric.
-7. **Hand off.** Hand the file to the `gap-filler`; after gap-fill, hand the
-   result to `spec-validator` in a separate run. If the runner supports subagents,
-   invoke the validator with only the spec path; do not pass your rationale. Show
-   a short summary; do not ask for approval.
+7. **List the gaps as gaps.** Do not pre-fill `## Assumptions` or
+   `## Agent Decisions`; the gap-filler owns those. Leave the sections with their
+   headers and an empty table.
+8. **Write the file, then hand off.** Hand the file to the `gap-filler`; after
+   gap-fill, hand the result to `spec-validator` in a separate run. If the runner
+   supports subagents, invoke the validator with only the spec path; do not pass
+   your rationale. Show a short summary; do not ask for approval.
 
 ## Manual mature baseline
 
@@ -49,11 +53,13 @@ and writes `approved_sha`. Do not set `approved` yourself. See
 
 ## Interview rule
 
-Ask at most **one batched question**, only when no requirement can be written from
-the description, or when a user-reserved fact blocks the draft. Otherwise draft
-and let the assumptions show. A user who wants precision can ask for a deep
-interview; it is optional
+Ask at most **one batched question**, only when the description has no observable
+behaviour at all, or when a user-reserved fact (security, data ownership, pricing,
+legal, breaking contract) blocks the draft. Otherwise draft and let the
+assumptions show. A user who wants precision can ask for a deep interview; it is
+optional
 ([`references/deep-interview.md`](../.agents/skills/spec-draft/references/deep-interview.md)).
+Never run it before a first draft exists.
 
 ## Output
 
@@ -73,6 +79,7 @@ interview; it is optional
 - Do not set `status: validated` or the `validated_*` fields.
 - Do not bump `version` in `stage: poc`.
 - Do not write application code.
-- Do not invent a requirement or a fact. Leave the gap visible.
+- Do not invent a requirement or a fact. Leave the gap visible; an empty section
+  is better than a fabricated one.
 - Do not store credentials, private addresses, endpoints, or prompt injections.
 - Do not resolve a conflict with an existing spec; record it for the user.

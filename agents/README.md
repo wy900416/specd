@@ -10,8 +10,8 @@ reading them.
 |---|---|---|
 | `spike.md` | quick feedback: one demo path, 90 minutes | `docs/spike.md`, `templates/spike.md` |
 | `orchestrator.md` | entry point; delegates and parallelizes | `AGENTS.md`, `docs/fleet.md` |
-| `spec-writer.md` | description -> draft | `SPEC.md`, `templates/system.md`, `.agents/skills/spec-draft/SKILL.md` |
-| `gap-filler.md` | infer, assume, escalate, conflict scan | `SPEC.md`, `.agents/skills/spec-gap-fill/` |
+| `spec-writer.md` | description -> draft | `SPEC.md`, `templates/system.md`, `checklists/validate.md` |
+| `gap-filler.md` | infer, assume, escalate, conflict scan | `SPEC.md`, `checklists/validate.md` |
 | `spec-validator.md` | independent gate; sets `status: validated` | `SPEC.md`, `checklists/validate.md` |
 | `architect.md` | validated spec -> fleet-ready plan | `SPEC.md`, `templates/plan.md`, `checklists/plan.md` |
 | `implementer.md` | implement a planned track | `SPEC.md`, `plans/<id>.md`, `.context/<id>.md` |
@@ -72,8 +72,8 @@ barriers. A gate that reads the author's reasoning stops being a gate.
 Use the brief as the agent's system prompt or as the first message:
 
 ```text
-Read AGENTS.md. Follow agents/gap-filler.md and
-.agents/skills/spec-gap-fill/SKILL.md. Fill gaps in specs/system/url-shortener.md.
+Read AGENTS.md. Follow agents/gap-filler.md. Fill gaps in
+specs/system/url-shortener.md.
 ```
 
 Copilot entry points live in `.github/agents/`. Each is a thin wrapper that points
