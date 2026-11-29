@@ -41,10 +41,12 @@ cannot.
    `mature/checklists/validate-proposal.md` (mature change). Record pass, warning, or
    block with `file:line`.
 4. **Decide.**
-   - Any blocking finding: write `Result: blocked`, keep `status: draft`, clear
+   - Any blocking finding: append the marker-delimited `## Validation` block at
+     the end of the spec with `Result: blocked`, keep `status: draft`, clear
      `validated_by`, `validated_at`, `validated_sha`.
-   - No blocking finding: write `Result: pass`, set `status: validated`,
-     `validated_by: "agent:spec-validator"`, `validated_at`, and `validated_sha`.
+   - No blocking finding: append the block at the end with `Result: pass`, set
+     `status: validated`, `validated_by: "agent:spec-validator"`, `validated_at`,
+     and `validated_sha`.
    - Mature change: write `Result` into the CHG's `## Proposal validation`; never
      edit the target.
 5. **Hash the spec canonically.** Use the command in `SPEC.md` §9: remove the

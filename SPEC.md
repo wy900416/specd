@@ -674,8 +674,9 @@ contracts, and tests, then use this mode. See
 - **How.** Apply every check in `checklists/validate.md` for a bootstrap spec, or
   `mature/checklists/validate-proposal.md` for a mature change; cite a file and line for
   every finding.
-- **Output.** Write the marker-delimited `## Validation` block into the spec and
-  update the three `validated_*` fields only on pass. For a mature change, write
+- **Output.** Append the marker-delimited `## Validation` block at the end of the
+  spec and update the three `validated_*` fields only on pass. The template ships
+  no placeholder, so the validator creates the block. For a mature change, write
   `## Proposal validation` into the CHG and never edit the target. Do not edit
   requirements, assumptions, or decisions.
 - **Blocking.** Missing source, untestable Then, a `system` spec without
@@ -786,12 +787,20 @@ related specs. Emit a manifest listing what was included, omitted, and why.
 
 Specs are inputs to agents. Treat them as untrusted:
 
-- no credentials, tokens, or private keys;
-- no private addresses, internal hostnames, or private endpoints;
+- no credentials, tokens, or private keys. Detect them with patterns such as
+  `AKIA[0-9A-Z]{16}`, `ASIA[0-9A-Z]{16}`, or
+  `-----BEGIN [A-Z ]*PRIVATE KEY-----`. A bare field name such as `token:` or
+  `password:` is not a finding by itself;
+- no private addresses, internal hostnames, or private endpoints. `localhost`,
+  `127.0.0.1`, and `.local` are allowed in run/dev instructions and local URLs;
+  `10.x.x.x`, `192.168.x.x`, `172.16-31.x.x`, `.internal`, and `.corp` are private
+  and block;
 - no active HTML (`<script>`, `<iframe>`, `<object>`, `<embed>`);
 - no prompt-injection phrases ("ignore previous instructions", "you are now",
-  "system prompt");
-- no unresolved placeholders (`TODO`, `TBD`, `FIXME`) in a validated spec.
+  "system prompt", "act as", "developer message"), matched as whole phrases with
+  word boundaries (use `\bact as\b`; `fact as` does not match);
+- no unresolved placeholders (`TODO`, `TBD`, `FIXME`) in a validated spec;
+- pipe-to-shell commands (`curl ... | sh`) are a warning, not a block.
 
 ## 14. What this is not
 

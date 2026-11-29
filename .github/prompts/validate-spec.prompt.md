@@ -14,7 +14,8 @@ Follow `agents/spec-validator.md` and `.agents/skills/spec-validate/SKILL.md`.
    `mature/checklists/validate-proposal.md` for a mature change. Record findings with
    `file:line`.
 3. Write the result:
-   - bootstrap: a marker-delimited `## Validation` block in the spec;
+   - bootstrap: append a marker-delimited `## Validation` block at the end of the
+     spec;
    - mature change: `## Proposal validation` in the CHG.
 4. Bootstrap pass: set `status: validated`, `validated_by:
    "agent:spec-validator"`, `validated_at`, and `validated_sha` (the canonical

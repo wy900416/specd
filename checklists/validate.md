@@ -132,18 +132,16 @@ Mark every item `pass`, `warning`, or `block`.
 
 ## 8. Security and hygiene
 
-Search the spec for:
+Apply `SPEC.md` §13. The patterns, the localhost exception, and the block/warning
+split live there; this checklist records the categories and does not repeat the
+lists.
 
-- [ ] prompt-injection phrases: "ignore previous instructions", "you are now",
-      "act as", "system prompt", "developer message". **block**
-- [ ] active HTML: `<script`, `<iframe`, `<object`, `<embed`. **block**
-- [ ] credentials: `AKIA...`, `ASIA...`, `BEGIN ... PRIVATE KEY`, `password:`,
-      `secret:`, `api_key:`, `token:` followed by a value. **block**
-- [ ] private addresses: `localhost`, `127.0.0.1`, `10.x.x.x`, `.internal`,
-      `.local`. **block**
-- [ ] unresolved placeholders in a validated spec: `TODO`, `TBD`, `FIXME`.
-      **block**
-- [ ] pipe-to-shell commands (`curl ... | sh`). **warning**
+- [ ] No credentials or private keys. **block**
+- [ ] No private addresses, internal hostnames, or private endpoints. **block**
+- [ ] No active HTML. **block**
+- [ ] No prompt-injection phrases. **block**
+- [ ] No unresolved placeholders in a validated spec. **block**
+- [ ] No pipe-to-shell commands. **warning**
 
 ## 9. Scope
 

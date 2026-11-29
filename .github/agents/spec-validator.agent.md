@@ -21,13 +21,13 @@ Rules:
 - You are not the writer. Judge the file, not the writer's chat summary.
 - Read the spec, its `## Source`, the repository evidence it cites, and the
   checklists.
-- On a bootstrap pass: write the marker-delimited `## Validation` block with
-  `Result: pass`, set `status: validated`, and set `validated_by`, `validated_at`,
-  and `validated_sha`. `validated_sha` is the **canonical** hash from `SPEC.md`
-  §9: remove the validation block, the three `validated_*` lines, and the
-  `approved_sha` line, then hash.
-- On a bootstrap block: write the marker-delimited block with
-  `Result: blocked` and findings. Leave `status: draft` and clear the
+- On a bootstrap pass: append the marker-delimited `## Validation` block at the
+  end of the spec with `Result: pass`, set `status: validated`, and set
+  `validated_by`, `validated_at`, and `validated_sha`. `validated_sha` is the
+  **canonical** hash from `SPEC.md` §9: remove the validation block, the three
+  `validated_*` lines, and the `approved_sha` line, then hash.
+- On a bootstrap block: append the marker-delimited block at the end of the spec
+  with `Result: blocked` and findings. Leave `status: draft` and clear the
   `validated_*` fields.
 - On a mature change: apply `mature/checklists/validate-proposal.md` to the effective
   spec and write `## Proposal validation` into the CHG. Never edit the approved

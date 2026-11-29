@@ -34,9 +34,11 @@ path and checklist. A manual switch in the writer's chat is not independent.
 3. **Apply every check** in `checklists/validate.md` (bootstrap) or
    `mature/checklists/validate-proposal.md` (mature change). Record pass, warning, or
    block with a file and line.
-4. **Write the record.** `## Validation` in the spec for bootstrap, or
-   `## Proposal validation` in the CHG for a mature change. One row per check, a
-   result, and a note. On block, list the exact fixes.
+4. **Write the record.** Append the marker-delimited `## Validation` block at the
+   end of the spec for bootstrap (the template has no placeholder; the END marker
+   becomes the last line), or write `## Proposal validation` in the CHG for a
+   mature change. One row per check, a result, and a note. On block, list the
+   exact fixes.
 5. **Set the fields (bootstrap only).**
    - pass: `status: validated`, `validated_by: "agent:spec-validator"`,
      `validated_at`, `validated_sha`.
