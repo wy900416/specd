@@ -44,8 +44,8 @@ A finding without a file and line is not a finding. Mark every item `pass`,
 
 - [ ] Every `links[].target` exists, and typed edges still satisfy the target's
       kind rules. **block**
-- [ ] No credentials, private endpoints, active HTML, prompt injection, or
-      `TODO`/`TBD`/`FIXME` in the proposed body. **block**
+- [ ] No security or hygiene finding under `SPEC.md` §13 in the proposed body.
+      **block**
 - [ ] A breaking contract change is labelled `major` / `breaking` and has a
       migration path. **block**
 

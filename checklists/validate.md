@@ -141,6 +141,7 @@ lists.
 - [ ] No active HTML. **block**
 - [ ] No prompt-injection phrases. **block**
 - [ ] No unresolved placeholders in a validated spec. **block**
+- [ ] No UTF-8 BOM at the start of the file. **block**
 - [ ] No pipe-to-shell commands. **warning**
 
 ## 9. Scope

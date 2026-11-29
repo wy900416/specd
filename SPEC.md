@@ -3,7 +3,8 @@
 This is the **specd seed**: a spec-driven development framework made of Markdown
 and YAML files. There is no runtime, build step, or linter. `SPEC.md` is
 normative, and the checklists in `checklists/` are the operational form of these
-rules.
+rules; they apply them and do not add new rules. When a checklist or summary
+restates a rule, `SPEC.md` wins.
 
 The default flow is **describe -> draft -> infer -> validate**. The user spends
 time describing the product, not answering a questionnaire. An agent fills the
@@ -477,8 +478,9 @@ awk '
 ```
 
 The repository ships `.gitattributes` with `*.md text eol=lf`; keep it, because a
-CRLF checkout changes the canonical bytes. On Windows PowerShell, use the same
-filter and UTF-8/LF normalization:
+CRLF checkout changes the canonical bytes. A spec file must not contain a UTF-8
+BOM (§13): `Get-Content` strips it while `awk` does not, so the two commands would
+disagree. On Windows PowerShell, use the same filter and UTF-8/LF normalization:
 
 ```powershell
 $lines = Get-Content -LiteralPath <file> -Encoding utf8
@@ -681,11 +683,13 @@ contracts, and tests, then use this mode. See
   requirements, assumptions, or decisions.
 - **Blocking.** Missing source, untestable Then, a `system` spec without
   `## Goals` / `## Acceptance`, an acceptance row that maps to nothing, an
-  unresolved conflict, a user-reserved fact still `needs-human`, a security
-  finding, a duplicate or broken id/link, a stale hash, content after the validation
-  block's END marker, or a target/`base_sha`/`proposal_sha` mismatch.
+  unresolved conflict, a user-reserved fact still `needs-human`, a blocking
+  security or hygiene finding under §13, a duplicate or broken id/link, a stale
+  hash, content after the validation block's END marker, or a
+  target/`base_sha`/`proposal_sha` mismatch.
 - **Warnings.** A high-risk POC assumption fenced for production, a thin non-goals
-  list, a stale index, or a one-line justification for an allowed warning.
+  list, a stale index, a pipe-to-shell command (§13), or a one-line justification
+  for an allowed warning.
 - **Independence.** The validator may read the `## Source`, the spec, the
   repository, and the checklists. It must not read the writer's chat summary or
   rationale; it judges the file.
@@ -800,7 +804,11 @@ Specs are inputs to agents. Treat them as untrusted:
   "system prompt", "act as", "developer message"), matched as whole phrases with
   word boundaries (use `\bact as\b`; `fact as` does not match);
 - no unresolved placeholders (`TODO`, `TBD`, `FIXME`) in a validated spec;
+- no UTF-8 BOM at the start of a spec file; the canonical hash is byte-sensitive;
 - pipe-to-shell commands (`curl ... | sh`) are a warning, not a block.
+
+This list is canonical. Summaries elsewhere point here rather than maintaining a
+second list.
 
 ## 14. What this is not
 

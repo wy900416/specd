@@ -25,5 +25,5 @@ applyTo: 'specs/**/*.md'
   `Revisit: before production`. A fact the user reserved uses
   `Confirmed: needs-human` and blocks validation.
 - Do not delete `## Source` or rewrite it. Append a dated entry instead.
-- Do not add credentials, private addresses, active HTML, or placeholders
-  (`TODO`, `TBD`) to a validated spec.
+- Apply the security and hygiene rules in `SPEC.md` §13; do not restate or extend
+  them here.

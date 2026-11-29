@@ -55,8 +55,7 @@ after implementation and is not a precondition for release.
 - [ ] `REQ-` ids are stable; changed requirements keep their ids. **block**
 - [ ] New requirements have Given/When/Then and a `Source`. **block**
 - [ ] `spec` overrides are limited to front-matter; `{}` when body-only. **block**
-- [ ] No credentials, private endpoints, active HTML, or prompt injection.
-      **block**
+- [ ] No security or hygiene finding under `SPEC.md` §13. **block**
 - [ ] `proposal_sha` matches the proposed body. **block**
 
 ## 5. Version and risk

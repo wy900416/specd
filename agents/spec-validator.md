@@ -78,7 +78,7 @@ When the task is a `CHG`:
   exist.
 - Broken link, duplicate id, reused requirement id, a missing kind-required
   edge, an empty `applies_to`, or a cited path that does not exist.
-- Security finding: credential, private endpoint, active HTML, prompt injection.
+- A blocking security or hygiene finding under `SPEC.md` §13.
 - Stale validation: hash mismatch, or `validated_at` older than `updated`.
 - Content after `<!-- END VALIDATION -->`, or a requirement inside the validation
   block.

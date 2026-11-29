@@ -73,8 +73,7 @@ cannot.
   exist.
 - A broken link, a duplicate id, or a requirement id reused from another spec.
 - A repository path cited as evidence that does not exist.
-- A security finding: credential, private endpoint, active HTML, prompt-injection
-  phrase.
+- A blocking security or hygiene finding under `SPEC.md` §13.
 - A stale validation: `validated_sha` does not match, or `validated_at` is older
   than `updated`.
 - Content after `<!-- END VALIDATION -->`, or a requirement inside the validation
