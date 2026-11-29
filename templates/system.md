@@ -17,9 +17,6 @@ source: chat
 validated_by: ""
 validated_at: ""
 validated_sha: ""
-approved_by: ""
-approved_at: ""
-approved_sha: ""
 conflicts_with: []
 links: []
 ---
@@ -103,7 +100,8 @@ test; it is what the user will try.
 
 ## Open Questions
 
-- [ ] <question that blocks validation, with an owner>
+<!-- No open question yet. Add a question with an owner only if it blocks
+     validation; an unchecked item blocks. -->
 
 ## Conflicts
 

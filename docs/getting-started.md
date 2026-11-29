@@ -47,8 +47,9 @@ The VS Code Copilot harness, Copilot CLI, and Copilot app do not load
 `.github/prompts/`; use the agents and skills there (`/spike`, `/spec-draft`,
 `/spec-gap-fill`, `/spec-validate`, `/spec-context`, `/spec-review`). Visual
 Studio, JetBrains, and VS Code Local also load the prompt files, so the original
-`/spike`, `/new-spec`, and `/change` shortcuts remain available there. The full
-surface map, role list, and harness notes are in [`agents.md`](agents.md).
+`/new-spec` and `/change` shortcuts, plus `/spike-demo`, remain available there.
+The full surface map, role list, and harness notes are in
+[`agents.md`](agents.md).
 
 ## 3. Describe the product
 

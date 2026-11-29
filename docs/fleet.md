@@ -112,11 +112,11 @@ Then merge the three artifacts into `.context/url-shortener.md`; do not dispatch
 implementation from the fragments.
 ```
 
-### Pattern 3: several independent specs
+### Pattern 3: several independent specs (large repo, not a first POC)
 
 ```text
-/fleet Create three independent POC specs. Use @spec-writer.agent.md per track and
-keep the files disjoint:
+/fleet Create three independent specs for three existing boundaries. Use
+@spec-writer.agent.md per track and keep the files disjoint:
 
 1. specs/service/orders.md
 2. specs/service/payments.md
@@ -125,6 +125,9 @@ keep the files disjoint:
 Run 1-3 in parallel. When all three files exist, run @spec-validator.agent.md on
 each file sequentially. Report each track separately.
 ```
+
+Do not use this for a first POC: start with one `system` spec (SPEC §4). Split
+only when the seams are real, not because the plan has three names.
 
 ### Pattern 4: contract impact scans
 

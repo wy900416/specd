@@ -29,6 +29,10 @@ spec: {}
 
 # CHG-YYYYMMDD-001-<target>: <title>
 
+## Source
+
+> The change request, quoted verbatim and dated.
+
 ## Motivation
 
 What problem does this change solve, and what outcome proves it worked?

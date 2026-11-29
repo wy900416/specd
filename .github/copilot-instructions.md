@@ -11,7 +11,7 @@ does not repeat them.
   validator.
 - **Mature target** (`stage: mature`, `status: approved`): use `change-analyst`
   for a change or `backfiller` for a missing baseline. Never edit the approved
-  target.
+  target. A human approves and releases; an agent never writes `approved_sha`.
 - **Implement:** require `status: validated`, then `architect` -> `implementer` +
   `verifier`.
 

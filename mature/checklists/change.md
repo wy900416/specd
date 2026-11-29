@@ -1,9 +1,10 @@
 # Change checklist
 
 The `change-analyst` prepares this checklist; the `spec-validator` and
-`spec-reviewer` verify it; a human approves and releases. Sections 1-7 are the
-release gate. Section 8 is verified after implementation and is not a precondition
-for release.
+`spec-reviewer` verify it; a human approves and releases. Sections 1-5 are the
+change analyst's preparation gate. Sections 6-7 are completed by the human,
+validator, and reviewer; the analyst reports what remains. Section 8 is verified
+after implementation and is not a precondition for release.
 
 ## 1. Preconditions
 
@@ -57,8 +58,6 @@ for release.
 - [ ] No credentials, private endpoints, active HTML, or prompt injection.
       **block**
 - [ ] `proposal_sha` matches the proposed body. **block**
-- [ ] `## Proposal validation` is present in the CHG with `Result: pass`.
-      **block**
 
 ## 5. Version and risk
 
@@ -88,7 +87,7 @@ for release.
 - [ ] `## Proposal validation` records a pass from
       `mature/checklists/validate-proposal.md`; this does not set `status: validated` on
       the approved target. **block**
-- [ ] `## Review` records the `spec-reviewer` decision
+- [ ] `## Review` records the `spec-reviewer` recommendation
       `ready to release`. **block**
 - [ ] The reviewer checked graph consistency, impact, bump, and approvals.
       **block**
@@ -97,7 +96,7 @@ for release.
       implementation. **block**
 - [ ] A rollback plan exists; no irreversible step runs without a human.
       **block**
-- [ ] The target's `version` changes only on release, and release writes
+- [ ] The target's `version` changes only on release, and a human release writes
       `approved_sha`. **block**
 - [ ] The change will be archived with `released_as`, `released_at`,
       `released_by`, `release_commit`, and the recorded reviews and approvals

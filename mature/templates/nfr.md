@@ -30,12 +30,13 @@ links: []
 - kinds: `service`, `contract`
 - tags: <optional>
 
-## Requirement
+## Requirements
 
 ### REQ-NFR-001: <measurable statement>
 
 - **Priority:** must
 - **Normative:** true
+- **Source:** user
 - **Given:** <load / condition>
 - **When:** <period or operation>
 - **Then:** <threshold and measurement window>
@@ -89,7 +90,8 @@ What problem does this boundary solve, for whom, and why now? State the boundary
 
 ## Open Questions
 
-- [ ] <question>
+<!-- No open question yet. Add a question with an owner only if it blocks
+     validation; an unchecked item blocks. -->
 
 <!-- BEGIN VALIDATION -->
 ## Validation

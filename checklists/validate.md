@@ -26,7 +26,7 @@ Mark every item `pass`, `warning`, or `block`.
       `deprecated`. **block**
 - [ ] In `stage: mature`, `version` is semver; a draft may be `0.1.0`, an
       approved baseline is at least `1.0.0`. **block**
-- [ ] `draft` and `validated` have no `approved_by`, `approved_at`, or
+- [ ] `draft` and `validated` have no non-empty `approved_by`, `approved_at`, or
       `approved_sha`. **block**
 - [ ] `status: approved` has `approved_by`, `approved_at`, and `approved_sha`.
       **block**
@@ -51,7 +51,8 @@ Mark every item `pass`, `warning`, or `block`.
 
 ## 3. Requirements
 
-- [ ] At least one requirement exists. **block**
+- [ ] At least one requirement exists, except for `kind: adr` (an ADR records a
+      decision, not a requirement set). **block**
 - [ ] Every `### REQ-...` has a title after the colon. **block**
 - [ ] Ids match `REQ-[A-Z][A-Z0-9]*-[0-9]{3,}`. **block**
 - [ ] Ids are unique across the repository. **block**
@@ -148,8 +149,8 @@ Search the spec for:
 
 - [ ] `## Context` states the problem, the user, and the boundary. **block**
 - [ ] Required sections are present: `## Source`, `## Repo Profile`,
-      `## Context`, `## Requirements`, `## Assumptions`, `## Agent Decisions`,
-      `## Conflicts`. **block**
+      `## Context`, `## Requirements` (except `kind: adr`), `## Assumptions`,
+      `## Agent Decisions`, `## Conflicts`. **block**
 - [ ] `## Open Questions` has no unchecked item (`- [ ]`). **block**
 - [ ] `## Non-goals` has at least one entry. **warning**
 - [ ] The spec is POC-sized: it does not enumerate services that do not exist.
@@ -166,17 +167,18 @@ Search the spec for:
       **block**
 - [ ] If `status: validated`, the record is wrapped by
       `<!-- BEGIN VALIDATION -->` and `<!-- END VALIDATION -->`. **block**
-- [ ] The `<!-- END VALIDATION -->` marker is the last line of the file; nothing
-      follows it. **block**
-- [ ] `## Validation` is the last section inside the block. **block**
-- [ ] The validation block contains the record only: no requirements, no
-      assumptions, no source text. **block**
+- [ ] If a validation block is present, the `<!-- END VALIDATION -->` marker is
+      the last line of the file; nothing follows it. **block**
+- [ ] If a validation block is present, `## Validation` is the last section inside
+      the block. **block**
+- [ ] If a validation block is present, it contains the record only: no
+      requirements, no assumptions, no source text. **block**
 - [ ] If `status: validated`, `validated_at` is later than or equal to `updated`.
       **block**
-- [ ] `## Validation` exists and has one row per check, a result, and a note.
-      **block**
-- [ ] `Result: pass` agrees with `status: validated`; `Result: blocked` agrees
-      with `status: draft`. **block**
+- [ ] If `status: validated`, `## Validation` exists and has one row per check, a
+      result, and a note. **block**
+- [ ] If a validation block is present, `Result: pass` agrees with
+      `status: validated`; `Result: blocked` agrees with `status: draft`. **block**
 
 ## 11. Index
 

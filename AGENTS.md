@@ -123,7 +123,8 @@ Mature: `.agents/skills/spec-review`.
   Confirm before promotion; the full list is SPEC §7.
 - **Approved is read-only and tiered.** A mature change is a `CHG` in `changes/`;
   `approved_sha` binds the target. Owner for patch/minor, consumers for major,
-  security/data for high risk. Agents prepare; humans approve and release.
+  security/data for high risk. Agents prepare; humans approve, release, and write
+  `approved_sha`.
 - **Backfill never approves.** A backfilled baseline is a draft until a human
   approves the `1.0.0` baseline.
 - **Conflicts go to the user.** Record them in `## Conflicts`; do not pick a
@@ -149,7 +150,7 @@ AGENTS.md             this file
 .agents/skills/       skills; Copilot exposes them as slash commands
 agents/               role briefs
 checklists/           core: validate, context, plan, spike
-templates/            core: system, plan, spike
+templates/            core: system, plan, spike, graph
 docs/                 manual + rationale; load per step
 mature/               opt-in: mature docs, checklists, kind/change templates
 specs/                active specs; empty in a fresh seed

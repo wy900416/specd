@@ -45,7 +45,7 @@ spikes/<id>.md                    timeboxed spike logs; never validated
 agents/                           role briefs
 .agents/skills/                   skills (Copilot auto-discovers this path)
 checklists/                       core: validate, context, plan, spike
-templates/                        core: system, plan, spike
+templates/                        core: system, plan, spike, graph
 docs/                             rationale and operating notes
 mature/                           opt-in: mature docs, checklists, templates
 changes/                          mature-stage proposals only
@@ -54,7 +54,7 @@ changes/                          mature-stage proposals only
 `specs/` contains only active specs. `mature/` is the opt-in mature pack; a new
 POC does not read it. `spikes/` contains timeboxed spike logs: a spike is not a
 spec, is never validated, and is throwaway unless it graduates. `GRAPH.md` is a
-view, not the source of truth; its format is `mature/templates/graph.md`.
+view, not the source of truth; its format is `templates/graph.md`.
 
 ## 3. Front-matter
 
@@ -80,9 +80,6 @@ source: chat
 validated_by: ""
 validated_at: ""
 validated_sha: ""
-approved_by: ""
-approved_at: ""
-approved_sha: ""
 links: []
 ---
 ```
@@ -136,8 +133,9 @@ Rules:
   block: validation is the bootstrap gate, approval is the baseline.
 - In `stage: mature`, `draft` and `validated` are allowed for a backfill or a
   promotion candidate.
-- `draft` and `validated` MUST NOT carry `approved_by`, `approved_at`, or
-  `approved_sha`.
+- `draft` and `validated` MUST NOT carry a non-empty `approved_by`,
+  `approved_at`, or `approved_sha`. Empty placeholder fields are allowed but
+  should be omitted from new drafts.
 - `status: validated` requires `validated_by`, `validated_at`, `validated_sha`,
   and a marker-delimited `## Validation` block whose `Result` is `pass`.
 - The validation record MUST be wrapped by `<!-- BEGIN VALIDATION -->` and
@@ -156,8 +154,9 @@ Rules:
 
 ### Required body sections
 
-Every spec contains these sections. A table may be empty in a draft, but the
-heading must be present.
+Every spec contains these sections, except that an `adr` may omit
+`## Requirements`. A table may be empty in a draft, but the heading must be
+present.
 
 | Section | Rule |
 |---|---|
@@ -166,7 +165,7 @@ heading must be present.
 | `## Context` | The problem, the user, and the boundary |
 | `## Goals` | Required for a `system` spec; each goal has a `GOAL-` id and a signal |
 | `## Acceptance` | Required for a `system` spec; the user-facing criteria used to accept it |
-| `## Requirements` | At least one `REQ-` once the spec is validated |
+| `## Requirements` | At least one `REQ-` once the spec is validated; not required for `adr` |
 | `## Assumptions` | Table; may be empty |
 | `## Agent Decisions` | Table; may be empty |
 | `## Conflicts` | Table; may be empty |
@@ -476,6 +475,26 @@ awk '
 # macOS: replace sha256sum with: shasum -a 256
 ```
 
+The repository ships `.gitattributes` with `*.md text eol=lf`; keep it, because a
+CRLF checkout changes the canonical bytes. On Windows PowerShell, use the same
+filter and UTF-8/LF normalization:
+
+```powershell
+$lines = Get-Content -LiteralPath <file> -Encoding utf8
+$skip = $false
+$out = foreach ($line in $lines) {
+  if ($line -match '^<!-- BEGIN VALIDATION -->\s*$') { $skip = $true; continue }
+  if ($line -match '^<!-- END VALIDATION -->\s*$') { $skip = $false; continue }
+  if ($line -match '^(validated_(by|at|sha)|approved_sha):') { continue }
+  if (-not $skip) { $line }
+}
+$text = ($out -join "`n") + "`n"
+$sha = [System.Security.Cryptography.SHA256]::Create()
+([System.BitConverter]::ToString(
+  $sha.ComputeHash([System.Text.Encoding]::UTF8.GetBytes($text))
+)).Replace('-', '').ToLower()
+```
+
 An approved spec has no validation block; the same command returns the hash of the
 whole body, including `approved_by` and `approved_at` but excluding `approved_sha`
 itself. `validated_sha` and `approved_sha` use this one definition.
@@ -584,6 +603,24 @@ awk '/^<!-- BEGIN PROPOSED BODY -->[[:space:]]*$/ { p=1; next }
      /^<!-- END PROPOSED BODY -->[[:space:]]*$/ { p=0 }
      p' <chg> | sha256sum
 # macOS: replace sha256sum with: shasum -a 256
+```
+
+On Windows PowerShell, extract the same lines and hash them with the same
+UTF-8/LF normalization:
+
+```powershell
+$lines = Get-Content -LiteralPath <chg> -Encoding utf8
+$p = $false
+$body = foreach ($line in $lines) {
+  if ($line -match '^<!-- BEGIN PROPOSED BODY -->\s*$') { $p = $true; continue }
+  if ($line -match '^<!-- END PROPOSED BODY -->\s*$') { $p = $false; continue }
+  if ($p) { $line }
+}
+$text = ($body -join "`n") + "`n"
+$sha = [System.Security.Cryptography.SHA256]::Create()
+([System.BitConverter]::ToString(
+  $sha.ComputeHash([System.Text.Encoding]::UTF8.GetBytes($text))
+)).Replace('-', '').ToLower()
 ```
 
 A change whose `proposal_sha` does not match the body is not reviewable. Keep one

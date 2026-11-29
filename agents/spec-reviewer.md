@@ -53,7 +53,7 @@ Replace the CHG's `## Review` placeholder with this block:
 ## Review
 - target: <id>@<version> (<status>)
 - change: <CHG id>
-- decision: ready to release | revise | reject
+- recommendation: ready to release | revise | reject
 - compatibility: backward | additive | breaking
 - base_sha: match | mismatch
 - proposal_sha: match | mismatch

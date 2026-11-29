@@ -1,3 +1,5 @@
+<!-- This is a derived view, not a spec: it has no Source or Requirements. -->
+
 # Spec graph
 
 > This is a **view**, not the source of truth. The source of truth is each spec's

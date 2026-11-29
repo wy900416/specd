@@ -17,7 +17,7 @@ change requests, impact, proposal review, release, rollout, and backfill.
 | [`checklists/review.md`](checklists/review.md) | Graph, consumer, and version review |
 | [`templates/change.md`](templates/change.md) | Change record and proposed body |
 | [`templates/service.md`](templates/service.md), [`contract.md`](templates/contract.md), [`flow.md`](templates/flow.md), [`domain.md`](templates/domain.md), [`standard.md`](templates/standard.md), [`nfr.md`](templates/nfr.md), [`adr.md`](templates/adr.md) | Mature-stage kind templates |
-| [`templates/graph.md`](templates/graph.md) | The derived graph view |
+| [`../templates/graph.md`](../templates/graph.md) | The derived graph view (core template) |
 
 The mature role briefs are still in `agents/` (`change-analyst`, `backfiller`,
 `spec-reviewer`), and their Copilot wrappers are in `.github/agents/`. They are

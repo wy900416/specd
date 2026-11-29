@@ -98,7 +98,7 @@ skills there.
 
 | Command | Input | Step |
 |---|---|---|
-| `/spike` | a description | 90-minute demo, feedback, decision |
+| `/spike-demo` | a description | 90-minute demo, feedback, decision |
 | `/new-spec` | a description | draft, gap-fill, validate |
 | `/fill-gaps` | spec path | repo profile, assumptions, decisions, conflicts |
 | `/validate-spec` | spec path or CHG path | bootstrap or proposal validation |

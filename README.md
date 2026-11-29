@@ -71,7 +71,7 @@ also load the prompt files in `.github/prompts/`. The agent path works everywher
 
 ### 0. Want a demo first?
 
-Select the `spike` agent (or type `/spike`) and paste:
+Select the `spike` agent and paste:
 
 > Build a URL shortener for a small internal team. Links expire after 30 days.
 
@@ -101,8 +101,8 @@ Or click **Use this template** on GitHub and clone your copy.
 
 The VS Code Copilot harness, Copilot CLI, and Copilot app do not load
 `.github/prompts/`; use the agents and skills there. Visual Studio, JetBrains, and
-VS Code Local do load them, so the original `/spike`, `/new-spec`, and `/change`
-shortcuts remain available on those surfaces.
+VS Code Local do load them, so the original `/new-spec` and `/change`
+shortcuts, plus `/spike-demo`, remain available on those surfaces.
 
 ### 3. Describe the product
 
@@ -148,7 +148,7 @@ agents/                   role briefs (source of truth)
 .agents/skills/           spec-draft, spec-gap-fill, spec-validate,
                           spec-context, spec-review, spike
 checklists/               validate, context, plan, spike (core)
-templates/                system, plan, spike (core)
+templates/                system, plan, spike, graph (core)
 docs/                     the manual
 mature/                   opt-in: change, review, adoption, kind templates
 specs/                    your specs land here

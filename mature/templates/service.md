@@ -53,6 +53,7 @@ compensation, and what the caller observes.
 
 - **Priority:** must
 - **Normative:** true
+- **Source:** user
 - **Given:** <precondition>
 - **When:** <action>
 - **Then:** <observable outcome>
@@ -100,7 +101,8 @@ What problem does this boundary solve, for whom, and why now? State the boundary
 
 ## Open Questions
 
-- [ ] <question>
+<!-- No open question yet. Add a question with an owner only if it blocks
+     validation; an unchecked item blocks. -->
 
 <!-- BEGIN VALIDATION -->
 ## Validation

@@ -22,8 +22,8 @@ Default behavior:
   agent; never edit the approved target. The validator records
   `## Proposal validation` and the reviewer records `## Review` in the CHG. Report
   the approvals needed.
-- Release verifies `base_sha` and `proposal_sha`, then writes `approved_sha` on
-  the target.
+- A human release verifies `base_sha` and `proposal_sha`, then writes
+  `approved_sha` on the target. Agents never approve, release, or write it.
 - After a mature change is released, implement its scope: a single-track change
   goes straight to the implementer plus regression; a multi-track change uses the
   architect plan and fleet.

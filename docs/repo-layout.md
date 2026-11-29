@@ -10,14 +10,14 @@ SPEC.md                   format and lifecycle, normative
   copilot-instructions.md always-on pointer to AGENTS.md and SPEC.md
   instructions/           path-scoped rules (specs/**)
   agents/                 core orchestrator + role specialists; mature wrappers
-  prompts/                core: spike, new-spec, fill-gaps, validate-spec,
+  prompts/                core: spike-demo, new-spec, fill-gaps, validate-spec,
                           check-conflicts, plan-implementation, implement,
                           build-index; mature: change, backfill
 agents/                   role briefs (source of truth)
 .agents/skills/           spec-draft, spec-gap-fill, spec-validate,
                           spec-context, spec-review, spike
 checklists/               validate, context, plan, spike (core)
-templates/                system, plan, spike (core)
+templates/                system, plan, spike, graph (core)
 docs/                     this manual
 mature/                   opt-in: docs, checklists, and kind/change templates
 specs/                    empty; your specs land here
@@ -45,8 +45,8 @@ changes/archive/          released proposals
 
 Copy `AGENTS.md`, `SPEC.md`, `.github/`, `agents/`, `.agents/skills/`,
 `checklists/`, `templates/`, and `docs/` into your repository. Create `specs/`,
-`plans/`, and `changes/archive/`. Copy `mature/` only if you need the mature
-lane, and point `AGENTS.md` at it.
+`spikes/`, `plans/`, and `changes/archive/`. Copy `mature/` only if you need the
+mature lane, and point `AGENTS.md` at it.
 
 **Merge, do not overwrite.** Keep your existing `README`, `AGENTS.md`,
 `.github/copilot-instructions.md`, CI, and test config; add the specd sections to

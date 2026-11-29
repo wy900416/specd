@@ -32,6 +32,9 @@ What forces are at play? What constraint makes this decision necessary now?
 
 State the decision in one paragraph, in the active voice.
 
+> An ADR is exempt from `## Requirements` (see SPEC §3): the decision itself is
+> the binding record. Affected specs link to it with `decided-by`.
+
 ## Alternatives considered
 
 | Alternative | Why rejected |
@@ -81,7 +84,8 @@ State the decision in one paragraph, in the active voice.
 
 ## Open Questions
 
-- [ ] <question>
+<!-- No open question yet. Add a question with an owner only if it blocks
+     validation; an unchecked item blocks. -->
 
 <!-- BEGIN VALIDATION -->
 ## Validation

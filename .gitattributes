@@ -1,0 +1,2 @@
+# Markdown specs are hashed as text. Keep LF so validated_sha is portable.
+*.md text eol=lf

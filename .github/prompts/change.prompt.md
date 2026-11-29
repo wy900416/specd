@@ -29,7 +29,9 @@ Follow `agents/change-analyst.md`, `mature/docs/change-mode.md`,
    - `status: proposed`, never approved.
 5. List the approvals needed by tier: owner, consumers, security/data. Approvals
    live only in the front-matter `approvals` array.
-6. Run sections 1-6 of `mature/checklists/change.md`; leave `## Proposal validation` and
-   `## Review` for the validator and reviewer, and report blocking findings.
+6. Apply sections 1-5 of `mature/checklists/change.md`; report the approvals
+   needed (section 6) and the release gates (section 7) without claiming them.
+   Leave `## Proposal validation` and `## Review` for the validator and reviewer,
+   and report blocking findings.
 
 Do not approve, release, edit the target, or bump the version.

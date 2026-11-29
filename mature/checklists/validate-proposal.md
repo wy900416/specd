@@ -22,7 +22,8 @@ A finding without a file and line is not a finding. Mark every item `pass`,
 ## 2. Effective spec
 
 - [ ] The body is the full target body, not a fragment: it retains the target's
-      `## Source`, requirements, assumptions, decisions, and links. **block**
+      `## Source`, requirements (except `kind: adr`), assumptions, decisions, and
+      links. **block**
 - [ ] `spec` overrides contain front-matter keys only; the body carries the
       semantic change. **block**
 - [ ] The old validation block is removed from the proposed body. **block**

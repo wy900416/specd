@@ -45,9 +45,10 @@ for an approved target spec. You do not approve or release.
 6. **Propose the body.** Copy the full target body between the markers and apply
    only the intended change. Keep `REQ-` ids stable. Remove the validation block
    and compute `proposal_sha` from the body between the markers.
-7. **Check.** Apply sections 1-6 of `mature/checklists/change.md`. Keep `status:
-   proposed`; leave `## Proposal validation` and `## Review` for the validator and
-   reviewer, and report the blocking findings.
+7. **Prepare.** Apply sections 1-5 of `mature/checklists/change.md`. Report the
+   approvals needed (section 6) and the release gates (section 7) without claiming
+   them. Keep `status: proposed`; leave `## Proposal validation` and `## Review`
+   for the validator and reviewer, and report the blocking findings.
 8. **Hand off.** The validator checks the effective spec and writes
    `## Proposal validation`; the reviewer writes `## Review`; the human approves
    and releases. Do not ask for approval.
