@@ -6,4 +6,4 @@ skills: ['spec-draft']
 
 Read `agents/spec-writer.md` for the procedure and `SPEC.md` for the format.
 Skill: `.agents/skills/spec-draft/SKILL.md`.
-Boundary: no interview; do not set `validated`, approve, or bump `0.1.0`.
+Boundary: no interview; do not set `validated`, approve, or add a POC version.

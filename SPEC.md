@@ -17,15 +17,16 @@ action, not a POC step.
    build against and cheap enough to replace after the first user feedback.
 2. **The spec is a node in a graph, not a document in a folder.** Every cross-spec
    reference is a typed link to a stable id.
-3. **Normative and informative content are separated.** Use `MUST` / `SHOULD` /
-   `MAY` and stable requirement ids.
+3. **Normative and informative content are separated.** Requirements are the
+   normative section; Context, Goals, and Acceptance are informative. Use `MUST` /
+   `SHOULD` / `MAY` and stable requirement ids.
 4. **The agent drafts and infers; the validator gates.** The writer and the
    validator are different runs with different inputs. No human approval is
    required in the POC stage.
 5. **Inference is visible.** Every guessed fact carries a source, a basis, a risk,
    and a revisit trigger. Silent invention is still forbidden.
-6. **Version is a mature-stage decision.** In the POC stage the version stays
-   `0.1.0`; git history is the change log.
+6. **Version is a mature-stage decision.** In the POC stage a spec carries no
+   version; git history is the change log.
 7. **The graph is readable without tooling.** Front-matter, headings, and links
    are the interface.
 
@@ -68,20 +69,11 @@ id: url-shortener
 kind: system
 title: "URL Shortener"
 summary: "Short links for a small internal team."
-version: 0.1.0
 status: draft
 stage: poc
 owner: "tony"
-domain: ""
-level: L1
-created: 2026-11-25
 updated: 2026-11-25
 tags: [poc]
-decision_mode: agent-assisted
-source: chat
-validated_by: ""
-validated_at: ""
-validated_sha: ""
 links: []
 ---
 ```
@@ -92,20 +84,13 @@ links: []
 | `kind` | yes | `system`, `domain`, `service`, `contract`, `flow`, `nfr`, `adr`, `standard` |
 | `title` | yes | human title |
 | `summary` | recommended | one line; the cheapest way to scan the graph before an index exists |
-| `version` | yes | `0.1.0` in `stage: poc`; semver in `stage: mature` |
+| `version` | when `mature` | semver; absent in `stage: poc` |
 | `status` | yes | `draft`, `validated`, `deprecated` in POC; `draft`, `validated`, `approved`, `deprecated` in mature |
 | `stage` | recommended | `poc` (default) or `mature` |
 | `owner` | yes | team or person |
-| `domain` | recommended | owning domain id |
-| `level` | optional | `L0` system, `L1` domain/service, `L2` contract/flow/detail; informational |
-| `created`, `updated` | recommended | `YYYY-MM-DD` |
+| `updated` | recommended | `YYYY-MM-DD` |
 | `tags` | optional | list |
-| `decision_mode` | recommended | `human` or `agent-assisted` |
-| `source` | recommended | `chat`, an issue URL, or a path to the description |
-| `validated_by` | when `validated` | `agent:spec-validator` |
-| `validated_at` | when `validated` | ISO-8601 timestamp |
 | `validated_sha` | when `validated` | canonical content hash (see §9) |
-| `conflicts_with` | optional | list of spec ids with an open or resolved conflict |
 | `links` | optional | typed edges |
 | `approved_by`, `approved_at` | when `approved` | human approval |
 | `approved_sha` | when `approved` | canonical content hash of the approved baseline (see §9) |
@@ -125,34 +110,32 @@ applies to its proposed body.
 
 Rules:
 
-- In `stage: poc`, `version` MUST be `0.1.0`. Only a mature-stage release
-  changes it.
+- In `stage: poc`, `version` MUST be absent. Only a mature-stage release changes
+  a version.
 - In `stage: mature`, `version` is semver. A backfilled or promoted baseline
   starts at `0.1.0` while it is a draft, and becomes `1.0.0` on approval.
 - `status: approved` requires `stage: mature`, `approved_by`, `approved_at`, and
   `approved_sha`. In `stage: poc`, `approved` is invalid. Approval clears
-  `validated_by`, `validated_at`, and `validated_sha`, and removes the validation
-  block: validation is the bootstrap gate, approval is the baseline.
+  `validated_sha` and removes the validation block: validation is the bootstrap
+  gate, approval is the baseline.
 - In `stage: mature`, `draft` and `validated` are allowed for a backfill or a
   promotion candidate.
 - `draft` and `validated` MUST NOT carry a non-empty `approved_by`,
   `approved_at`, or `approved_sha`. Empty placeholder fields are allowed but
   should be omitted from new drafts.
-- `status: validated` requires `validated_by`, `validated_at`, `validated_sha`,
-  and a marker-delimited `## Validation` block whose `Result` is `pass`.
+- `status: validated` requires `validated_sha` and a marker-delimited
+  `## Validation` block whose `Result` is `pass`.
 - The validation record MUST be wrapped by `<!-- BEGIN VALIDATION -->` and
   `<!-- END VALIDATION -->`. The `END` marker MUST be the last line of the file;
   nothing may follow it. `## Validation` remains the last section.
-- `validated_at` MUST be later than or equal to `updated`, and `validated_sha`
-  MUST match the canonical content (§9). Either mismatch demotes the spec to
-  `draft` until it is re-validated.
+- When `updated` is present, the validation block's `At` MUST be later than or
+  equal to it, and `validated_sha` MUST match the canonical content (§9). Either
+  mismatch demotes the spec to `draft` until it is re-validated.
 - `approved_sha` MUST match the canonical content (§9). A mismatch on an approved
   spec blocks every change to it and requires re-approval; it is never fixed by
   editing the spec in place.
-- Any semantic edit to a validated spec MUST set `status: draft` and clear the
-  three `validated_*` fields in the same edit.
-- `decision_mode: agent-assisted` is REQUIRED when the spec has a `## Assumptions`
-  row or an `## Agent Decisions` row. `human` is only valid when it has neither.
+- Any semantic edit to a validated spec MUST set `status: draft` and clear
+  `validated_sha` in the same edit.
 
 ### Required body sections
 
@@ -230,7 +213,6 @@ Rules:
 ### REQ-SYS-001: Shorten a valid URL
 
 - **Priority:** must
-- **Normative:** true
 - **Source:** user
 - **Given:** a user submits an absolute `http` or `https` URL
 - **When:** they call the shorten endpoint
@@ -247,14 +229,11 @@ Rules:
   - `repo:<path>:<line>` — observed in the repository;
   - `global-skill:<name>` — a preference found in a user-installed skill;
   - `assumption` — also listed in `## Assumptions`.
-- `Normative: true` means binding and MUST have Given, When, and Then.
-- `Normative: false` is informative and MAY omit the scenario.
+- Every requirement is normative and MUST have Given, When, and Then.
 - The Then clause is observable: a status, an event, a record, a metric, or a
   user-visible result.
 - One requirement per observable behaviour. Do not bundle three behaviours into
   one id.
-- `Traces` is optional; when present, paths SHOULD exist in the implementation
-  repository.
 
 ### Goals and acceptance
 
@@ -424,7 +403,7 @@ The user resolves it; the agent does not pick a winner.
 
 | # | Other spec | Conflict | Options | Resolution |
 |---|---|---|---|---|
-| 1 | orders@0.1.0#REQ-ORD-001 | New flow creates an order without an idempotency key | change new spec / change orders / scope out | open |
+| 1 | orders#REQ-ORD-001 | New flow creates an order without an idempotency key | change new spec / change orders / scope out | open |
 ```
 
 `Resolution: open` blocks validation. Record the chosen option and the date.
@@ -439,7 +418,7 @@ describe -> draft -> gap-fill -> validate -> validated
 
 ### Draft
 
-A new spec starts as `status: draft`, `stage: poc`, `version: 0.1.0`. It is
+A new spec starts as `status: draft`, `stage: poc`, with no `version`. It is
 editable by a human or an agent without a proposal. A draft is buildable: it is
 the current best hypothesis, not a promise.
 
@@ -449,8 +428,6 @@ The `spec-validator` agent applies `checklists/validate.md` and, on pass, sets:
 
 ```yaml
 status: validated
-validated_by: "agent:spec-validator"
-validated_at: "2026-11-25T09:00:00+08:00"
 validated_sha: "<canonical hash>"
 ```
 
@@ -460,7 +437,7 @@ may rely on it. A validated spec is read-only until a semantic edit reopens it a
 a draft.
 
 The hash is **canonical**: it covers the spec with the marker-delimited validation
-block removed, the three `validated_*` lines removed, and the `approved_sha` line
+block removed, the `validated_sha` line removed, and the `approved_sha` line
 removed. The block is wrapped by `<!-- BEGIN VALIDATION -->` and
 `<!-- END VALIDATION -->`; the END marker MUST be the last line of the file.
 Anything after END is included in the hash, so appended content invalidates the
@@ -472,7 +449,7 @@ Compute it with:
 awk '
   /^<!-- BEGIN VALIDATION -->[[:space:]]*$/ { skip=1; next }
   /^<!-- END VALIDATION -->[[:space:]]*$/ { skip=0; next }
-  /^(validated_(by|at|sha)|approved_sha):/ { next }
+  /^(validated_sha|approved_sha):/ { next }
   !skip { print }
 ' <file> | sha256sum
 # macOS: replace sha256sum with: shasum -a 256
@@ -489,7 +466,7 @@ $skip = $false
 $out = foreach ($line in $lines) {
   if ($line -match '^<!-- BEGIN VALIDATION -->\s*$') { $skip = $true; continue }
   if ($line -match '^<!-- END VALIDATION -->\s*$') { $skip = $false; continue }
-  if ($line -match '^(validated_(by|at|sha)|approved_sha):') { continue }
+  if ($line -match '^(validated_sha|approved_sha):') { continue }
   if (-not $skip) { $line }
 }
 $text = ($out -join "`n") + "`n"
@@ -500,8 +477,9 @@ $sha = [System.Security.Cryptography.SHA256]::Create()
 ```
 
 An approved spec has no validation block; the same command returns the hash of the
-whole body, including `approved_by` and `approved_at` but excluding `approved_sha`
-itself. `validated_sha` and `approved_sha` use this one definition.
+whole body, including `approved_by` and `approved_at` but excluding `validated_sha`
+and `approved_sha` themselves. `validated_sha` and `approved_sha` use this one
+definition.
 
 This makes the hash stable when the validation record itself changes, and
 sensitive to any change in the source, requirements, assumptions, decisions, or
@@ -514,10 +492,9 @@ by saying so.
 ### Re-validation
 
 Any semantic edit by a writer, gap-filler, or human MUST demote the spec to
-`draft` and clear `validated_by` / `validated_at` / `validated_sha`. The
-validator's own update of the validation block and the `validated_*` fields is the
-exception. Run the validator again after the edit. The validator checks the
-canonical hash, so a stale validation cannot hide.
+`draft` and clear `validated_sha`. The validator's own update of the validation
+block and `validated_sha` is the exception. Run the validator again after the
+edit. The validator checks the canonical hash, so a stale validation cannot hide.
 
 ### Implementation plan
 
@@ -562,8 +539,7 @@ Promotion steps:
 1. Confirm every high-risk assumption and every agent decision with the user.
 2. Resolve conflicts and open questions.
 3. Set `stage: mature`, `status: approved`, `approved_by`, `approved_at`, and
-   `version: 1.0.0`; clear `validated_by`, `validated_at`, and `validated_sha`,
-   and remove the validation block.
+   `version: 1.0.0`; clear `validated_sha`, and remove the validation block.
 4. Add the links the kind requires.
 5. Compute `approved_sha` from the resulting file (§9) and write it.
 6. Keep the `id` and `REQ-` ids stable.
@@ -658,8 +634,8 @@ Release steps:
 3. Apply the proposed body and the `spec` overrides.
 4. Set the new `version` according to `bump`.
 5. Set `status: result_status` (default `approved`; `deprecated` for a retirement),
-   `approved_by`, `approved_at`, `updated`; clear `validated_by`, `validated_at`,
-   and `validated_sha`, and remove the validation block.
+   `approved_by`, `approved_at`, `updated`; clear `validated_sha`, and remove the
+   validation block.
 6. Compute `approved_sha` from the resulting target file (§9) and write it.
 7. Move the change to `changes/archive/` with `status: released`,
    `released_as`, `released_at`, `released_by`, and `release_commit`; keep the
@@ -681,8 +657,8 @@ backfill never approves it. A human approves the `1.0.0` baseline. See
   `mature/checklists/validate-proposal.md` for a mature change; cite a file and line for
   every finding.
 - **Output.** Append the marker-delimited `## Validation` block at the end of the
-  spec and update the three `validated_*` fields only on pass. The template ships
-  no placeholder, so the validator creates the block. For a mature change, write
+  spec and update `validated_sha` only on pass. The template ships no placeholder,
+  so the validator creates the block. For a mature change, write
   `## Proposal validation` into the CHG and never edit the target. Do not edit
   requirements, assumptions, or decisions.
 - **Blocking.** Missing source, untestable Then, a `system` spec without
@@ -711,26 +687,9 @@ A `## Validation` section looks like this:
 <!-- BEGIN VALIDATION -->
 ## Validation
 
-- Validated by: agent:spec-validator
 - At: 2026-11-25T09:00:00+08:00
 - Result: pass
-- Checklist: checklists/validate.md
-- Hash: <canonical hash>
-
-| # | Check | Result | Note |
-|---|---|---|---|
-| 1 | Front-matter and stage | pass | |
-| 2 | Source | pass | |
-| 3 | Requirements | pass | |
-| 4 | Provenance | pass | |
-| 5 | Conflicts | pass | none |
-| 6 | Links and ids | pass | |
-| 7 | Repository evidence | pass | |
-| 8 | Security | pass | |
-| 9 | Scope | pass | |
-| 10 | Freshness | pass | canonical hash matches |
-| 11 | Index | pass | absent |
-| 12 | Mature stage | n/a | stage: poc |
+- Checklist: checklists/validate.md (12/12 checks, 0 blocks, 1 warning)
 
 ### POC risks
 
@@ -738,13 +697,17 @@ A `## Validation` section looks like this:
 <!-- END VALIDATION -->
 ```
 
+On a block, keep `Result: blocked` and write `### Blocking` with one `file:line` per
+finding; do not reproduce the checklist table. Other allowed warnings go under
+`### Warnings`.
+
 ## 10. Versioning
 
 ### POC stage
 
-`version: 0.1.0` for the life of the POC. Do not bump it. Git history and the
-`## Change log` section, when present, are the record. A "version" that increments
-on every edit communicates nothing and churns every reference.
+A POC spec has no `version` field. Do not add or bump one. Git history is the
+record. A "version" that increments on every edit communicates nothing and churns
+every reference.
 
 ### Mature stage
 

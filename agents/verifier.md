@@ -79,7 +79,7 @@ consumer compatibility all pass.
 
 ```md
 ## Verification
-- target: <id>@<version>
+- target: <id> (POC) or <id>@<version> (mature)
 - spec hash: <validated_sha or approved_sha>
 - independence: clean | read-implementation (<why>)
 - tests: <paths>

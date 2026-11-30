@@ -13,13 +13,14 @@ Mark every item `pass`, `warning`, or `block`.
 ## 1. Front-matter and stage
 
 - [ ] The file starts with a closed YAML `---` block.
-- [ ] Required fields exist: `id`, `kind`, `title`, `version`, `status`, `owner`.
+- [ ] Required fields exist: `id`, `kind`, `title`, `status`, `owner`; `version`
+      when `stage: mature`.
 - [ ] `id` is lower-kebab-case and matches the filename (`url-shortener.md` ->
       `url-shortener`). **block**
 - [ ] `kind` is one of `system`, `domain`, `service`, `contract`, `flow`, `nfr`,
       `adr`, `standard`. **block**
 - [ ] `stage` is absent, `poc`, or `mature`. Missing means `poc`. **block**
-- [ ] In `stage: poc`, `version` is exactly `0.1.0`. **block**
+- [ ] In `stage: poc`, `version` is absent. **block**
 - [ ] In `stage: poc`, `status` is `draft`, `validated`, or `deprecated`.
       **block**
 - [ ] In `stage: mature`, `status` is `draft`, `validated`, `approved`, or
@@ -30,15 +31,11 @@ Mark every item `pass`, `warning`, or `block`.
       `approved_sha`. **block**
 - [ ] `status: approved` has `approved_by`, `approved_at`, and `approved_sha`.
       **block**
-- [ ] `status: approved` has no `validated_by`, `validated_at`, or
-      `validated_sha`; approval clears the bootstrap validation. **block**
+- [ ] `status: approved` has no `validated_sha`; approval clears the bootstrap
+      validation. **block**
 - [ ] `status: approved` has no validation block. **block**
-- [ ] `validated` has `validated_by`, `validated_at`, and `validated_sha`.
-      **block**
-- [ ] `decision_mode` is `human` or `agent-assisted`. If either `## Assumptions`
-      or `## Agent Decisions` has a row, it is `agent-assisted`. **block**
-- [ ] Every `conflicts_with` id exists. **block**
-- [ ] `created` and `updated`, when present, start with `YYYY-MM-DD`. **warning**
+- [ ] `validated` has `validated_sha` and a validation block. **block**
+- [ ] `updated`, when present, starts with `YYYY-MM-DD`. **warning**
 
 ## 2. Source
 
@@ -61,7 +58,7 @@ Mark every item `pass`, `warning`, or `block`.
       `global-skill:<name>`, or `assumption`. **block**
 - [ ] `Source: user` traces to a sentence in `## Source`. **block**
 - [ ] `Source: assumption` appears as a row in `## Assumptions`. **block**
-- [ ] `Normative: true` has Given, When, and Then. **block**
+- [ ] Every `### REQ-` has Given, When, and Then. **block**
 - [ ] The Then clause is observable: a status, an event, a record, a metric, or a
       user-visible result. **block**
 - [ ] One requirement per observable behaviour. **warning**
@@ -97,7 +94,6 @@ Mark every item `pass`, `warning`, or `block`.
       **block**
 - [ ] No row has `Resolution: open`. **block**
 - [ ] A resolved row names the chosen option and the date. **warning**
-- [ ] `conflicts_with` matches the rows in `## Conflicts`. **warning**
 - [ ] Spot-check: the target does not contradict a linked spec's ownership, write
       authority, contract shape, or NFR. **block**
 
@@ -172,10 +168,10 @@ lists.
       the block. **block**
 - [ ] If a validation block is present, it contains the record only: no
       requirements, no assumptions, no source text. **block**
-- [ ] If `status: validated`, `validated_at` is later than or equal to `updated`.
-      **block**
-- [ ] If `status: validated`, `## Validation` exists and has one row per check, a
-      result, and a note. **block**
+- [ ] If `status: validated` and `updated` is present, the validation block's
+      `At` is later than or equal to `updated`. **block**
+- [ ] If `status: validated`, `## Validation` has `At`, `Result`, and `Checklist`;
+      only blocking/warning findings carry `file:line`. **block**
 - [ ] If a validation block is present, `Result: pass` agrees with
       `status: validated`; `Result: blocked` agrees with `status: draft`. **block**
 
@@ -194,8 +190,8 @@ Only when `stage: mature`:
 - [ ] `status` is `draft`, `validated`, `approved`, or `deprecated`. **block**
 - [ ] `status: approved` has `approved_by`, `approved_at`, and `approved_sha`.
       **block**
-- [ ] `status: approved` has no `validated_by`, `validated_at`, or
-      `validated_sha`; approval clears the bootstrap validation. **block**
+- [ ] `status: approved` has no `validated_sha`; approval clears the bootstrap
+      validation. **block**
 - [ ] `status: approved` has no validation block. **block**
 - [ ] `version` is semver; an approved baseline is at least `1.0.0`. **block**
 - [ ] A draft or validated baseline has no non-empty `approved_by`,
@@ -210,32 +206,10 @@ Write this into the spec:
 <!-- BEGIN VALIDATION -->
 ## Validation
 
-- Validated by: agent:spec-validator
 - At: <ISO-8601>
 - Result: pass | blocked
-- Checklist: checklists/validate.md
-- Hash: <canonical hash>
+- Checklist: checklists/validate.md (<n>/12 checks, <n> blocks, <n> warnings)
 
-| # | Check | Result | Note |
-|---|---|---|---|
-| 1 | Front-matter and stage | pass | |
-| 2 | Source | pass | |
-| 3 | Requirements | pass | |
-| 4 | Provenance | pass | |
-| 5 | Conflicts | pass | none |
-| 6 | Links and ids | pass | |
-| 7 | Repository evidence | pass | |
-| 8 | Security | pass | |
-| 9 | Scope | pass | |
-| 10 | Freshness | pass | hash matches |
-| 11 | Index | pass | absent |
-| 12 | Mature stage | n/a | stage: poc |
-<!-- END VALIDATION -->
-```
-
-Blocking findings go in a short list under the table:
-
-```md
 ### Blocking
 
 - specs/system/url-shortener.md:41 — `Source: assumption` has no `## Assumptions` row
@@ -244,6 +218,11 @@ Blocking findings go in a short list under the table:
 ### POC risks
 
 - specs/system/url-shortener.md:62 — auth assumed as company SSO; fenced; confirm before production
+<!-- END VALIDATION -->
 ```
+
+On pass, omit `### Blocking`. On block, include one `file:line` per finding. Omit
+`### POC risks` when there are none. Other allowed warnings go under
+`### Warnings`, one `file:line` and reason per line.
 
 Never report "valid" without this section.

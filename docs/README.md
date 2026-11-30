@@ -10,7 +10,7 @@ derived spec index and follows its own rule in [`index.md`](index.md).
 
 | Term | Meaning |
 |---|---|
-| `stage: poc` | The pre-baseline spec stage. Version stays `0.1.0`; the validator is the gate. |
+| `stage: poc` | The pre-baseline spec stage. No version field; the validator is the gate. |
 | **spike** | An optional 90-minute demo lane. A spike is not a spec and its code is throwaway. |
 | **bootstrap** | The lane that writes the first spec and the first implementation. |
 | **evolution** | The lane for changing an approved (`stage: mature`) baseline. |

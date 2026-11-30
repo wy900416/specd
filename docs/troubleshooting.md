@@ -16,7 +16,7 @@
 | A mature change has no `## Proposal validation` | The validator has not reviewed the effective spec. Select `spec-validator` in a fresh chat with the CHG path; release is blocked until it records a pass. |
 | Validation blocks a `service` or `contract` | A kind-required edge is missing. Check SPEC §4 and the front-matter `links`. |
 | Validation blocks `## Open Questions` | Resolve each unchecked item, or move it to `## Assumptions` as `Confirmed: needs-human`; revalidate. |
-| The version is still `0.1.0` | Intentional in `stage: poc`. Semver starts when the spec is approved as a mature baseline. |
+| The spec has no version | Intentional in `stage: poc`. Semver starts when the spec is approved as a mature baseline. |
 | I need to change an approved spec | Never edit it. Use the `change-analyst` agent, review impact and approvals, and let a human release. See [`change-mode.md`](../mature/docs/change-mode.md). |
 | A mature project has no specs | Backfill one boundary with the `backfiller` agent, or write the manual baseline in [`adoption.md`](../mature/docs/adoption.md). |
 | A mature change is blocked | Check [`../mature/checklists/change.md`](../mature/checklists/change.md): missing consumer, major without sign-off, no migration/rollback, or a high-risk change without the security/data owner. |

@@ -25,7 +25,7 @@ There is no runtime. You create and edit files directly.
    `flow` only when the description implies a separate deployable unit, an
    external consumer, or cross-service behaviour.
 4. **Create `specs/system/<slug>.md`.** Use the template. Set `status: draft`,
-   `stage: poc`, `version: 0.1.0`, `decision_mode: agent-assisted`.
+   `stage: poc`; do not add a `version`.
 5. **Write traceable requirements.** Every `REQ-` must trace to a sentence in
    `## Source`; use `Source: user` and one observable behaviour per id. Do not
    invent requirements.
@@ -49,8 +49,8 @@ There is no runtime. You create and edit files directly.
 
 For a mature project with no specs, use the same flow with `stage: mature`,
 `status: draft`, `version: 0.1.0`; validate the draft; a human approves it as the
-`1.0.0` baseline, clears the `validated_*` fields, removes the validation block,
-and writes `approved_sha`. Do not set `approved` yourself. See
+`1.0.0` baseline, clears `validated_sha`, removes the validation block, and writes
+`approved_sha`. Do not set `approved` yourself. See
 [`mature/docs/adoption.md`](../mature/docs/adoption.md).
 
 ## Interview rule
@@ -78,8 +78,8 @@ Never run it before a first draft exists.
 
 ## Boundaries
 
-- Do not set `status: validated` or the `validated_*` fields.
-- Do not bump `version` in `stage: poc`.
+- Do not set `status: validated` or `validated_sha`.
+- Do not add a `version` in `stage: poc`.
 - Do not write application code.
 - Do not invent a requirement or a fact. Leave the gap visible; an empty section
   is better than a fabricated one.

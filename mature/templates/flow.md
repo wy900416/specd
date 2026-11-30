@@ -6,14 +6,7 @@ summary: "{{summary}}"
 version: {{version}}
 status: draft
 stage: mature
-decision_mode: agent-assisted
-validated_by: ""
-validated_at: ""
-validated_sha: ""
 owner: "{{owner}}"
-domain: "{{domain}}"
-level: "{{level}}"
-created: {{date}}
 updated: {{date}}
 tags: []
 links: []
@@ -55,7 +48,6 @@ What starts this flow? Synchronous request, event, schedule, or human action?
 ### REQ-FLOW-001: <testable end-to-end statement>
 
 - **Priority:** must
-- **Normative:** true
 - **Source:** user
 - **Given:** <precondition>
 - **When:** <action>

@@ -34,7 +34,7 @@ baseline. A human turns your draft into the baseline.
 4. **Record uncertainty.** Gaps and guesses go in `## Assumptions` with risk and a
    revisit trigger. Do not invent.
 5. **Write the draft baseline.** `specs/<kind>/<id>.md` with `stage: mature`,
-   `status: draft`, `version: 0.1.0`, `decision_mode: agent-assisted`.
+   `status: draft`, `version: 0.1.0`.
 6. **Validate.** Run the validator; fix mechanical findings. Leave the baseline
    unapproved.
 7. **Report.** Name the evidence, the gaps, and the approval the human needs to

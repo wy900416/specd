@@ -21,7 +21,6 @@ released_as: ""
 released_at: ""
 released_by: ""
 release_commit: ""
-created: YYYY-MM-DD
 updated: YYYY-MM-DD
 summary: "<one line>"
 spec: {}

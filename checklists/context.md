@@ -6,7 +6,7 @@ not fit in a context window, and a context without a manifest is not auditable.
 ## 1. Resolve the target
 
 - [ ] The task names a spec id, a service, or a contract. Use it.
-- [ ] If not, search `specs/**/*.md` front-matter for ids, titles, domains, and
+- [ ] If not, search `specs/**/*.md` front-matter for ids, kinds, titles, and
       summaries.
 - [ ] If `specs/INDEX.md` exists and is fresh, use it as a shortcut. Never treat
       it as the source of truth; the spec wins.

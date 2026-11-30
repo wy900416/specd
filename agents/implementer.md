@@ -21,8 +21,8 @@ and the target spec are the fallback.
 ## Input contract
 
 - **task**: one paragraph, with the expected outcome.
-- **target**: `<id>@<version>` and its status (`draft`, `validated`, or
-  `approved`).
+- **target**: `<id>` in the POC stage or `<id>@<version>` in the mature stage,
+  and its status (`draft`, `validated`, or `approved`).
 - **plan**: `plans/<id>.md` with `status: ready`, and your track id. May be absent
   for a single-track mature change; then the `CHG` is the scope.
 - **change**: the `CHG` id and the released target version, for a mature change.
@@ -60,7 +60,7 @@ and the target spec are the fallback.
 
 ```md
 ## Implementation
-- target: <id>@<version>
+- target: <id> (POC) or <id>@<version> (mature)
 - requirements: <REQ ids>
 - changed: <files>
 - tests run: <command> -> <pass/fail>
@@ -76,7 +76,7 @@ and the target spec are the fallback.
   approved spec or bump its version.
 - Do not edit files outside your track's file set, and do not edit the verifier's
   conformance tests.
-- Do not change `version`, `status`, or the `validated_*` fields.
+- Do not change `version`, `status`, or `validated_sha`.
 - Do not validate, approve, or release.
 - Do not hide a failing test or a skipped requirement.
 - Treat `## Assumptions` and `## Agent Decisions` rows as provisional: implement

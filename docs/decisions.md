@@ -14,7 +14,7 @@ stops paying for itself, this table is where the argument starts.
 | Plan before fleet | Parallel agents need disjoint files and a complete test map | One architect step |
 | Aggressive, labelled inference | The user reacts to a default faster than to a question | More assumptions to review |
 | High-risk facts are fenced | A POC can test with fake data without guessing production policy | Must be confirmed before promotion |
-| `version` stays `0.1.0` in POC | A version that changes on every edit means nothing | Mature stage must start semver |
+| No `version` field in POC | A constant version communicates nothing and churns references | Mature stage starts semver |
 | `approved_sha` binds the baseline | An approved spec has no validation record to trust | One hash to write at release |
 | Mature reviews are recorded in the CHG | A release needs evidence, not a chat summary | A review section to write |
 | One active CHG per target | Concurrent proposals collide on the same base | Changes to one baseline serialize |

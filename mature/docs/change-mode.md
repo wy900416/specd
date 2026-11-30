@@ -20,7 +20,7 @@ the POC flow. Full end-to-end diagram: [`../../docs/workflow.md`](../../docs/wor
 |---|---|---|
 | Stage | `stage: poc` | `stage: mature` |
 | Status | `draft`, `validated` | `approved`, `deprecated` |
-| Version | `0.1.0`, no bumps | semver; only a release changes it |
+| Version | no version field | semver; only a release changes it |
 | Gate | agent validation | agent validation + tiered human approval |
 | Edit | edit the draft, re-validate | change request + proposal + release |
 | Reference | `id#REQ-ID` | `id@version#REQ-ID` |
@@ -49,8 +49,7 @@ Promotion from bootstrap:
 1. Confirm every high-risk assumption and every agent decision with the user.
 2. Resolve conflicts and open questions.
 3. Set `stage: mature`, `status: approved`, `approved_by`, `approved_at`,
-   `version: 1.0.0`; clear `validated_by`, `validated_at`, and `validated_sha`,
-   and remove the validation block.
+   `version: 1.0.0`; clear `validated_sha`, and remove the validation block.
 4. Add the links the kind requires.
 5. Compute `approved_sha` from the resulting file and write it.
 6. Record the promotion in the change log. From now on, use this mode.
@@ -84,7 +83,6 @@ released_as: ""
 released_at: ""
 released_by: ""
 release_commit: ""
-created: 2026-11-26
 updated: 2026-11-26
 summary: "Make order creation idempotent."
 spec: {}
@@ -192,8 +190,8 @@ A human releases:
    `spec` overrides.
 3. Set the new `version` according to `bump`.
 4. Set `status: result_status` (default `approved`), `approved_by`,
-   `approved_at`, `updated`; clear `validated_by`, `validated_at`, and
-   `validated_sha`, and remove the validation block.
+   `approved_at`, `updated`; clear `validated_sha`, and remove the validation
+   block.
 5. Compute `approved_sha` and write it into the target.
 6. Move the change to `changes/archive/` with `status: released`,
    `released_as`, `released_at`, `released_by`, and `release_commit`; preserve the

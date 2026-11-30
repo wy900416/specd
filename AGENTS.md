@@ -110,9 +110,9 @@ Mature: `.agents/skills/spec-review`.
 ## Hard rules
 
 - **No approval in the POC.** Only `spec-validator` sets `validated`; a human
-  change returns the spec to `draft`. `version` stays `0.1.0`.
+  change returns the spec to `draft`. POC specs carry no version.
 - **Validated is read-only until reopened.** A semantic edit sets `draft` and
-  clears `validated_*`; the validator's own update is the exception.
+  clears `validated_sha`; the validator's own update is the exception.
 - **Infer, label, ask once.** Every requirement has a `Source`; every guess is in
   `## Assumptions` or `## Agent Decisions` with basis, risk, and revisit. Ask one
   batched question only for a thin description, a reserved fact, or a conflict.

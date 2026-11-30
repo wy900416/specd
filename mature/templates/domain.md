@@ -6,14 +6,7 @@ summary: "{{summary}}"
 version: {{version}}
 status: draft
 stage: mature
-decision_mode: agent-assisted
-validated_by: ""
-validated_at: ""
-validated_sha: ""
 owner: "{{owner}}"
-domain: "{{id}}"
-level: "{{level}}"
-created: {{date}}
 updated: {{date}}
 tags: []
 links: []
@@ -50,7 +43,6 @@ Which services implement this domain? Services link here with `implements`.
 ### REQ-DOM-001: <testable statement>
 
 - **Priority:** must
-- **Normative:** true
 - **Source:** user
 - **Given:** <precondition>
 - **When:** <action>

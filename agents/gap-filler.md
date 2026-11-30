@@ -46,10 +46,10 @@ buildable spec, not a complete one.
    as `user, <date>` and lower the risk or turn the assumption into a requirement.
 8. **Scan for conflicts.** Compare ownership, write authority, contracts, state
    machines, NFRs, and scope against every other spec; use summaries and headings
-   first, and read full bodies only for plausible overlaps. Write `## Conflicts`
-   with options, add the other spec ids to `conflicts_with`, and ask the user to
-   choose only for the blocking ones. A conflict with `Resolution: open` blocks
-   validation.
+   first, and read full bodies only for plausible overlaps. Write one row per
+   conflict in `## Conflicts` with the other spec, options, and resolution; ask the
+   user to choose only for the blocking ones. A conflict with `Resolution: open`
+   blocks validation.
 9. **Hand off to the validator.** Do not validate your own work.
 
 ## Inference ladder
@@ -104,7 +104,7 @@ A conflict is a contradiction with an existing spec, not a gap in this one:
 
 | # | Other spec | Conflict | Options | Resolution |
 |---|---|---|---|---|
-| 1 | orders@0.1.0#REQ-ORD-001 | New flow creates an order without an idempotency key | change new spec / change orders / scope out | open |
+| 1 | orders#REQ-ORD-001 | New flow creates an order without an idempotency key | change new spec / change orders / scope out | open |
 ```
 
 Do not pick a winner. Present the options and let the user resolve. A conflict

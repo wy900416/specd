@@ -48,7 +48,7 @@ the spec.
 
 ## Record format
 
-`decision_mode: agent-assisted` is set when either table has a row.
+Record every inference in one of these two tables.
 
 Product or external guesses:
 
@@ -58,10 +58,10 @@ Product or external guesses:
 | # | Assumption | Basis | Risk | Confirmed | Revisit |
 |---|---|---|---|---|---|
 | 1 | Links are internal-only | no public sharing in the description | medium | no | first user feedback |
+| 2 | Users sign in with the company SSO | company convention | high | agent (POC) | before production |
 
 `Confirmed: no` is valid for a low/medium inference the user has not confirmed.
 A high-risk fact must use `agent (POC)` and be fenced; `needs-human` blocks.
-| 2 | Users sign in with the company SSO | company convention | high | agent (POC) | before production |
 ```
 
 Implementation choices:
@@ -83,7 +83,6 @@ Mark the affected requirement:
 ### REQ-SYS-001: Shorten a valid URL
 
 - **Priority:** must
-- **Normative:** true
 - **Source:** assumption
 - **Given:** ...
 ```

@@ -3,29 +3,19 @@ id: {{id}}
 kind: system
 title: "{{title}}"
 summary: "{{summary}}"
-version: 0.1.0
 status: draft
 stage: poc
 owner: "{{owner}}"
-domain: ""
-level: L1
-created: {{date}}
 updated: {{date}}
 tags: [poc]
-decision_mode: agent-assisted
-source: chat
-validated_by: ""
-validated_at: ""
-validated_sha: ""
-conflicts_with: []
 links: []
 ---
 
 # {{title}}
 
 > Draft hypothesis. The writer fills what the user said; the gap-filler fills the
-> rest; only the validator sets `validated`. Version stays `0.1.0` in the POC
-> stage. Keep `REQ-SYS-001` as this spec's prefix and keep ids stable.
+> rest; only the validator sets `validated`. POC specs carry no version. Keep
+> `REQ-SYS-001` as this spec's prefix and keep ids stable.
 
 ## Source
 
@@ -74,7 +64,6 @@ test; it is what the user will try.
 ### REQ-SYS-001: <testable statement>
 
 - **Priority:** must
-- **Normative:** true
 - **Source:** user
 - **Given:** <precondition>
 - **When:** <action>

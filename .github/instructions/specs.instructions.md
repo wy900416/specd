@@ -5,15 +5,14 @@ applyTo: 'specs/**/*.md'
 # Editing a spec
 
 - Keep the YAML front-matter closed and valid. Required: `id`, `kind`, `title`,
-  `version`, `status`, `owner`.
-- In `stage: poc`, `version` MUST stay `0.1.0`. Do not bump it.
-- Never write `status: validated` or the `validated_*` fields by hand. Only the
+  `status`, `owner`; `version` only in `stage: mature`.
+- In `stage: poc`, do not add a `version` field.
+- Never write `status: validated` or `validated_sha` by hand. Only the
   `spec-validator` agent sets them, and only on a passing run.
 - Never write `status: approved`, `approved_by`, `approved_at`, or `approved_sha`
   by hand. A human promotion or release sets them.
 - Any semantic edit by a writer, gap-filler, or human MUST set `status: draft` and
-  clear `validated_by`, `validated_at`, and `validated_sha`. The validator's own
-  validation update is the exception.
+  clear `validated_sha`. The validator's own validation update is the exception.
 - Every requirement keeps its stable `REQ-<PREFIX>-<NNN>` id and a
   `- **Source:** ...` line. New ids are never reused.
 - A `system` spec has `## Goals` with unique `GOAL-` ids and `## Acceptance`

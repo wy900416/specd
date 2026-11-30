@@ -6,14 +6,7 @@ summary: "{{summary}}"
 version: {{version}}
 status: draft
 stage: mature
-decision_mode: agent-assisted
-validated_by: ""
-validated_at: ""
-validated_sha: ""
 owner: "{{owner}}"
-domain: ""
-level: "{{level}}"
-created: {{date}}
 updated: {{date}}
 tags: []
 links: []

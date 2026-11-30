@@ -65,7 +65,7 @@ user describes the product
 | Interview is the default path | Description is the default path; interview is optional |
 | Human approval is the gate | Agent validation is the gate |
 | Agent asks when unsure | Agent infers and labels; asks only for user-reserved facts or conflicts |
-| Version bumps on release | `0.1.0` for the whole POC; git is the history |
+| Version bumps on release | POC specs carry no version; git is the history |
 | Graph from day one | One `system` spec until a seam is real |
 | Proposal for every approved-spec edit | Edit the draft, re-validate |
 | Build from the validated spec | Architect plan, then fleet implementation + tests |

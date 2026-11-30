@@ -6,16 +6,9 @@ summary: "{{summary}}"
 version: {{version}}
 status: draft
 stage: mature
-decision_mode: agent-assisted
-validated_by: ""
-validated_at: ""
-validated_sha: ""
 owner: "{{owner}}"
-domain: ""
-level: "{{level}}"
 type: "{{type}}"
 path: "{{contract_path}}"
-created: {{date}}
 updated: {{date}}
 tags: []
 links: []
@@ -58,7 +51,6 @@ Which service exposes this contract, and which services consume it?
 ### REQ-CON-001: <testable statement>
 
 - **Priority:** must
-- **Normative:** true
 - **Source:** user
 - **Given:** <precondition>
 - **When:** <action>

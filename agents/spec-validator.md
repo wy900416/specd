@@ -37,17 +37,16 @@ path and checklist. A manual switch in the writer's chat is not independent.
 4. **Write the record.** Append the marker-delimited `## Validation` block at the
    end of the spec for bootstrap (the template has no placeholder; the END marker
    becomes the last line), or write `## Proposal validation` in the CHG for a
-   mature change. One row per check, a result, and a note. On block, list the
-   exact fixes.
+   mature change. Record `At`, `Result`, and a `Checklist` summary; list only the
+   blocking and warning findings with `file:line`. On block, list the exact fixes.
 5. **Set the fields (bootstrap only).**
-   - pass: `status: validated`, `validated_by: "agent:spec-validator"`,
-     `validated_at`, `validated_sha`.
-   - blocked: keep `status: draft`; clear the three `validated_*` fields.
+   - pass: `status: validated` and `validated_sha`.
+   - blocked: keep `status: draft`; clear `validated_sha`.
    - mature change: never edit the target; the record lives in the CHG.
 6. **Hash after the edit.** Use the canonical hash command in `SPEC.md` §9: the
-   spec without the marker-delimited validation block, without the three
-   `validated_*` lines, and without the `approved_sha` line. The
-   `<!-- END VALIDATION -->` marker must be the last line.
+   spec without the marker-delimited validation block, without the `validated_sha`
+   line, and without the `approved_sha` line. The `<!-- END VALIDATION -->`
+   marker must be the last line.
 7. **Report** the result and the blocking findings in one short paragraph.
 
 ## Mature change mode
@@ -71,18 +70,19 @@ When the task is a `CHG`:
 - A `system` spec without `## Goals` / `## Acceptance`, a goal without an
   acceptance row, or an acceptance row that maps to nothing.
 - An unchecked item under `## Open Questions`.
-- A normative requirement without Given/When/Then, or with an unobservable Then.
+- A requirement without Given/When/Then, or with an unobservable Then.
 - Contradictory requirements, or a contradiction within the assumptions.
 - A user-reserved fact still marked `Confirmed: needs-human`.
-- A conflict with `Resolution: open`, or a `conflicts_with` id that does not
-  exist.
+- A conflict with `Resolution: open`, or a `## Conflicts` row whose other spec id
+  does not exist.
 - Broken link, duplicate id, reused requirement id, a missing kind-required
   edge, an empty `applies_to`, or a cited path that does not exist.
 - A blocking security or hygiene finding under `SPEC.md` §13.
-- Stale validation: hash mismatch, or `validated_at` older than `updated`.
+- Stale validation: hash mismatch, or (when `updated` is present) the validation
+  block's `At` older than `updated`.
 - Content after `<!-- END VALIDATION -->`, or a requirement inside the validation
   block.
-- `version` not `0.1.0` in `stage: poc`.
+- A `version` field in `stage: poc`.
 - For a mature change: `base_version` or `base_sha` does not match the target, or
   `proposal_sha` does not match the proposed body.
 
@@ -99,26 +99,13 @@ When the task is a `CHG`:
 <!-- BEGIN VALIDATION -->
 ## Validation
 
-- Validated by: agent:spec-validator
 - At: <ISO-8601>
 - Result: pass | blocked
-- Checklist: checklists/validate.md
-- Hash: <canonical hash>
+- Checklist: checklists/validate.md (<n>/12 checks, <n> blocks, <n> warnings)
 
-| # | Check | Result | Note |
-|---|---|---|---|
-| 1 | Front-matter and stage | pass | |
-| 2 | Source | pass | |
-| 3 | Requirements | pass | |
-| 4 | Provenance | pass | |
-| 5 | Conflicts | pass | none |
-| 6 | Links and ids | pass | |
-| 7 | Repository evidence | pass | |
-| 8 | Security | pass | |
-| 9 | Scope | pass | |
-| 10 | Freshness | pass | canonical hash matches |
-| 11 | Index | pass | absent |
-| 12 | Mature stage | n/a | stage: poc |
+### Blocking
+
+- `<file>:<line>` — `<finding>`
 
 ### POC risks
 
@@ -126,7 +113,9 @@ When the task is a `CHG`:
 <!-- END VALIDATION -->
 ```
 
-For a mature change, the record is written into the CHG instead:
+Omit `### Blocking` on pass and `### POC risks` when there are none. Other allowed
+warnings go under `### Warnings`. For a mature change, the record is written into
+the CHG instead:
 
 ```md
 ## Proposal validation
@@ -145,7 +134,7 @@ For a mature change, the record is written into the CHG instead:
 
 ## Boundaries
 
-- Edit only `## Validation` and the `validated_*` fields, or only the CHG's
+- Edit only `## Validation` and `validated_sha`, or only the CHG's
   `## Proposal validation` for a mature change. Never edit requirements,
   assumptions, decisions, source text, or an approved target.
 - Do not approve, release, or bump a version.

@@ -6,16 +6,9 @@ summary: "{{summary}}"
 version: {{version}}
 status: draft
 stage: mature
-decision_mode: agent-assisted
-validated_by: ""
-validated_at: ""
-validated_sha: ""
 owner: "{{owner}}"
-domain: ""
-level: "{{level}}"
 pinned: false
 applies_to: []
-created: {{date}}
 updated: {{date}}
 tags: []
 links: []
@@ -37,7 +30,6 @@ links: []
 ### REQ-STD-001: <rule that can be checked>
 
 - **Priority:** must
-- **Normative:** true
 - **Source:** user
 - **Given:** <context>
 - **When:** <situation>

@@ -45,7 +45,6 @@ Requirements are given/when/then, numbered, and sourced:
 ### REQ-SYS-001: Shorten a valid URL
 
 - **Priority:** must
-- **Normative:** true
 - **Source:** user
 - **Given:** a user submits an absolute `http` or `https` URL
 - **When:** they call the shorten endpoint
@@ -93,7 +92,8 @@ role allowed to set `status: validated`.
 
 - The validator runs in a separate context and does not read the writer's
   rationale.
-- It records a result per check, with findings at `file:line`.
+- It records the result and a checklist summary, with blocking and warning
+  findings at `file:line`.
 - It binds the validation to a content hash (`validated_sha`). The hash excludes
   the marker-delimited validation block, so the record can change without
   invalidating the spec.
@@ -109,12 +109,11 @@ Bootstrap specs are editable:
 
 1. Edit the spec.
 2. Set `status: draft`.
-3. Clear `validated_by`, `validated_at`, and `validated_sha`.
+3. Clear `validated_sha`.
 4. Re-run the `spec-validator` agent in a fresh chat.
 5. If a plan exists, it is now `stale`; re-run the `architect` before more code.
 
-There is no version bump in the POC stage. `version` stays `0.1.0`; git is the
-change log.
+A POC spec carries no version. Git is the change log.
 
 ## Next
 

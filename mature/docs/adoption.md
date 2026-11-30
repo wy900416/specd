@@ -20,8 +20,8 @@ Use it when the behaviour is discoverable from the repository.
    every uncertainty in `## Assumptions`.
 4. Select `spec-validator` in a fresh chat. Fix mechanical findings.
 5. A human reviews and approves the baseline: `stage: mature`, `status: approved`,
-   `approved_by`, `approved_at`, `version: 1.0.0`; clear the `validated_*` fields,
-   remove the validation block, and write `approved_sha`.
+   `approved_by`, `approved_at`, `version: 1.0.0`; clear `validated_sha`, remove
+   the validation block, and write `approved_sha`.
 6. Repeat for the next boundary, highest churn first.
 
 The backfiller never approves. A backfilled spec is a hypothesis about the
@@ -37,7 +37,7 @@ source of truth.
 3. Fill `## Source`, `## Repo Profile`, requirements, assumptions, and decisions.
 4. Validate it.
 5. A human approves: `status: approved`, `approved_by`, `approved_at`,
-   `approved_sha`, `version: 1.0.0`; clear the `validated_*` fields and remove the
+   `approved_sha`, `version: 1.0.0`; clear `validated_sha` and remove the
    validation block.
 6. Treat it as the baseline; changes go through `changes/`.
 

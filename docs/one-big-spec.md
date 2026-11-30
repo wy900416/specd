@@ -80,8 +80,9 @@ Do **not** split because:
    `constrained-by`.
 5. Leave a pointer in the big spec, or mark the moved section with
    `superseded-by` if the whole spec is replaced.
-6. Version both specs. The big spec changes because its content moved; the new spec
-   starts at `0.1.0`.
+6. In the mature stage, version both specs: the big spec changes because its
+   content moved, and the new spec starts at `0.1.0`. In the POC stage, neither
+   spec carries a version.
 7. Update `GRAPH.md` (format: [`../templates/graph.md`](../templates/graph.md)) and
    any `id@version#REQ` references.
 

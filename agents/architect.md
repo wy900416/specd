@@ -106,7 +106,7 @@ Return a manifest summary, not the whole pack:
 
 ```md
 ## Context
-- target: orders@0.1.0 (validated), stage: poc
+- target: orders (validated), stage: poc
 - included: security-baseline (pinned), orders, orders-api, commerce
 - excluded: <ids and why>
 - warnings: <draft / open conflict / high-risk / truncation>

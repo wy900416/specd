@@ -6,15 +6,8 @@ summary: "{{summary}}"
 version: {{version}}
 status: draft
 stage: mature
-decision_mode: agent-assisted
-validated_by: ""
-validated_at: ""
-validated_sha: ""
 owner: "{{owner}}"
-domain: ""
-level: "{{level}}"
 applies_to: []
-created: {{date}}
 updated: {{date}}
 tags: []
 links: []
@@ -35,7 +28,6 @@ links: []
 ### REQ-NFR-001: <measurable statement>
 
 - **Priority:** must
-- **Normative:** true
 - **Source:** user
 - **Given:** <load / condition>
 - **When:** <period or operation>
