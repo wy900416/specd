@@ -7,7 +7,7 @@ sequentially; the implementation and the conformance tests are what parallelize.
 
 | Surface | What it gives you |
 |---|---|
-| `/fleet` in Copilot CLI / app | An orchestrator decomposes an objective into subagent tasks, runs independent ones in parallel, and merges results |
+| `/fleet` in Copilot CLI | An orchestrator decomposes an objective into subagent tasks, runs independent ones in parallel, and merges results |
 | Custom agents in `.github/agents/` | Selectable roles with their own tools and instructions (`specd`, `architect`, `implementer`, `verifier`, ...) |
 | Subagents via the `agent` tool | An agent can delegate a bounded task to another agent with its own context |
 | VS Code | Custom agents, plus subagent delegation where the build exposes the `agent` tool; `/fleet` itself is a CLI/app command |

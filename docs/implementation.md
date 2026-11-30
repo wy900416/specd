@@ -28,7 +28,7 @@ changes, the plan is `stale` and must be re-planned.
 
 ## 2. Run the fleet
 
-Say **implement**, or use `/fleet` in Copilot CLI/app. A single-track change can
+Say **implement**, or use `/fleet` in Copilot CLI. A single-track change can
 go straight to the `implementer`; a multi-track plan uses one implementer per
 track plus the verifier.
 

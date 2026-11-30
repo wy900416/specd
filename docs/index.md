@@ -55,10 +55,9 @@ Do not introduce one because the repository "looks small without it".
 
 ## How it is generated
 
-Generate it with the `build-index` prompt on a surface that loads prompt files
-(Visual Studio, JetBrains, VS Code Local), or by hand / with an agent on the VS
-Code Copilot harness. The generation is mechanical: `id`, `kind`, `stage`,
-`status`, `owner`, `summary`, `links`.
+Generate it by hand or with an agent from VS Code Copilot or Copilot CLI. The
+generation is mechanical: `id`, `kind`, `stage`, `status`, `owner`, `summary`,
+`links`.
 
 A generated index is a cache. Deleting it must not lose information.
 

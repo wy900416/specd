@@ -11,9 +11,6 @@ SPEC.md                   format and lifecycle, normative
   copilot-instructions.md always-on pointer to AGENTS.md and SPEC.md
   instructions/           path-scoped rules (specs/**)
   agents/                 core orchestrator + role specialists; mature wrappers
-  prompts/                core: spike-demo, new-spec, fill-gaps, validate-spec,
-                          check-conflicts, plan-implementation, implement,
-                          build-index; mature: change, backfill
 agents/                   role briefs (source of truth)
 .agents/skills/           spec-draft, spec-gap-fill, spec-validate,
                           spec-context, spec-review, spike

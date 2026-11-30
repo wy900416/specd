@@ -7,13 +7,8 @@ From an empty seed to a validated spec, then to code. For the reasoning, see
 ## Before you start
 
 - **Git.**
-- **One agent surface:**
-  - GitHub Copilot in VS Code (custom agents and skills; the Local harness also
-    loads prompt files);
-  - GitHub Copilot CLI/app (custom agents and skills);
-  - Visual Studio 2026 or JetBrains (custom agents and prompt files; `AGENTS.md`
-    in both);
-  - any agent that reads [`AGENTS.md`](../AGENTS.md) (DSH, Claude Code, Cursor).
+- **Supported agent surfaces:** VS Code Copilot and GitHub Copilot CLI. Both use
+  the custom agents in `.github/agents/` and the skills in `.agents/skills/`.
 - **A shell** for the validator's canonical hash. Without one, the validator
   cannot bind a validation to the file. Keep the seed's `.gitattributes`
   (`*.md text eol=lf`); CRLF changes the canonical hash. If you copy specd into
@@ -39,19 +34,11 @@ Or click **Use this template** on GitHub and clone your copy.
 | Surface | What to do |
 |---|---|
 | VS Code + Copilot | Open the folder, open Copilot Chat, select the `specd` agent, and paste the description. If the picker does not show it, reload the window and confirm `.github/agents/specd.agent.md` exists. |
-| Copilot CLI/app | Start in the folder and describe the product. Custom agents are in `.github/agents/`; `/fleet` is available for implementation. |
-| Visual Studio 2026 | Open the folder and select a `.github/agents/` agent, or run a `.github/prompts/` flow from the prompt picker. Custom instructions load. |
-| JetBrains | Open the folder and use a custom agent or the prompt menu. `AGENTS.md` and `.github/instructions/` load. |
-| VS Code Local | Select **Local** as the session target to run the prompt files. The Local harness is deprecated and removed by February 2027. |
-| Any other agent | Say: "Read `AGENTS.md` and follow `agents/orchestrator.md`." |
+| Copilot CLI | Start in the folder and describe the product. Custom agents are in `.github/agents/`; `/fleet` is available for implementation. |
 
-The VS Code Copilot harness, Copilot CLI, and Copilot app do not load
-`.github/prompts/`; use the agents and skills there (`/spike`, `/spec-draft`,
-`/spec-gap-fill`, `/spec-validate`, `/spec-context`, `/spec-review`). Visual
-Studio, JetBrains, and VS Code Local also load the prompt files, so the original
-`/new-spec` and `/change` shortcuts, plus `/spike-demo`, remain available there.
-The full surface map, role list, and harness notes are in
-[`agents.md`](agents.md).
+Both surfaces use the skills in `.agents/skills/` (`/spike`, `/spec-draft`,
+`/spec-gap-fill`, `/spec-validate`, `/spec-context`, `/spec-review`). The full
+surface map, role list, and harness notes are in [`agents.md`](agents.md).
 
 ## 3. Describe the product
 

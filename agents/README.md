@@ -77,12 +77,10 @@ specs/system/url-shortener.md.
 ```
 
 Copilot entry points live in `.github/agents/`. Each is a thin wrapper that points
-at one of these briefs. The skills in `.agents/skills/` are the portable slash
-commands (`/spike`, `/spec-draft`, `/spec-gap-fill`, `/spec-validate`,
-`/spec-context`, `/spec-review`). The prompt files in `.github/prompts/` remain a
-surface for Visual Studio, JetBrains, and VS Code Local; the VS Code Copilot
-harness does not load them. The `change-analyst`, `backfiller`, and `spec-reviewer`
-wrappers are mature-only; the core path does not use them.
+at one of these briefs. The skills in `.agents/skills/` are the slash commands
+(`/spike`, `/spec-draft`, `/spec-gap-fill`, `/spec-validate`, `/spec-context`,
+`/spec-review`). The `change-analyst`, `backfiller`, and `spec-reviewer` wrappers
+are mature-only; the core path does not use them.
 
 ## Why not a preset?
 

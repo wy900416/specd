@@ -3,12 +3,9 @@
 | Symptom | Fix |
 |---|---|
 | The delivery flow feels slow | That is the bootstrap lane. Use the `spike` agent for a 90-minute demo first. In a mature project, small changes skip the plan and fleet. |
-| `specd` is not in the agent picker | Reload the window. Confirm `.github/agents/specd.agent.md` exists and that the folder is trusted. In the VS Code Copilot harness there is no `/new-spec` fallback because prompt files are not loaded; the `specd` agent is the entry point. In Visual Studio or JetBrains, use the prompt picker. |
-| `/fleet` is missing | `/fleet` is a Copilot CLI/app command. In VS Code, use the custom agents and subagents, or ask `specd` to plan and implement. |
-| `/spike-demo` or `/new-spec` does nothing in VS Code Copilot | Prompt files are not loaded by the VS Code Copilot harness, CLI, or app. Use the matching agent or the `/spec-*` skill. Visual Studio, JetBrains, and VS Code Local do load prompt files. |
-| Prompt files do not appear on github.com | Prompt files are an IDE surface. Use the custom agents there, or describe the step. |
-| Prompt files do not appear in Visual Studio or JetBrains | Confirm `.github/prompts/*.prompt.md` exists. Visual Studio runs them from the prompt picker or `#prompt:`; JetBrains from its prompt menu and a recent Copilot plugin. |
-| Skills do not appear in the `/` menu | Confirm `.agents/skills/*/SKILL.md` exists, switch to the Copilot harness, and reload. `.agents/skills/` is the cross-tool location; if your VS Code build only lists `.github/skills/`, copy the skill directory there and keep `.agents/skills/` for the other agents. |
+| `specd` is not in the agent picker | Reload the window. Confirm `.github/agents/specd.agent.md` exists and that the folder is trusted. The `specd` agent is the entry point. |
+| `/fleet` is missing | `/fleet` is a Copilot CLI command. In VS Code, use the custom agents and subagents, or ask `specd` to plan and implement. |
+| Skills do not appear in the `/` menu | Confirm `.agents/skills/*/SKILL.md` exists and reload. `.agents/skills/` is the project skill location. |
 | The runner cannot spawn subagents | Validate in a fresh chat with only the spec path and checklist. Do not validate the draft in the same pass that wrote it; switching agents in one chat keeps the history. |
 | The gap-filler found no global skills | Normal. It records "not accessible" in `## Repo Profile` and continues. |
 | Validation is blocked | Read `## Validation`; the blocking list names the fix. Common: a requirement has no `Source`; a user-reserved fact is still `needs-human`; a conflict is open; the hash is stale; content follows `<!-- END VALIDATION -->`. |

@@ -19,7 +19,6 @@ The validator is independent. Run it in a **fresh chat** or as a delegated
 subagent with only the spec path and `checklists/validate.md`, never the writer's
 summary. Switching agents inside one chat keeps the history and breaks the gate.
 
-The VS Code Copilot harness, Copilot CLI, and Copilot app do not load
-`*.prompt.md` files; Visual Studio, JetBrains, and VS Code Local do. The skills in
-`.agents/skills/` are the portable slash commands (`/spike`, `/spec-draft`,
-`/spec-gap-fill`, `/spec-validate`, `/spec-context`, `/spec-review`).
+The supported surfaces are **VS Code Copilot** and **GitHub Copilot CLI**. Use an
+agent from `.github/agents/` or a skill from `.agents/skills/` (`/spike`,
+`/spec-draft`, `/spec-gap-fill`, `/spec-validate`, `/spec-context`, `/spec-review`).

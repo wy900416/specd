@@ -147,7 +147,7 @@ Mature: `.agents/skills/spec-review`.
 SPEC.md               format and lifecycle, normative
 AGENTS.md             this file
 .gitattributes        LF normalization for portable spec hashes
-.github/              Copilot instructions, path instructions, agents, prompt files
+.github/              Copilot instructions, path instructions, and agents
 .agents/skills/       skills; Copilot exposes them as slash commands
 agents/               role briefs
 checklists/           core: validate, context, plan, spike
@@ -160,11 +160,9 @@ plans/                implementation plans
 changes/              mature-stage proposals only
 ```
 
-The VS Code Copilot harness, Copilot CLI, and Copilot app do not load
-`*.prompt.md` files; use an agent from `.github/agents/` or a skill slash command
-there. Visual Studio, JetBrains, and VS Code Local also load `.github/prompts/`.
-`.agents/skills/` is the cross-tool project skill location, so DSH, Codex, and
-other skills-aware agents read the same procedure.
+The supported surfaces are **VS Code Copilot** and **GitHub Copilot CLI**. Use an
+agent from `.github/agents/` or a skill from `.agents/skills/`; both surfaces read
+the same role briefs.
 
 ## The loop in one line
 

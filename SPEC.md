@@ -37,7 +37,6 @@ action, not a POC step.
   copilot-instructions.md         always-on routing pointer; hard rules in AGENTS.md
   instructions/*.instructions.md  path-scoped rules (applyTo)
   agents/*.agent.md               selectable agents
-  prompts/*.prompt.md             slash commands (Visual Studio, JetBrains, Local)
 AGENTS.md                         cross-tool entry point
 SPEC.md                           this file, normative
 .gitattributes                    *.md text eol=lf; portable canonical hash

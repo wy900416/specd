@@ -64,10 +64,9 @@ agent cannot decide, and only when the cost of being wrong is real.
 
 ## Quick start
 
-The entry points depend on the surface. In the VS Code Copilot harness, use the
-custom agents and skills: select `specd` for the full flow, or type `/spike` or
-`/spec-draft` for one step. Visual Studio, JetBrains, and VS Code's Local harness
-also load the prompt files in `.github/prompts/`. The agent path works everywhere.
+The supported surfaces are **VS Code Copilot** and **GitHub Copilot CLI**. Both
+use the custom agents in `.github/agents/` and the skills in `.agents/skills/`:
+select `specd` for the full flow, or use `/spike` or `/spec-draft` for one step.
 
 ### 0. Want a demo first?
 
@@ -93,16 +92,7 @@ Or click **Use this template** on GitHub and clone your copy.
 | Surface | What to do |
 |---|---|
 | VS Code + Copilot | Open the folder, open Copilot Chat, select the `specd` agent, and paste the description. If the picker does not show it, reload the window and confirm `.github/agents/specd.agent.md` exists. |
-| Copilot CLI/app | Start in the folder and describe the product. Custom agents are in `.github/agents/`; `/fleet` is available for implementation. |
-| Visual Studio 2026 | Open the folder and select a `.github/agents/` agent, or run a `.github/prompts/` flow from the prompt picker. Custom instructions load. |
-| JetBrains | Open the folder and use a custom agent or the prompt menu. `AGENTS.md` and `.github/instructions/` load. |
-| VS Code Local | Select **Local** as the session target to run the prompt files. The Local harness is deprecated and removed by February 2027. |
-| Any other agent | Say: "Read `AGENTS.md` and follow `agents/orchestrator.md`." |
-
-The VS Code Copilot harness, Copilot CLI, and Copilot app do not load
-`.github/prompts/`; use the agents and skills there. Visual Studio, JetBrains, and
-VS Code Local do load them, so the original `/new-spec` and `/change`
-shortcuts, plus `/spike-demo`, remain available on those surfaces.
+| Copilot CLI | Start in the folder and describe the product. Custom agents are in `.github/agents/`; `/fleet` is available for implementation. |
 
 ### 3. Describe the product
 
@@ -118,9 +108,7 @@ blocking list names the exact fix.
 
 Say **implement**. The `architect` agent writes `plans/url-shortener.md` first,
 then the implementer and the verifier work in parallel on disjoint files. To stop
-after the plan, ask for the `architect` agent before saying implement. On a
-surface that loads prompt files, `/plan-implementation` and `/implement` are the
-same two steps.
+after the plan, ask for the `architect` agent before saying implement.
 
 ### 5. If the project is mature
 
@@ -131,8 +119,7 @@ with the target and the change:
 
 Review the impact, compatibility, rollout, rollback, and the approvals needed. A
 human releases; a small change goes straight to the implementer, a multi-track
-change uses the architect plan and fleet. On a surface that loads prompt files,
-`/change` is the same step.
+change uses the architect plan and fleet.
 
 Full walkthrough: [`docs/getting-started.md`](docs/getting-started.md).
 
@@ -142,9 +129,7 @@ Full walkthrough: [`docs/getting-started.md`](docs/getting-started.md).
 AGENTS.md                 cross-tool agent entry point
 SPEC.md                   format and lifecycle, normative
 .gitattributes            LF normalization for portable spec hashes
-.github/                  Copilot instructions, path instructions, agents,
-                          and prompt files for Visual Studio, JetBrains, and
-                          VS Code Local
+.github/                  Copilot instructions, path instructions, and agents
 agents/                   role briefs (source of truth)
 .agents/skills/           spec-draft, spec-gap-fill, spec-validate,
                           spec-context, spec-review, spike
