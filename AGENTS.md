@@ -101,7 +101,7 @@ Mature only:
 | Backfiller | `agents/backfiller.md` |
 | Spec reviewer | `agents/spec-reviewer.md` |
 
-Core skills: `.agents/skills/{spike,spec-author,spec-validate,spec-context}`.
+Core skills: `.agents/skills/{spike,spec-author,spec-validate}`.
 Mature: `.agents/skills/spec-review`.
 
 ## Hard rules
@@ -148,7 +148,7 @@ AGENTS.md             this file
 .github/              Copilot instructions, path instructions, and agents
 .agents/skills/       skills; Copilot exposes them as slash commands
 agents/               role briefs
-checklists/           core: validate, context, plan, spike
+checklists/           core: validate, plan, spike
 templates/            core: system, plan, spike, graph
 docs/                 manual + rationale; load per step
 mature/               opt-in: mature SPEC, docs, checklists, kind/change templates

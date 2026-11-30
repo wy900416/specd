@@ -13,51 +13,32 @@ action, not a POC step.
 
 ## 1. Principles
 
-1. **A POC spec is a working hypothesis, not a contract.** It is precise enough to
-   build against and cheap enough to replace after the first user feedback.
-2. **The spec is a node in a graph, not a document in a folder.** Every cross-spec
-   reference is a typed link to a stable id.
-3. **Normative and informative content are separated.** Requirements are the
-   normative section; Context, Goals, and Acceptance are informative. Use `MUST` /
-   `SHOULD` / `MAY` and stable requirement ids.
-4. **The agent drafts and infers; the validator gates.** The author and the
-   validator are different runs with different inputs. No human approval is
+1. A POC spec is a working hypothesis, not a contract.
+2. The spec is a graph node; cross-spec references are typed links to stable ids.
+3. Requirements are normative; Context, Goals, and Acceptance are informative.
+4. The author drafts and infers; a separate validator gates. No human approval is
    required in the POC stage.
-5. **Inference is visible.** Every guessed fact carries a source, a basis, a risk,
-   and a revisit trigger. Silent invention is still forbidden.
-6. **Version is a mature-stage decision.** In the POC stage a spec carries no
-   version; git history is the change log.
-7. **The graph is readable without tooling.** Front-matter, headings, and links
-   are the interface.
+5. Inference is visible: source, basis, risk, and revisit trigger.
+6. Version is a mature-stage decision; POC specs carry no version.
+7. Front-matter, headings, and links are the tooling interface.
 
 ## 2. Layout
 
-```
-.github/                          GitHub Copilot surfaces
-  copilot-instructions.md         always-on routing pointer; hard rules in AGENTS.md
-  instructions/*.instructions.md  path-scoped rules (applyTo)
-  agents/*.agent.md               selectable agents
-AGENTS.md                         cross-tool entry point
-SPEC.md                           this file, normative
-.gitattributes                    *.md text eol=lf; portable canonical hash
-specs/<kind>/<id>.md              active specs; empty in a fresh seed
-specs/INDEX.md                    generated on demand; never the source of truth
-plans/<spec-id>.md                implementation plans from the architect
-spikes/<id>.md                    timeboxed spike logs; never validated
-agents/                           role briefs
-.agents/skills/                   skills (Copilot auto-discovers this path)
-checklists/                       core: validate, context, plan, spike
-templates/                        core: system, plan, spike, graph
-docs/                             rationale and operating notes
-mature/                           opt-in: mature SPEC, docs, checklists, templates
-  SPEC.md                         mature normative: baseline, changes, release
-changes/                          mature-stage proposals only
+```text
+SPEC.md, AGENTS.md, mature/SPEC.md   normative rules and entry point
+specs/<kind>/<id>.md                 active specs
+plans/<spec-id>.md                   implementation plans
+spikes/<id>.md                       timeboxed spike logs
+changes/                             mature-stage proposals
+agents/, .agents/skills/             role briefs and skills
+checklists/, templates/              core gates and skeletons
+docs/                                rationale and operating notes
+mature/                              opt-in mature SPEC, docs, checklists, templates
+.github/                             Copilot instructions, path rules, agents
 ```
 
-`specs/` contains only active specs. `mature/` is the opt-in mature pack; a new
-POC does not read it. `spikes/` contains timeboxed spike logs: a spike is not a
-spec, is never validated, and is throwaway unless it graduates. `GRAPH.md` is a
-view, not the source of truth; its format is `templates/graph.md`.
+`specs/` contains only active specs. `mature/` is opt-in. A spike is not a spec and
+is never validated. `GRAPH.md` is a view, not the source of truth.
 
 ## 3. Front-matter
 
@@ -290,16 +271,8 @@ If they are not accessible, say so in `## Context`.
 
 ### Assumptions
 
-Product or external facts the agent guessed:
-
-```md
-## Assumptions
-
-| # | Assumption | Basis | Risk | Confirmed | Revisit |
-|---|---|---|---|---|---|
-| 1 | Links are internal-only | no public sharing in the description | medium | no | first user feedback |
-| 2 | Users authenticate with SSO | company convention | high | agent (POC) | before production |
-```
+Product or external facts the agent guessed go in a table with columns
+`#`, `Assumption`, `Basis`, `Risk`, `Confirmed`, and `Revisit`.
 
 `Risk` is `low`, `medium`, or `high`. `Confirmed` is one of:
 
@@ -314,18 +287,9 @@ warning and must be fenced.
 
 ### Agent Decisions
 
-Implementation choices the agent made:
-
-```md
-## Agent Decisions
-
-| # | Question | Chosen | Why | Alternatives | Reversible | Revisit after |
-|---|---|---|---|---|---|---|
-| 1 | Code generation | random base62 | simple, collision space is enough | hash of URL | yes | 10k links |
-```
-
-One decision per row. A decision without a revisit trigger is a hidden
-requirement.
+Implementation choices the agent made go in a table with columns `#`, `Question`,
+`Chosen`, `Why`, `Alternatives`, `Reversible`, and `Revisit after`. One decision
+per row. A decision without a revisit trigger is a hidden requirement.
 
 ### Inference ladder
 
@@ -436,25 +400,8 @@ awk '
 ```
 
 The repository ships `.gitattributes` with `*.md text eol=lf`; keep it, because a
-CRLF checkout changes the canonical bytes. A spec file must not contain a UTF-8
-BOM (§13): `Get-Content` strips it while `awk` does not, so the two commands would
-disagree. On Windows PowerShell, use the same filter and UTF-8/LF normalization:
-
-```powershell
-$lines = Get-Content -LiteralPath <file> -Encoding utf8
-$skip = $false
-$out = foreach ($line in $lines) {
-  if ($line -match '^<!-- BEGIN VALIDATION -->\s*$') { $skip = $true; continue }
-  if ($line -match '^<!-- END VALIDATION -->\s*$') { $skip = $false; continue }
-  if ($line -match '^(validated_sha|approved_sha):') { continue }
-  if (-not $skip) { $line }
-}
-$text = ($out -join "`n") + "`n"
-$sha = [System.Security.Cryptography.SHA256]::Create()
-([System.BitConverter]::ToString(
-  $sha.ComputeHash([System.Text.Encoding]::UTF8.GetBytes($text))
-)).Replace('-', '').ToLower()
-```
+CRLF checkout changes the canonical bytes. A spec file must not contain a UTF-8 BOM
+(§13). On Windows, apply the same filter with UTF-8/LF normalization and SHA-256.
 
 An approved spec has no validation block; the same command returns the hash of the
 whole body, including `approved_by` and `approved_at` but excluding `validated_sha`
@@ -478,27 +425,18 @@ edit. The validator checks the canonical hash, so a stale validation cannot hide
 
 ### Implementation plan
 
-A validated spec is not an implementation plan. Before code, the `architect` writes
-`plans/<spec-id>.md` with:
-
-- the architecture and data flow;
-- a file map where every file belongs to one track;
-- work tracks with dependencies and a "done when";
-- a test strategy that maps every in-scope `REQ-` to a test file.
-
-The plan records `spec_sha` and reaches `status: ready` only after
-`checklists/plan.md` passes. Plan status is `draft` (not ready), `ready` (the fleet
-can start), `done` (all in-scope tests pass), or `stale` (the spec changed). If the
-spec changes, the plan is `stale` and must be re-planned. A plan is not a spec: the
-spec rules do not validate it, and it never changes the spec's status. It exists so
-implementation and conformance tests can be written in parallel without touching
-the same files.
+A validated spec is not a plan. Before code, the `architect` writes
+`plans/<spec-id>.md` with architecture, a file map (one owner per file), work tracks
+with dependencies and "done when", and a test strategy mapping every in-scope `REQ-`
+to a test file. The plan records `spec_sha`; it is `draft`, `ready`, `done`, or
+`stale`. Code starts only when it is `ready` and `spec_sha` matches. If the spec
+changes, the plan is `stale` and must be re-planned.
 
 ### Deprecation
 
 Set `status: deprecated`; add `superseded-by` where applicable; update incoming
-links. A deprecated spec remains readable for history. Retirement of an approved
-baseline is a mature change; see [`mature/SPEC.md`](mature/SPEC.md) §7.
+links. A deprecated spec remains readable for history. Retiring an approved baseline
+is a mature change; see [`mature/SPEC.md`](mature/SPEC.md) §7.
 
 ### Mature stage
 
@@ -575,37 +513,24 @@ Semver, release versioning, and `id@version#REQ-ID` references are defined in
 
 ## 11. Index
 
-There is no index until scale makes one cheaper than reading the specs. The seed
-starts without one.
+There is no index until scale makes one cheaper than reading the specs. Create
+`specs/INDEX.md` when any of these is true: more than 20 specs; more than 3 owners;
+a full read no longer fits (~100k tokens); conflict detection missed a real conflict
+twice; a deterministic CI or search step needs one entry point.
 
-Create `specs/INDEX.md` when **any** of these is true:
-
-- more than 20 specs;
-- more than 3 owners;
-- a full read of `specs/**/*.md` no longer fits the context budget (roughly
-  100k tokens);
-- conflict detection has missed a real conflict twice;
-- a deterministic CI or search step needs a single entry point.
-
-The index is **derived** and never the source of truth:
-
-- generate it by hand from front-matter, or ask an agent to; there is no runtime
-  generator;
-- include `id`, `kind`, `stage`, `status`, `owner`, `summary`, and outgoing links;
-- stamp it with `generated_at` and `spec_count`;
-- the validator checks staleness only when the index exists;
-- deleting the index must not lose information.
-
-This section is the full policy.
+The index is derived, never the source of truth: generate it by hand or with an
+agent; include `id`, `kind`, `stage`, `status`, `owner`, `summary`, and outgoing
+links; stamp `generated_at` and `spec_count`; the validator checks staleness only
+when it exists; deleting it must not lose information.
 
 ## 12. Context
 
-Do not read every spec. Use `checklists/context.md`: pinned constraints first,
-then the target, boundaries, constraints, structure, dependencies, decisions, and
-related specs. Emit a manifest listing what was included, omitted, and why. The
-context pack is optional when the environment cannot retain it (fresh clone, PR,
-or cloud run); the implementer falls back to the plan and target spec and records
-the missing pack.
+Do not read every spec. Use the architect's context-pack order: pinned constraints
+first, then the target, boundaries, constraints, structure, dependencies,
+decisions, and related specs. Emit a manifest listing what was included, omitted,
+and why. The context pack is optional when the environment cannot retain it (fresh
+clone, PR, or cloud run); the implementer falls back to the plan and target spec and
+records the missing pack.
 
 ## 13. Security
 

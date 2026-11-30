@@ -76,7 +76,7 @@ specs/system/url-shortener.md.
 
 Copilot entry points live in `.github/agents/`. Each is a thin wrapper that points
 at one of these briefs. The skills in `.agents/skills/` are the slash commands
-(`/spike`, `/spec-author`, `/spec-validate`, `/spec-context`, `/spec-review`). The
+(`/spike`, `/spec-author`, `/spec-validate`, `/spec-review`). The
 `change-analyst`, `backfiller`, and `spec-reviewer` wrappers are mature-only; the
 core path does not use them.
 

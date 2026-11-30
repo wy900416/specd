@@ -21,4 +21,4 @@ summary. Switching agents inside one chat keeps the history and breaks the gate.
 
 The supported surfaces are **VS Code Copilot** and **GitHub Copilot CLI**. Use an
 agent from `.github/agents/` or a skill from `.agents/skills/` (`/spike`,
-`/spec-author`, `/spec-validate`, `/spec-context`, `/spec-review`).
+`/spec-author`, `/spec-validate`, `/spec-review`).

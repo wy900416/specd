@@ -132,9 +132,8 @@ mature/SPEC.md            mature-stage rules, normative
 .gitattributes            LF normalization for portable spec hashes
 .github/                  Copilot instructions, path instructions, and agents
 agents/                   role briefs (source of truth)
-.agents/skills/           spec-author, spec-validate, spec-context,
-                          spec-review, spike
-checklists/               validate, context, plan, spike (core)
+.agents/skills/           spec-author, spec-validate, spec-review, spike
+checklists/               validate, plan, spike (core)
 templates/                system, plan, spike, graph (core)
 docs/                     the manual
 mature/                   opt-in: SPEC, change, review, adoption, kind templates

@@ -65,7 +65,6 @@ a fresh chat or a capture-only pass.
 | New spec, end to end | `specd` | — |
 | Author a draft or fill gaps | `spec-author` | `/spec-author` |
 | Validate only | `spec-validator` (fresh chat) | `/spec-validate` |
-| Build a context pack | `architect` | `/spec-context` |
 | Mature review | `spec-reviewer` | `/spec-review` |
 | Plan implementation | `architect` | — |
 | Implement a track | `implementer` | — |
