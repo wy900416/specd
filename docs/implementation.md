@@ -10,8 +10,7 @@ Ask the `architect` agent for the plan:
 
 > Plan `specs/system/url-shortener.md`; do not implement yet.
 
-The architect also writes `.context/<id>.md` (the bounded context pack) when the
-environment can keep it. The plan lives at `plans/<id>.md` and contains:
+The plan lives at `plans/<id>.md` and contains:
 
 - **Decision:** build, build a slice, or wait;
 - **Architecture** and data flow;
