@@ -54,7 +54,7 @@ record that you did and why.
    - **spec ambiguity** — the requirement cannot be tested as written;
    - **harness issue** — the test environment is wrong.
 6. **Do not fix the implementation.** Do not edit the spec. Report the finding to
-   the implementer or the writer.
+   the implementer or the spec-author.
 7. **Re-run after a fix.** Keep the same tests; do not weaken an assertion to make
    it pass.
 

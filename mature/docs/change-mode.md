@@ -1,21 +1,11 @@
-# Evolution mode: changing a mature project
+# Evolution guide: changing a mature project
 
-> Guide, not the normative source. Mature rules live in
-> [`../SPEC.md`](../SPEC.md); core rules live in [`../../SPEC.md`](../../SPEC.md).
+> Guide, not normative. Mature rules are in [`../SPEC.md`](../SPEC.md); core rules
+> are in [`../../SPEC.md`](../../SPEC.md).
 
 POC is the **bootstrap** phase. The long-term mode is **evolution**: a project has
-an approved baseline, other people depend on it, and every change is a proposal
-with impact, compatibility, and a release.
-
-This is the default when the project is mature. It is not an optional appendix to
-the POC flow. Full end-to-end diagram: [`../../docs/workflow.md`](../../docs/workflow.md).
-
-## When a project is mature
-
-- Its specs are `stage: mature`, `status: approved`, and versioned.
-- Consumers depend on its contracts, services, or flows.
-- The code and tests exist; the question is how to change them safely.
-- A wrong change has a cost beyond the POC.
+an approved baseline, consumers depend on it, and every change is a proposal with
+impact, compatibility, and a release.
 
 ## Bootstrap vs evolution
 
@@ -29,42 +19,31 @@ the POC flow. Full end-to-end diagram: [`../../docs/workflow.md`](../../docs/wor
 | Reference | `id#REQ-ID` | `id@version#REQ-ID` |
 | Code | build from the validated spec | change from the approved baseline |
 
-## The evolution loop
+## The loop
 
 ```text
-CHG-...          change request: target, base_version, bump, risk, motivation
+CHG-...          target, base_version, bump, risk, motivation
   → impact       consumers, contracts, tests, docs, data, ops
   → proposal     full target body + spec overrides, between markers
-  → review       agent validation + spec-reviewer + tiered human approvals
+  → review       proposal validation + spec-reviewer + tiered approvals
   → release      apply, bump version, approve, archive
-  → implement    small change direct; large change plan + fleet
+  → implement    single track, or plan + fleet
   → verify       regression + conformance + contract compatibility
-  → rollout      flag / canary / migration / deprecation / rollback
+  → rollout      flag / canary / migration / rollback
 ```
 
 ## Baseline
 
-An approved spec is a **baseline**. A change target must be approved; if it is
-`draft` or `validated`, it is still bootstrap and is edited directly.
+An approved spec is read-only for agents. Promotion rules, including `approved_sha`
+and the `1.0.0` baseline, are in [`../SPEC.md`](../SPEC.md) §1.
 
-Promotion from bootstrap:
+## Change record
 
-1. Confirm every high-risk assumption and every agent decision with the user.
-2. Resolve conflicts and `needs-human` assumptions.
-3. Set `stage: mature`, `status: approved`, `approved_by`, `approved_at`,
-   `version: 1.0.0`; clear `validated_sha`, and remove the validation block.
-4. Add the links the kind requires.
-5. Compute `approved_sha` from the resulting file and write it.
-6. Record the promotion in the change log. From now on, use this mode.
-
-## Change request
-
-A change request is `changes/CHG-<YYYYMMDD>-<nnn>-<target>.md`. Allocate the
-next `nnn` by scanning `changes/`, and keep one active proposed CHG per `target`
-and `base_version`. Its front-matter:
+A change is `changes/CHG-<YYYYMMDD>-<nnn>-<target>.md`. Keep one active proposed
+CHG per `target` and `base_version`. The fields and body rules are in
+[`../SPEC.md`](../SPEC.md) §2; the minimum useful front matter is:
 
 ```yaml
----
 id: CHG-20261126-001-orders
 kind: change
 title: "Add idempotent order creation"
@@ -76,138 +55,64 @@ risk: medium
 compatibility: additive
 result_status: approved
 status: proposed
-author: "agent"
 owner: "orders-team"
 consumers: [checkout, admin]
-# Canonical approvals array. Each entry: role, name, date, scope.
 approvals: []
 proposal_sha: "<hash of the proposed body>"
-released_as: ""
-released_at: ""
-released_by: ""
-release_commit: ""
-updated: 2026-11-26
-summary: "Make order creation idempotent."
 spec: {}
----
 ```
 
-The body is a **change record** followed by the proposed target body:
-
-```md
-## Motivation
 ## Impact
-### Consumers
-### Contracts
-### Tests
-### Docs
-### Data
-### Ops
-## Test Strategy
-## Compatibility
-## Rollout
-## Rollback
-## Migration / deprecation
-## Proposal validation
-## Review
-## Notes
 
-<!-- BEGIN PROPOSED BODY -->
-<the full proposed body of the target spec>
-<!-- END PROPOSED BODY -->
+An impact section without a path or spec id is a guess, not an analysis. Name:
 
-## Verification
-```
-
-Release applies only the content between the markers. Impact, rollout, and the
-recorded reviews stay in the record and are archived with it.
-
-## Impact analysis
-
-The `change-analyst` answers, with evidence:
-
-- **Consumers:** which specs link to the target (`consumes`, `depends-on`,
-  `exposes`, `relates-to`); which teams own them.
-- **Contracts:** additive or breaking; unknown-field policy; version skew;
+- **Consumers:** specs that `consumes`, `depends-on`, `exposes`, or `relates-to`
+  the target, and the owning team.
+- **Contracts:** additive or breaking, unknown-field policy, version skew,
   deprecation window.
-- **Tests:** conformance tests, contract tests, regression suite; which `REQ-` ids
-  need new coverage.
+- **Tests:** conformance, contract, and regression tests; which `REQ-` ids need
+  new coverage.
 - **Docs:** API docs, runbooks, onboarding, examples that name the old behaviour.
 - **Data:** schema changes, migrations, backfill, retention.
-- **Ops:** rollout mechanism, feature flag, monitoring, rollback, on-call.
-
-An impact section without file paths or spec ids is a guess, not an analysis.
+- **Ops:** flag, canary, monitoring, rollback, on-call.
 
 ## Proposal
 
-The proposal is a **full replacement body** of the target, not a diff. The diff is
-derived by reading the target and the proposal side by side. `spec` holds
-front-matter overrides (title, summary, owner, links, `applies_to`, `pinned`);
-leave it `{}` when only the body changes.
+The proposal is a **full replacement body** of the target, not a diff. Keep
+`REQ-` ids stable, remove the old validation block, and put the body between
+`<!-- BEGIN PROPOSED BODY -->` and `<!-- END PROPOSED BODY -->`. `spec` holds
+front-matter overrides; leave it `{}` when only the body changes.
 
-The proposed body drops the validation block: an approved baseline does not carry
-a current bootstrap validation.
+`base_sha` is the target's `approved_sha` at proposal time. `proposal_sha` binds
+the proposed body; the command is in [`../SPEC.md`](../SPEC.md) §3. A change whose
+`proposal_sha` does not match the body is not reviewable.
 
-`base_sha` is the target's `approved_sha` at proposal time; `proposal_sha` binds
-the proposed body. The target's `## Acceptance` travels in the proposed body; the
-change's `## Test Strategy` maps changed criteria to tests. The validator applies
-[`checklists/validate-proposal.md`](../checklists/validate-proposal.md) to the
-effective spec and writes `## Proposal validation` into the CHG. The
-`spec-reviewer` writes `## Review`. Neither flips the approved target to
-`status: validated`; release readiness is the change checklist plus the recorded
-review.
+## Review and approval
 
-## Tiered approval
+The validator applies `../checklists/validate-proposal.md` to the effective spec
+(target front-matter + `spec` overrides + proposed body) and writes
+`## Proposal validation` in the CHG. The `spec-reviewer` writes `## Review`.
+Neither sets `status: validated` on the target.
 
-The gate is [`checklists/change.md`](../checklists/change.md). Agent validation is
-always required. Human approval depends on the change:
+The approval tier is in [`../SPEC.md`](../SPEC.md) §4:
 
-| Bump | Risk | Human approval | Extra |
-|---|---|---|---|
-| `patch` / `none` | low | owner | consumer notice optional |
-| `minor` | low / medium | owner | affected consumers notified |
-| `major` | any | owner + affected consumers | migration and rollback required |
-| any | high (security, privacy, data ownership, payments) | owner + security/data owner | human always; no agent release |
+| Bump | Risk | Required approval |
+|---|---|---|
+| `patch` / `none` | low | owner |
+| `minor` | low / medium | owner, affected consumers notified |
+| `major` | any | owner + affected consumers; migration and rollback required |
+| any | high | owner + security/data owner |
 
-Rules:
-
-- The agent prepares the request, impact, proposal, and checklist. It never
-  approves or releases.
-- Approvals are recorded only in the front-matter `approvals` array; each entry
-  has `role`, `name`, `date`, and `scope`. There is no separate body table.
-- A `major` change without consumer sign-off is not ready to release.
-- A high-risk change without the security/data owner is not ready to release.
-- If the change is small and single-track, skip the architect plan and fleet; run
-  the implementer and regression tests directly.
+Agents prepare; humans approve and release. Approvals live in the front-matter
+`approvals` array, one `{role, name, date, scope}` entry each.
 
 ## Release
 
-A human releases only after `## Proposal validation` records `Result: pass` and
-`## Review` recommends `ready to release`.
+A human releases only after `## Proposal validation` is `pass` and `## Review`
+recommends `ready to release`. The release steps, including `approved_sha` and the
+archive, are in [`../SPEC.md`](../SPEC.md) §5.
 
-A human releases:
-
-1. Verify `base_version` equals the target's current `version`, and `base_sha`
-   equals the target's `approved_sha`.
-2. Verify `proposal_sha` matches the proposed body, then apply the body and the
-   `spec` overrides.
-3. Set the new `version` according to `bump`.
-4. Set `status: result_status` (default `approved`), `approved_by`,
-   `approved_at`, `updated`; clear `validated_sha`, and remove the validation
-   block.
-5. Compute `approved_sha` and write it into the target.
-6. Move the change to `changes/archive/` with `status: released`,
-   `released_as`, `released_at`, `released_by`, and `release_commit`; preserve the
-   reviews and approvals.
-7. Update the index and any graph view.
-
-An agent may prepare steps 1-2 and present the diff. It must not execute the
-approval, `approved_sha`, archive, or index steps.
-
-The release commit or PR is the external evidence that a human approved. The
-Markdown record cannot prove identity; it records the human and the commit.
-
-## Implementation
+## Implementation and verification
 
 | Change size | Path |
 |---|---|
@@ -215,39 +120,17 @@ Markdown record cannot prove identity; it records the human and the commit.
 | Several disjoint tracks | architect plan + fleet + conformance tests |
 | Data or contract migration | migration plan + rollout + rollback |
 
-The plan is optional for small changes. Do not add a fleet to a one-file fix.
-
-## Verification
-
-- **Regression:** the existing suite still passes.
-- **Conformance:** the changed and new `REQ-` ids have tests from the spec.
-- **Acceptance:** the changed and new `## Acceptance` criteria have user-facing
-  tests; the human accepts the outcome at rollout.
-- **Contract compatibility:** consumers still pass their contract tests.
-- **Rollout:** the flag/canary path is exercised; the rollback is tested.
+Verify the existing regression suite, conformance for changed and new `REQ-` ids,
+acceptance criteria, and contract compatibility for every consumer. Exercise the
+rollout flag and rollback when the change is stateful. The human accepts the
+outcome at rollout.
 
 ## Retirement and split
 
-- **Deprecate:** a `CHG` with `result_status: deprecated`, a proposed body that sets
-  `status: deprecated`, `superseded-by` where a replacement exists, and the normal
-  approvals. The release keeps the spec readable and updates incoming links.
-- **Split:** create and approve the new spec(s) through the manual-baseline path,
-  then a `CHG` on the old target with `result_status: deprecated` and the outgoing
-  links. A split is a sequence of changes, not one multi-target record.
-
-## Rollout and deprecation
-
-- Roll out behind a flag or canary when the change is user-visible or stateful.
-- State the rollback trigger and who can pull it.
-- For a breaking contract, state the deprecation window and the consumer
-  migration path.
-- Archive the change with the released version; keep the record.
-
-## Adoption
-
-A mature project usually starts without specs. Backfill a baseline from the
-existing code, contracts, and tests; then every change uses this mode. See
-[`adoption.md`](adoption.md).
+Deprecation and split are changes, not deletions. The rules are in
+[`../SPEC.md`](../SPEC.md) §7. A split is a sequence: create and approve the new
+spec(s), then one `CHG` on the old target sets `result_status: deprecated` and the
+outgoing links.
 
 ## Anti-patterns
 

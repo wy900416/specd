@@ -10,9 +10,8 @@ Ask the `architect` agent for the plan:
 
 > Plan `specs/system/url-shortener.md`; do not implement yet.
 
-The architect also writes `.context/url-shortener.md` (the bounded context pack)
-when the environment can keep it. The plan lives at `plans/url-shortener.md` and
-contains:
+The architect also writes `.context/<id>.md` (the bounded context pack) when the
+environment can keep it. The plan lives at `plans/<id>.md` and contains:
 
 - **Decision:** build, build a slice, or wait;
 - **Architecture** and data flow;
@@ -28,9 +27,9 @@ changes, the plan is `stale` and must be re-planned.
 
 ## 2. Run the fleet
 
-Say **implement**, or use `/fleet` in Copilot CLI. A single-track change can
-go straight to the `implementer`; a multi-track plan uses one implementer per
-track plus the verifier.
+Say **implement**, or use `/fleet` in Copilot CLI. A single-track change can go
+straight to the implementer; a multi-track plan uses one implementer per track plus
+the verifier.
 
 ```text
 /fleet Implement plans/url-shortener.md.
@@ -45,8 +44,8 @@ If the plan has a setup track, run it first.
 After all finish, run `pnpm test` and report each REQ as pass/fail/blocked.
 ```
 
-Each track receives `.context/url-shortener.md` when it exists, plus its plan row.
-If the pack is absent, the track uses the plan and the spec. The verifier gets the
+Each track receives `.context/<id>.md` when it exists, plus its plan row. If the
+pack is absent, the track uses the plan and the spec. The verifier gets the
 `## Test Strategy` table as text, not the plan file.
 
 ## 3. What runs in parallel
@@ -60,15 +59,38 @@ If the pack is absent, the track uses the plan and the spec. The verifier gets t
   plan also contains the architecture notes and file map it must not see.
 - **The verifier never grades the implementer's own tests.**
 
-## 4. Read the result
+## 4. Safe parallel work
+
+The filesystem has no locking. If two agents write the same file, the last one wins
+silently.
+
+- **Implementation tracks**, one disjoint file set each.
+- **Test tracks**, one test file or directory each.
+- **Discovery scans** for a spec, one artifact each under `.context/<id>/`:
+  repo profile, global-skill preferences, conflict scan, contract impact. One
+  writer merges them into `.context/<id>.md` before implementation.
+- **One spec per agent** for a multi-spec POC, with disjoint paths.
+
+Do not parallelize:
+
+- two agents editing the same source or test file;
+- two agents editing `package.json`, a lockfile, `tsconfig`, or test config;
+- the verifier reading the implementation while writing assertions;
+- running tests before the implementation tracks finish;
+- generating `specs/INDEX.md` while specs are being added;
+- two agents writing the same `.context/<id>.md`;
+- two change-analysts preparing a CHG for the same `target` and `base_version`;
+- two architects re-planning the same spec in place.
+
+## 5. Read the result
 
 The verifier reports one row per in-scope `REQ-` and one row per acceptance
-criterion: pass, fail, or blocked. Each failure is classified as a **code bug**,
-a **spec ambiguity**, or a **harness issue**. The plan is `done` only when every
-in-scope `REQ-` and acceptance test passes. That is still not user acceptance;
-the user accepts the outcome at the first baseline.
+criterion: pass, fail, or blocked. Each failure is classified as a **code bug**, a
+**spec ambiguity**, or a **harness issue**. The plan is `done` only when every
+in-scope `REQ-` and acceptance test passes. That is still not user acceptance; the
+user accepts the outcome at the first baseline.
 
-## 5. When not to fleet
+## 6. When not to fleet
 
 If the plan has only one track total, run the implementer, then the verifier.
 Fleet is for disjoint work, not for a single file.
@@ -78,8 +100,18 @@ implementer, then regression plus contract tests. The verifier reads the CHG's
 `## Test Strategy`, not a plan. The plan is for new builds and multi-track
 changes.
 
-## Full rules
+Every subagent is an independent model interaction. Use a fleet when the plan has
+two or more file-disjoint tracks, the conformance tests split cleanly by file, or a
+contract change needs parallel impact scans. Do not use it for one file, a draft
+spec, or work without a plan.
 
-Delegation patterns, unsafe parallel work, cost, and the verifier's independence are
-in [`fleet.md`](fleet.md). The plan template is
-[`../templates/plan.md`](../templates/plan.md).
+## 7. Independence
+
+The verifier must run in a context that did not write the draft or the
+implementation. Give it the spec, its `## Acceptance`, and the `## Test Strategy`
+table as text — not the plan file, the architecture notes, or a summary of what was
+implemented. Give it its own test files and run it after the implementation lands.
+
+The architect owns the plan; the orchestrator dispatches it. A plan can also be a
+deliberate stop: ask the architect for the plan, read the decision and tracks, then
+say implement.

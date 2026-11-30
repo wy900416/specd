@@ -4,7 +4,7 @@ One end-to-end view of the three lanes and the gates. The short version:
 
 ```text
 spike:      hypothesis -> demo -> feedback -> kill | iterate | graduate
-bootstrap:  describe -> draft -> gap-fill -> validate -> plan -> implement + tests -> conformance -> accept
+bootstrap:  describe -> draft + infer -> validate -> plan -> implement + tests -> conformance -> accept
 evolution:  approved baseline -> CHG -> impact -> proposal -> validate -> review -> approvals
             -> release -> implement -> verify -> accept -> rollout
 ```
@@ -23,12 +23,11 @@ flowchart TD
   SD -- iterate --> S1
   SD -- graduate --> B0
 
-  B0["Draft spec<br/>spec-writer"] --> B1["Gap-fill<br/>gap-filler"]
-  B1 --> EX{"Open conflict or<br/>needs-human fact?"}
+  B0["Draft + infer<br/>spec-author"] --> EX{"Open conflict or<br/>needs-human fact?"}
   EX -- yes --> HU["Human resolves or answers"]
-  HU --> B1
+  HU --> B0
   EX -- no --> B2{"Validate<br/>spec-validator"}
-  B2 -- block --> B1
+  B2 -- block --> B0
   B2 -- pass --> V["Validated POC spec<br/>validated_sha"]
 
   V --> P["Plan + context<br/>architect"]
@@ -77,12 +76,12 @@ and `H1` (promotion). Everything else is the validator or the implementation loo
 
 | Loop | Trigger | Goes back to |
 |---|---|---|
-| Gap-fill | A requirement has no source, or an assumption is unlabelled | `gap-filler` |
-| Re-validation | A semantic edit or user feedback | `spec-writer` / draft; the plan becomes `stale` |
+| Author | A requirement has no source, or an assumption is unlabelled | `spec-author` |
+| Re-validation | A semantic edit or user feedback | `spec-author` / draft; the plan becomes `stale` |
 | Conformance | A code bug | `implementer` |
-| Conformance | A spec ambiguity | `spec-writer` |
+| Conformance | A spec ambiguity | `spec-author` |
 | Conformance | A harness issue | `architect` / plan |
-| Acceptance | The user does not get the expected result | `spec-writer` / draft; the plan becomes `stale` |
+| Acceptance | The user does not get the expected result | `spec-author` / draft; the plan becomes `stale` |
 | Proposal validation | A blocked effective spec | `change-analyst` |
 | Review / approval | A required change to the proposal | `change-analyst` |
 | Rollout | A failed canary or rollback | Previous baseline; human decision |
@@ -115,6 +114,6 @@ approval.
 
 ## Where to go next
 
-- Bootstrap detail: [`bootstrap-mode.md`](bootstrap-mode.md)
+- Bootstrap detail: [`bootstrap.md`](bootstrap.md)
 - Mature lane: [`../mature/README.md`](../mature/README.md)
 - Change detail: [`../mature/docs/change-mode.md`](../mature/docs/change-mode.md)

@@ -66,7 +66,7 @@ agent cannot decide, and only when the cost of being wrong is real.
 
 The supported surfaces are **VS Code Copilot** and **GitHub Copilot CLI**. Both
 use the custom agents in `.github/agents/` and the skills in `.agents/skills/`:
-select `specd` for the full flow, or use `/spike` or `/spec-draft` for one step.
+select `specd` for the full flow, or use `/spike` or `/spec-author` for one step.
 
 ### 0. Want a demo first?
 
@@ -121,7 +121,7 @@ Review the impact, compatibility, rollout, rollback, and the approvals needed. A
 human releases; a small change goes straight to the implementer, a multi-track
 change uses the architect plan and fleet.
 
-Full walkthrough: [`docs/getting-started.md`](docs/getting-started.md).
+Full walkthrough: [`docs/bootstrap.md`](docs/bootstrap.md).
 
 ## What is in the seed
 
@@ -132,8 +132,8 @@ mature/SPEC.md            mature-stage rules, normative
 .gitattributes            LF normalization for portable spec hashes
 .github/                  Copilot instructions, path instructions, and agents
 agents/                   role briefs (source of truth)
-.agents/skills/           spec-draft, spec-gap-fill, spec-validate,
-                          spec-context, spec-review, spike
+.agents/skills/           spec-author, spec-validate, spec-context,
+                          spec-review, spike
 checklists/               validate, context, plan, spike (core)
 templates/                system, plan, spike, graph (core)
 docs/                     the manual
@@ -146,8 +146,7 @@ changes/                  mature-stage proposals only
 
 The `mature/` pack is opt-in; a new build never needs it.
 
-Annotated layout, including what to copy into an existing repo:
-[`docs/repo-layout.md`](docs/repo-layout.md).
+The layout is above; `SPEC.md` §2 has the annotated version.
 
 ## The manual
 

@@ -7,7 +7,7 @@
 | `/fleet` is missing | `/fleet` is a Copilot CLI command. In VS Code, use the custom agents and subagents, or ask `specd` to plan and implement. |
 | Skills do not appear in the `/` menu | Confirm `.agents/skills/*/SKILL.md` exists and reload. `.agents/skills/` is the project skill location. |
 | The runner cannot spawn subagents | Validate in a fresh chat with only the spec path and checklist. Do not validate the draft in the same pass that wrote it; switching agents in one chat keeps the history. |
-| The gap-filler found no global skills | Normal. It records "not accessible" in `## Context` and continues. |
+| The spec-author found no global skills | Normal. It records "not accessible" in `## Context` and continues. |
 | Validation is blocked | Read `## Validation`; the blocking list names the fix. Common: a requirement has no `Source`; a user-reserved fact is still `needs-human`; a conflict is open; the hash is stale; content follows `<!-- END VALIDATION -->`. |
 | `approved_sha` does not match | The approved baseline was edited in place. Restore it from git; do not "fix" the hash. A change must be a `CHG`. |
 | A mature change has no `## Proposal validation` | The validator has not reviewed the effective spec. Select `spec-validator` in a fresh chat with the CHG path; release is blocked until it records a pass. |
@@ -19,7 +19,7 @@
 | A mature change is blocked | Check [`../mature/checklists/change.md`](../mature/checklists/change.md): missing consumer, major without sign-off, no migration/rollback, or a high-risk change without the security/data owner. |
 | The plan says `stale` | The spec changed. Ask the `architect` to re-plan; do not reuse the old file map. |
 | Two agents overwrote each other | The plan assigned one file to two tracks. Fix the file map, then re-run. |
-| The spec is too large | Keep one system spec; split only on evidence. See [`one-big-spec.md`](one-big-spec.md). |
+| The spec is too large | Keep one system spec; split only on evidence. See [`bootstrap.md`](bootstrap.md#one-system-spec-first). |
 | I want no human approval | Bootstrap is agent-validated. Mature changes are tiered by design; a major change needs consumers. |
 | I want a human approval gate on bootstrap | Add your own review step; the validator is the built-in gate. |
 

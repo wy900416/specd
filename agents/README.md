@@ -1,17 +1,15 @@
 # Agents
 
-These are **role briefs**, not presets. They are plain Markdown so they work with
-any agent runner: Copilot, Claude Code, Cursor, DSH, a custom loop, or a human
-reading them.
+These are **role briefs**, not presets. They are plain Markdown for the supported
+surfaces: VS Code Copilot and Copilot CLI.
 
 ## Core
 
 | Brief | Use it for | Reads |
 |---|---|---|
-| `spike.md` | quick feedback: one demo path, 90 minutes | `docs/spike.md`, `templates/spike.md` |
-| `orchestrator.md` | entry point; delegates and parallelizes | `AGENTS.md`, `docs/fleet.md` |
-| `spec-writer.md` | description -> draft | `SPEC.md`, `templates/system.md`, `checklists/validate.md` |
-| `gap-filler.md` | infer, assume, escalate, conflict scan | `SPEC.md`, `checklists/validate.md` |
+| `spike.md` | quick feedback: one demo path, 90 minutes | `templates/spike.md`, `checklists/spike.md` |
+| `orchestrator.md` | entry point; delegates and parallelizes | `AGENTS.md`, `docs/implementation.md` |
+| `spec-author.md` | capture -> draft -> infer -> label | `SPEC.md`, `templates/system.md`, `checklists/validate.md` |
 | `spec-validator.md` | independent gate; sets `status: validated` | `SPEC.md`, `checklists/validate.md` |
 | `architect.md` | validated spec -> fleet-ready plan | `SPEC.md`, `templates/plan.md`, `checklists/plan.md` |
 | `implementer.md` | implement a planned track | `SPEC.md`, `plans/<id>.md`, `.context/<id>.md` |
@@ -31,7 +29,7 @@ Do not read these for a new build. They assume an approved baseline.
 
 ```text
 quick feedback:  spike -> demo -> feedback -> kill | iterate | graduate
-bootstrap:       orchestrator -> writer -> gap-filler -> validator
+bootstrap:       orchestrator -> spec-author -> validator
                                                           |
                                                           v
                                         architect -> implementer + verifier (fleet)
@@ -49,11 +47,11 @@ evolution:       change-analyst -> validator + spec-reviewer -> human release
   rollback, approvals, proposed body.
 - **backfiller** reconstructs one existing boundary into a draft baseline; a human
   approves it.
-- **writer** captures the description and writes the traceable draft.
-- **gap-filler** reads the repo and the user's global skills, infers, labels, and
-  surfaces conflicts.
+- **spec-author** captures the description, writes the traceable draft, then
+  reads the repo and the user's global skills to infer, label, and surface
+  conflicts.
 - **validator** applies the checklist and sets `validated` only on a clean pass.
-  It does not read the writer's rationale.
+  It does not read the author's rationale.
 - **architect** turns the validated spec into `plans/<id>.md`: architecture, file
   map, work tracks, and test strategy. It writes no code.
 - **implementer** gets the spec, its ready plan track, and a context pack. If a
@@ -72,15 +70,15 @@ barriers. A gate that reads the author's reasoning stops being a gate.
 Use the brief as the agent's system prompt or as the first message:
 
 ```text
-Read AGENTS.md. Follow agents/gap-filler.md. Fill gaps in
+Read AGENTS.md. Follow agents/spec-author.md. Draft or fill gaps in
 specs/system/url-shortener.md.
 ```
 
 Copilot entry points live in `.github/agents/`. Each is a thin wrapper that points
 at one of these briefs. The skills in `.agents/skills/` are the slash commands
-(`/spike`, `/spec-draft`, `/spec-gap-fill`, `/spec-validate`, `/spec-context`,
-`/spec-review`). The `change-analyst`, `backfiller`, and `spec-reviewer` wrappers
-are mature-only; the core path does not use them.
+(`/spike`, `/spec-author`, `/spec-validate`, `/spec-context`, `/spec-review`). The
+`change-analyst`, `backfiller`, and `spec-reviewer` wrappers are mature-only; the
+core path does not use them.
 
 ## Why not a preset?
 

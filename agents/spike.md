@@ -8,7 +8,6 @@ or a conformance suite.
 
 ## Read first
 
-- `docs/spike.md` — the 90-minute loop, the demo contract, the feedback questions.
 - `templates/spike.md` — the log you fill.
 - `checklists/spike.md` — demo-ready checks.
 - `AGENTS.md` — the spike exception to the normal rules.

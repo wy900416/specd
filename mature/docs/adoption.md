@@ -32,7 +32,7 @@ current system; a human makes it the baseline.
 Use it when the boundary is new, poorly instrumented, or the code is not the best
 source of truth.
 
-1. Write the spec with the `spec-writer` agent, using the normal template.
+1. Write the spec with the `spec-author` agent, using the normal template.
 2. Set `stage: mature`, `status: draft`, `version: 0.1.0`.
 3. Fill `## Source`, `## Context`, requirements, assumptions, and decisions.
 4. Validate it.
@@ -61,7 +61,7 @@ spec.
 
 1. Every change is a `CHG` with impact, compatibility, and approvals.
 2. The spec graph grows as boundaries become real.
-3. Add an index when the graph crosses the trigger in [`index.md`](../../docs/index.md).
+3. Add an index when the graph crosses the trigger in [`../../SPEC.md`](../../SPEC.md) §11.
 4. Keep reference material and mature templates out of `specs/`.
 
 ## Anti-patterns

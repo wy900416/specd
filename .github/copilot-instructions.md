@@ -7,8 +7,7 @@ Read [`AGENTS.md`](../AGENTS.md) for routing and hard rules, and
 does not repeat them.
 
 - **Quick feedback or a demo:** use the `spike` agent (or `/spike`).
-- **New spec:** use the `specd` agent. It delegates writer -> gap-filler ->
-  validator.
+- **New spec:** use the `specd` agent. It delegates spec-author -> validator.
 - **Mature target** (`stage: mature`, `status: approved`): read `mature/SPEC.md`;
   use `change-analyst` for a change or `backfiller` for a missing baseline. Never
   edit the approved target. A human approves and releases; an agent never writes
@@ -17,9 +16,9 @@ does not repeat them.
   `verifier`.
 
 The validator is independent. Run it in a **fresh chat** or as a delegated
-subagent with only the spec path and `checklists/validate.md`, never the writer's
+subagent with only the spec path and `checklists/validate.md`, never the author's
 summary. Switching agents inside one chat keeps the history and breaks the gate.
 
 The supported surfaces are **VS Code Copilot** and **GitHub Copilot CLI**. Use an
 agent from `.github/agents/` or a skill from `.agents/skills/` (`/spike`,
-`/spec-draft`, `/spec-gap-fill`, `/spec-validate`, `/spec-context`, `/spec-review`).
+`/spec-author`, `/spec-validate`, `/spec-context`, `/spec-review`).

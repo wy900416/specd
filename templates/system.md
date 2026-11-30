@@ -13,9 +13,9 @@ links: []
 
 # {{title}}
 
-> Draft hypothesis. The writer fills what the user said; the gap-filler fills the
-> rest; only the validator sets `validated`. POC specs carry no version. Keep
-> `REQ-SYS-001` as this spec's prefix and keep ids stable.
+> Draft hypothesis. The spec-author captures what the user said, then infers and
+> labels the rest; only the validator sets `validated`. POC specs carry no version.
+> Keep `REQ-SYS-001` as this spec's prefix and keep ids stable.
 
 ## Source
 
@@ -52,7 +52,7 @@ is what the user will try.
 
 ## Assumptions
 
-<!-- The gap-filler fills this. A product guess needs a basis, a risk, and a revisit trigger.
+<!-- The spec-author fills this. A product guess needs a basis, a risk, and a revisit trigger.
      High-risk POC facts: Confirmed: agent (POC), Revisit: before production.
      A fact the user reserved: Confirmed: needs-human. -->
 
@@ -62,7 +62,7 @@ is what the user will try.
 
 ## Agent Decisions
 
-<!-- The gap-filler fills this. One implementation choice per row. -->
+<!-- The spec-author fills this. One implementation choice per row. -->
 
 | # | Question | Chosen | Why | Alternatives | Reversible | Revisit after |
 |---|---|---|---|---|---|---|

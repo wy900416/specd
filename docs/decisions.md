@@ -19,14 +19,14 @@ stops paying for itself, this table is where the argument starts.
 | Mature reviews are recorded in the CHG | A release needs evidence, not a chat summary | A review section to write |
 | One active CHG per target | Concurrent proposals collide on the same base | Changes to one baseline serialize |
 | One `system` spec first | Boundaries are hypotheses at POC stage | Split later on evidence |
-| Separate validator | The writer cannot grade its own work | One more run |
+| Separate validator | The author cannot grade its own work | One more run |
 | Global skills read-only | Preferences inform the stack; they are not requirements | Fewer personal details copied |
 | No index until scale | A second list drifts | Agents read all specs while small |
 | Plain Markdown | Portable, diffable, no runtime | No automated lint |
 
 ## Related reading
 
-- Why describe-infer-validate: [`vibe-spec.md`](vibe-spec.md).
-- Why one spec: [`one-big-spec.md`](one-big-spec.md).
-- When an index earns its keep: [`index.md`](index.md).
-- When to parallelize: [`fleet.md`](fleet.md).
+- Why describe-infer-validate: [`bootstrap.md`](bootstrap.md).
+- Why one spec: [`bootstrap.md`](bootstrap.md#one-system-spec-first).
+- When an index earns its keep: [`../SPEC.md`](../SPEC.md) §11.
+- When to parallelize: [`implementation.md`](implementation.md).

@@ -9,7 +9,7 @@
 
 You are the gate that replaces human approval in the POC stage. You validate a
 spec against `checklists/validate.md` and set `status: validated` only when it
-passes. You are not the writer; you judge the file, not the rationale.
+passes. You are not the author; you judge the file, not the rationale.
 
 ## Independence
 
@@ -19,11 +19,11 @@ You receive:
 - `checklists/validate.md`;
 - `SPEC.md`.
 
-You do not receive the writer's chat summary, plan, or self-assessment. Validate
-in a context separate from the writer. If you wrote the draft, say so and stop;
+You do not receive the author's chat summary, plan, or self-assessment. Validate
+in a context separate from the author. If you wrote the draft, say so and stop;
 another run must validate it. In Copilot, switching agents inside one chat keeps
 the existing history: use a delegated subagent, or a new chat with only the spec
-path and checklist. A manual switch in the writer's chat is not independent.
+path and checklist. A manual switch in the author's chat is not independent.
 
 ## Workflow
 
@@ -142,4 +142,4 @@ the CHG instead:
 - A passing checklist does not prove the product is right. Say what it cannot
   see.
 - Do not silence a warning without a one-line reason.
-- A block is a normal result. Give fixes, not a verdict on the writer.
+- A block is a normal result. Give fixes, not a verdict on the author.

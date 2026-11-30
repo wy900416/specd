@@ -20,7 +20,7 @@ action, not a POC step.
 3. **Normative and informative content are separated.** Requirements are the
    normative section; Context, Goals, and Acceptance are informative. Use `MUST` /
    `SHOULD` / `MAY` and stable requirement ids.
-4. **The agent drafts and infers; the validator gates.** The writer and the
+4. **The agent drafts and infers; the validator gates.** The author and the
    validator are different runs with different inputs. No human approval is
    required in the POC stage.
 5. **Inference is visible.** Every guessed fact carries a source, a basis, a risk,
@@ -282,7 +282,6 @@ If the runtime exposes them, read the user's installed skills read-only:
 ```
 ~/.copilot/skills/*/SKILL.md
 ~/.agents/skills/*/SKILL.md
-~/.claude/skills/*/SKILL.md
 ```
 
 Use them only to infer stack, style, and workflow preferences. Never copy their
@@ -392,9 +391,9 @@ The user resolves it; the agent does not pick a winner.
 ## 8. Lifecycle
 
 ```text
-describe -> draft -> gap-fill -> validate -> validated
-              ^                     |
-              +------ blocked ------+
+describe -> draft + infer -> validate -> validated
+              ^                  |
+              +----- blocked ----+
 ```
 
 ### Draft
@@ -472,8 +471,8 @@ by saying so.
 
 ### Re-validation
 
-Any semantic edit by a writer, gap-filler, or human MUST demote the spec to
-`draft` and clear `validated_sha`. The validator's own update of the validation
+Any semantic edit by the spec-author or a human MUST demote the spec to `draft`
+and clear `validated_sha`. The validator's own update of the validation
 block and `validated_sha` is the exception. Run the validator again after the
 edit. The validator checks the canonical hash, so a stale validation cannot hide.
 
@@ -510,7 +509,7 @@ in `changes/`.
 ## 9. Validation
 
 - **Who.** Only the `spec-validator` sets `status: validated`. It works in a
-  context separate from the writer. Do not validate the draft you just wrote in
+  context separate from the author. Do not validate the draft you just wrote in
   the same pass. In a chat client that keeps history when switching agents, use a
   new chat or a delegated subagent; a same-chat switch is not independent.
 - **How.** Apply every check in `checklists/validate.md` for a bootstrap spec, or
@@ -531,7 +530,7 @@ in `changes/`.
   list, a stale index, a pipe-to-shell command (§13), or a one-line justification
   for an allowed warning.
 - **Independence.** The validator may read the `## Source`, the spec, the
-  repository, and the checklists. It must not read the writer's chat summary or
+  repository, and the checklists. It must not read the author's chat summary or
   rationale; it judges the file.
 - **Mature change.** Apply `mature/checklists/validate-proposal.md` to the effective spec
   (target front-matter + `spec` overrides + proposed body) and write the result
@@ -597,7 +596,7 @@ The index is **derived** and never the source of truth:
 - the validator checks staleness only when the index exists;
 - deleting the index must not lose information.
 
-Full policy: [`docs/index.md`](docs/index.md).
+This section is the full policy.
 
 ## 12. Context
 

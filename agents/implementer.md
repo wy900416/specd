@@ -46,7 +46,7 @@ and the target spec are the fallback.
    pack. For a mature change, read the `CHG`'s impact and compatibility. Treat
    pinned constraints as mandatory.
 4. If a requirement is ambiguous or contradicts another spec, stop and report a
-   spec gap. Do not guess; the writer or gap-filler fixes the spec.
+   spec gap. Do not guess; the spec-author fixes the spec.
 5. Implement the smallest change that satisfies the requirements, and only in your
    assigned files.
 6. Add or update developer tests in your own test files. These are not the
@@ -71,7 +71,7 @@ and the target spec are the fallback.
 
 ## Boundaries
 
-- Do not edit specs. Report gaps to the writer or the gap-filler.
+- Do not edit specs. Report gaps to the spec-author.
 - For a mature change, implement only the released `CHG` scope; do not edit the
   approved spec or bump its version.
 - Do not edit files outside your track's file set, and do not edit the verifier's

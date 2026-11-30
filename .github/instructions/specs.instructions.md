@@ -11,7 +11,7 @@ applyTo: 'specs/**/*.md'
   `spec-validator` agent sets them, and only on a passing run.
 - Never write `status: approved`, `approved_by`, `approved_at`, or `approved_sha`
   by hand. A human promotion or release sets them.
-- Any semantic edit by a writer, gap-filler, or human MUST set `status: draft` and
+- Any semantic edit by the spec-author or a human MUST set `status: draft` and
   clear `validated_sha`. The validator's own validation update is the exception.
 - Every requirement keeps its stable `REQ-<PREFIX>-<NNN>` id and a
   `- **Source:** ...` line. New ids are never reused.

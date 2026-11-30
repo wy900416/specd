@@ -13,7 +13,7 @@ restate them here.
 | Condition | Route |
 |---|---|
 | Wants a demo or quick feedback | `spike`; skip validator, architect, and fleet |
-| New spec | `spec-writer` -> `gap-filler` -> `spec-validator`, in a fresh context for the validator |
+| New spec | `spec-author` -> `spec-validator`, in a fresh context for the validator |
 | Mature `status: approved` change | `change-analyst` -> `spec-validator` -> `spec-reviewer`; a human releases |
 | Mature project, no specs | `backfiller` |
 | Implement a validated spec | `architect` -> plan `ready` and `spec_sha` match -> setup track -> `implementer` + `verifier`; tests after writes |
