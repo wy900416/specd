@@ -53,23 +53,11 @@ headings and empty tables for Phase B. Do not pre-fill them during capture.
    - **Implementation:** language, framework, storage, deployment, test runner,
      naming, module boundaries.
    - **Facts:** external systems, ownership, retention, pricing, compliance.
-8. **Resolve each gap** with the inference ladder:
-   - **Observed** — the repository or description answers it. Cite the evidence.
-   - **Conventional** — the ecosystem has a dominant default. Name it.
-   - **Assumed** — a reversible product guess. Record basis, risk, revisit.
-   - **Ask** — only when the user reserved the fact, a conflict exists, or there is
-     no reasonable default. Ask once, batched, and keep working on the rest.
-9. **Record provenance.**
-   - Product guesses → `## Assumptions`: basis, risk, `Confirmed`, revisit.
-   - Implementation choices → `## Agent Decisions`: why, alternatives,
-     reversible, revisit.
-   - Cross-spec contradictions → `## Conflicts`: other spec, conflict, options,
-     resolution. Do not pick a winner.
-10. **Fence high-risk facts.** Authentication, authorization, encryption,
-    retention, PII handling, data ownership, pricing, legal, compliance, breaking
-    contracts, and irreversible migrations get `Risk: high`,
-    `Confirmed: agent (POC)`, and `Revisit: before production`. Build against them
-    only with fake data, a local provider, and no real users, money, or PII.
+8. **Resolve each gap** using the inference ladder below.
+9. **Record provenance.** Product guesses go to `## Assumptions`; implementation
+   choices go to `## Agent Decisions`; cross-spec contradictions go to
+   `## Conflicts` (see below). Do not pick a winner.
+10. **Fence high-risk facts** as described below.
 11. **Hand off to the validator.** Do not validate your own work.
 
 ## Optional deep interview

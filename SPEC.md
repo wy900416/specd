@@ -15,7 +15,7 @@ action, not a POC step.
 
 1. A POC spec is a working hypothesis, not a contract.
 2. The spec is a graph node; cross-spec references are typed links to stable ids.
-3. Requirements are normative; Context, Goals, and Acceptance are informative.
+3. Requirements are normative; Context and Acceptance are informative.
 4. The author drafts and infers; a separate validator gates. No human approval is
    required in the POC stage.
 5. Inference is visible: source, basis, risk, and revisit trigger.

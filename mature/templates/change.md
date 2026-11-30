@@ -11,7 +11,6 @@ compatibility: backward
 # approved | deprecated (use deprecated for a retirement)
 result_status: approved
 status: proposed
-author: "<agent or human>"
 owner: "<owner>"
 consumers: []
 # Canonical approvals array. Each entry: role, name, date, scope.
@@ -21,8 +20,6 @@ released_as: ""
 released_at: ""
 released_by: ""
 release_commit: ""
-updated: YYYY-MM-DD
-summary: "<one line>"
 spec: {}
 ---
 
