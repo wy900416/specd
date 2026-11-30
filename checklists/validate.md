@@ -117,9 +117,9 @@ Apply `SPEC.md` §13; this section records categories, not the pattern lists.
 - [ ] A validation block is wrapped by `<!-- BEGIN/END VALIDATION -->`; the END
       marker is the last line; the record contains no requirements, assumptions,
       or source text. **block**
-- [ ] `At`, `Result`, and `Checklist` are present; `At` is later than `updated`
-      when `updated` exists; `Result` agrees with the status; only findings carry
-      `file:line`. **block**
+- [ ] `At`, `Result`, and `Checklist` are present; `At` is later than or equal to
+      `updated` when `updated` exists; `Result` agrees with the status; only
+      findings carry `file:line`. **block**
 
 ## 11. Index
 
