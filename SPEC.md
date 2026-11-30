@@ -1,10 +1,11 @@
 # Spec format and rules
 
 This is the **specd seed**: a spec-driven development framework made of Markdown
-and YAML files. There is no runtime, build step, or linter. `SPEC.md` is
-normative, and the checklists in `checklists/` are the operational form of these
-rules; they apply them and do not add new rules. When a checklist or summary
-restates a rule, `SPEC.md` wins.
+and YAML files. There is no runtime, build step, or linter **in the format**; the
+optional checker in `tools/` enforces the mechanical rules without being required
+to author a spec. `SPEC.md` is normative, and the checklists in `checklists/` are
+the operational form of these rules; they apply them and do not add new rules.
+When a checklist or summary restates a rule, `SPEC.md` wins.
 
 The default flow is **describe -> draft -> infer -> validate**. The user spends
 time describing the product, not answering a questionnaire. An agent fills the
@@ -566,7 +567,8 @@ second list.
 ## 14. What this is not
 
 - Not a formal language. Prose is allowed; structure exists to expose gaps.
-- Not a build system. There is no parser, generator, or CI requirement.
+- Not a build system. The optional checker and CI workflow enforce mechanical
+  rules; authoring still needs neither.
 - Not a guarantee. Validation catches gaps the checklist can name; it cannot prove
   the product is right.
 - Not an interview. The user describes once; the agent infers until a

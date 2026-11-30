@@ -102,6 +102,7 @@ Mature only:
 | Spec reviewer | `agents/spec-reviewer.md` |
 
 Core skills: `.agents/skills/{spike,spec-author,spec-validate}`.
+Fallback validation: `.agents/skills/spec-validate-manual`.
 Mature: `.agents/skills/spec-review`.
 
 ## Hard rules
@@ -136,6 +137,9 @@ Mature: `.agents/skills/spec-review`.
 - **Validate -> plan -> code.** A validated spec is not a plan. The architect
   writes `plans/<spec-id>.md`; code starts only when it is `ready` and `spec_sha`
   matches.
+- **The checker is optional.** `tools/specd.py` enforces the mechanical rules; it
+  does not replace the validator, verifier, or approval. Without Python, use the
+  `spec-validate-manual` skill.
 - **Fleet for disjoint files only.** One writer per file; tests run after writes.
 
 ## Where things live
@@ -150,6 +154,7 @@ AGENTS.md             this file
 agents/               role briefs
 checklists/           core: validate, plan, spike
 templates/            core: system, plan, spike, graph
+tools/                optional Python checker and tests
 docs/                 manual + rationale; load per step
 mature/               opt-in: mature SPEC, docs, checklists, kind/change templates
 specs/                active specs; empty in a fresh seed

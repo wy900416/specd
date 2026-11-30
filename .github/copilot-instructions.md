@@ -1,6 +1,7 @@
 # specd
 
-This repository is a **specd seed**: Markdown specs, no runtime, no build step.
+This repository is a **specd seed**: Markdown specs. Authoring needs no runtime or
+build step; an optional Python checker lives in `tools/`.
 
 Read [`AGENTS.md`](../AGENTS.md) for routing and hard rules, and
 [`SPEC.md`](../SPEC.md) for the normative format. This file only points there; it
@@ -21,4 +22,4 @@ summary. Switching agents inside one chat keeps the history and breaks the gate.
 
 The supported surfaces are **VS Code Copilot** and **GitHub Copilot CLI**. Use an
 agent from `.github/agents/` or a skill from `.agents/skills/` (`/spike`,
-`/spec-author`, `/spec-validate`, `/spec-review`).
+`/spec-author`, `/spec-validate`, `/spec-validate-manual`, `/spec-review`).

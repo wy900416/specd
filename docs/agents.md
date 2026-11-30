@@ -65,12 +65,18 @@ a fresh chat or a capture-only pass.
 | New spec, end to end | `specd` | — |
 | Author a draft or fill gaps | `spec-author` | `/spec-author` |
 | Validate only | `spec-validator` (fresh chat) | `/spec-validate` |
+| Validate without Python | `spec-validator` (fresh chat) | `/spec-validate-manual` |
 | Mature review | `spec-reviewer` | `/spec-review` |
 | Plan implementation | `architect` | — |
 | Implement a track | `implementer` | — |
 | Conformance + acceptance | `verifier` | — |
 | Change a mature spec | `change-analyst` | — |
 | Adopt a mature project | `backfiller` | — |
+
+The optional Python checker is [`tools/specd.py`](../tools/specd.py); use it when
+available. `/spec-validate-manual` is the fallback for environments without
+Python; it applies the same checks by hand and blocks when no hash can be
+computed.
 
 `spec-reviewer` is hidden from the picker (`user-invocable: false`); `specd`
 delegates to it. Use `/spec-review` or read the brief directly if you need to force

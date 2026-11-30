@@ -11,8 +11,10 @@ For the full loop and gates, see [`workflow.md`](workflow.md).
 - **Git.**
 - **VS Code Copilot or GitHub Copilot CLI.** Both use the agents in
   `.github/agents/` and the skills in `.agents/skills/`.
-- **A shell** for the validator's canonical hash. Without one, validation cannot
-  be bound to the file. Keep the seed's `.gitattributes` (`*.md text eol=lf`).
+- **Python 3.10+ (with PyYAML)** for the optional checker, or a POSIX shell for
+  the canonical hash. If neither is available, use `spec-validate-manual`; it
+  cannot bind a hash and will block. Keep the seed's `.gitattributes`
+  (`*.md text eol=lf`).
 - **A repository to build in.** The seed is the starting point; clone it or copy
   the framework files into an existing repo.
 
@@ -113,6 +115,11 @@ options; the user chooses, and `Resolution: open` blocks.
 The `spec-validator` runs in a context separate from the author. It applies
 `checklists/validate.md`, records `At`, `Result`, and a checklist summary in
 `## Validation`, and writes `validated_sha` only on pass.
+
+If Python is available, start with `python3 tools/specd.py check --root . --json`
+and use its findings as mechanical evidence. If Python is unavailable, use the
+`spec-validate-manual` skill; it applies the same checks by hand and blocks when
+no canonical hash can be computed.
 
 A validated spec is read-only until a semantic edit demotes it to `draft` and
 clears `validated_sha`. Re-run the validator after the edit. The canonical hash

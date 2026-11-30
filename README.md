@@ -2,10 +2,12 @@
 
 **Spec-driven development for new and mature projects.** Start with a spike when
 you need feedback; bootstrap a spec when you know what to build; evolve an approved
-baseline when the project is mature. No interview, no ceremony, no runtime.
+baseline when the project is mature. No interview, no ceremony, no required
+runtime.
 
-Specs are plain Markdown. There is no runtime, build step, or parser. The seed
-works with VS Code Copilot and GitHub Copilot CLI.
+Specs are plain Markdown. Authoring needs no runtime, build step, or parser; an
+optional Python checker enforces the mechanical rules. The seed works with VS
+Code Copilot and GitHub Copilot CLI.
 
 New here? Jump to the [quick start](#quick-start) or the
 [manual index](docs/README.md).
@@ -34,9 +36,9 @@ The end-to-end loop, including gates and artifacts: [`docs/workflow.md`](docs/wo
   retention, pricing, legal, compliance, breaking contracts, and irreversible
   migrations are inferred for the POC only with fake data, marked `Risk: high`,
   and confirmed before promotion. The full list is in SPEC §7.
-- **Validate, don't approve.** A separate `spec-validator` applies the checklist
-  and binds the result to the file hash. Humans approve only when the project is
-  mature.
+- **Validate, don't approve.** A separate `spec-validator` applies the checklist;
+  the optional checker verifies the content hash. Humans approve only when the
+  project is mature.
 - **Acceptance is not conformance.** The spec has a `## Acceptance` table; green
   tests prove the code matches the spec, not that the user wants it. The user
   accepts the outcome at the first baseline.
@@ -46,13 +48,25 @@ The end-to-end loop, including gates and artifacts: [`docs/workflow.md`](docs/wo
 - **Plan before parallel code.** The architect writes `plans/<id>.md`; then
   implementers and the verifier write disjoint files.
 
+## Optional checker
+
+[`tools/specd.py`](tools/specd.py) is a deterministic checker for the mechanical
+rules: frontmatter, required sections, `REQ-` ids and sources, links, hashes,
+validation records, plans, and changes. It is optional; the Markdown workflow
+works without it. It requires Python 3.10+ and PyYAML; see
+[`tools/README.md`](tools/README.md).
+
+For an environment without Python, the `spec-validate-manual` skill applies the
+same checks by hand and uses the shell hash when available; if no hash can be
+computed, it writes a blocked record instead of claiming a pass.
+
 ## Where the human guard is
 
 Most of the flow is agent-run. A human is in the loop at exactly these points:
 
 | Point | What the human does | Why here |
 |---|---|---|
-| POC spec | Nothing. `spec-validator` plus the content hash is the gate. | The draft is a cheap hypothesis; speed beats approval. |
+| POC spec | Nothing. `spec-validator` applies the checklist; the optional checker verifies the content hash. | The draft is a cheap hypothesis; speed beats approval. |
 | POC exceptions | Resolves an open conflict, answers a `Confirmed: needs-human` fact, or confirms a high-risk fence before promotion. | The agent cannot make a value or fact decision for the user. |
 | Implementation | The verifier is the gate. A human steps in only for an ambiguous requirement or an irreversible rollout. | Tests decide conformance; approval is not a substitute for them. |
 | First baseline | Accepts the outcome and approves a promotion or a backfill as the `1.0.0` baseline. | This is where a hypothesis becomes a contract. |
@@ -131,9 +145,10 @@ mature/SPEC.md            mature-stage rules, normative
 .gitattributes            LF normalization for portable spec hashes
 .github/                  Copilot instructions, path instructions, and agents
 agents/                   role briefs (source of truth)
-.agents/skills/           spec-author, spec-validate, spec-review, spike
+.agents/skills/           spec-author, spec-validate, spec-validate-manual, spec-review, spike
 checklists/               validate, plan, spike (core)
 templates/                system, plan, spike, graph (core)
+tools/                    optional Python checker and tests
 docs/                     the manual
 mature/                   opt-in: SPEC, change, review, adoption, kind templates
 specs/                    your specs land here
@@ -163,7 +178,8 @@ loop, a new project, a mature change, roles, troubleshooting, and decisions.
 ## What this is not
 
 - Not a formal language. Prose is allowed; structure exists to expose gaps.
-- Not a build system. There is no parser, generator, or CI requirement.
+- Not a build system. The optional checker and CI workflow enforce mechanical
+  rules; authoring still needs neither.
 - Not a guarantee. Validation catches what the checklist can name; conformance
   proves the code matches the spec. Neither proves the user accepts the result.
 - Not an interview. The user describes once; the agent infers until a

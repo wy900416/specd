@@ -7,6 +7,7 @@
 | `/fleet` is missing | `/fleet` is a Copilot CLI command. In VS Code, use the custom agents and subagents, or ask `specd` to plan and implement. |
 | Skills do not appear in the `/` menu | Confirm `.agents/skills/*/SKILL.md` exists and reload. `.agents/skills/` is the project skill location. |
 | The runner cannot spawn subagents | Validate in a fresh chat with only the spec path and checklist. Do not validate the draft in the same pass that wrote it; switching agents in one chat keeps the history. |
+| Python or PyYAML is missing | Use the `spec-validate-manual` skill (`.agents/skills/spec-validate-manual/SKILL.md`). It applies the checks by hand and blocks if no canonical hash can be computed. To use the checker, install Python 3.10+ and `python3 -m pip install -r tools/requirements.txt`. |
 | The spec-author found no global skills | Normal. It records "not accessible" in `## Context` and continues. |
 | Validation is blocked | Read `## Validation`; the blocking list names the fix. Common: a requirement has no `Source`; a user-reserved fact is still `needs-human`; a conflict is open; the hash is stale; content follows `<!-- END VALIDATION -->`. |
 | `approved_sha` does not match | The approved baseline was edited in place. Restore it from git; do not "fix" the hash. A change must be a `CHG`. |
