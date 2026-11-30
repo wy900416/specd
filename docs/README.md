@@ -53,8 +53,9 @@ derived spec index and follows its own rule in [`index.md`](index.md).
 
 | Document | What it covers |
 |---|---|
+| [`../mature/SPEC.md`](../mature/SPEC.md) | Mature-stage normative rules: baseline, change, approval, release, versioning |
 | [`../mature/README.md`](../mature/README.md) | When and how to use the mature pack |
-| [`../mature/docs/change-mode.md`](../mature/docs/change-mode.md) | Evolution: baseline, change request, impact, proposal, approval tiers, release, rollout |
+| [`../mature/docs/change-mode.md`](../mature/docs/change-mode.md) | Evolution guide: baseline, change request, impact, proposal, approval tiers, release, rollout |
 | [`../mature/docs/adoption.md`](../mature/docs/adoption.md) | Backfilling a mature project, manual baseline, what to backfill first |
 
 ### Building
@@ -79,7 +80,8 @@ derived spec index and follows its own rule in [`index.md`](index.md).
 | Document | What it covers |
 |---|---|
 | [`troubleshooting.md`](troubleshooting.md) | Symptom → fix for the common stalls |
-| [`../SPEC.md`](../SPEC.md) | Normative format and lifecycle |
+| [`../SPEC.md`](../SPEC.md) | Core normative format and POC lifecycle |
+| [`../mature/SPEC.md`](../mature/SPEC.md) | Mature-stage normative rules |
 | [`../AGENTS.md`](../AGENTS.md) | Agent entry point and hard rules |
 | [`../checklists/validate.md`](../checklists/validate.md) | The bootstrap validation gate |
 | [`../mature/checklists/validate-proposal.md`](../mature/checklists/validate-proposal.md) | The mature-change proposal gate |

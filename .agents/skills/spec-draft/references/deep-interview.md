@@ -127,19 +127,12 @@ Then set the requirement's `Source` to `assumption`, `repo:<path>:<line>`, or
 `Confirmed: agent (POC)`, and `Revisit: before production`; they are fenced, not
 blocked.
 
-### Otherwise: open question
+### Otherwise: mark it needs-human
 
-If the user reserved the fact, or a conflict needs a human, write:
-
-```md
-## Open Questions
-
-- [ ] <question> — owner: <team> — needed before: validation
-```
-
-A draft with honest open questions is more useful than a fluent draft with
-invented answers. An assumption is not an open question; it is a recorded default.
-Do not confuse the two.
+If the user reserved the fact, put it in `## Assumptions` with
+`Confirmed: needs-human`; it blocks validation until the user answers. If a
+conflict needs a human, record it in `## Conflicts`. A recorded assumption is not
+a question; do not confuse the two.
 
 ## Stopping conditions
 
@@ -148,7 +141,7 @@ A draft is ready for validation when:
 - every required front-matter field is present;
 - every normative requirement has Given / When / Then and a `Source`;
 - every guess is in `## Assumptions` or `## Agent Decisions`;
-- high-risk POC facts are fenced; user-reserved facts are in `## Open Questions`;
+- high-risk POC facts are fenced; user-reserved facts are `Confirmed: needs-human`;
 - conflicts are recorded or resolved;
 - `checklists/validate.md` is applied and every finding has a file, line, and
   one-line explanation;

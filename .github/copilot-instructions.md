@@ -9,9 +9,10 @@ does not repeat them.
 - **Quick feedback or a demo:** use the `spike` agent (or `/spike`).
 - **New spec:** use the `specd` agent. It delegates writer -> gap-filler ->
   validator.
-- **Mature target** (`stage: mature`, `status: approved`): use `change-analyst`
-  for a change or `backfiller` for a missing baseline. Never edit the approved
-  target. A human approves and releases; an agent never writes `approved_sha`.
+- **Mature target** (`stage: mature`, `status: approved`): read `mature/SPEC.md`;
+  use `change-analyst` for a change or `backfiller` for a missing baseline. Never
+  edit the approved target. A human approves and releases; an agent never writes
+  `approved_sha`.
 - **Implement:** require `status: validated`, then `architect` -> `implementer` +
   `verifier`.
 

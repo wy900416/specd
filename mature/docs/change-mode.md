@@ -1,5 +1,8 @@
 # Evolution mode: changing a mature project
 
+> Guide, not the normative source. Mature rules live in
+> [`../SPEC.md`](../SPEC.md); core rules live in [`../../SPEC.md`](../../SPEC.md).
+
 POC is the **bootstrap** phase. The long-term mode is **evolution**: a project has
 an approved baseline, other people depend on it, and every change is a proposal
 with impact, compatibility, and a release.
@@ -47,7 +50,7 @@ An approved spec is a **baseline**. A change target must be approved; if it is
 Promotion from bootstrap:
 
 1. Confirm every high-risk assumption and every agent decision with the user.
-2. Resolve conflicts and open questions.
+2. Resolve conflicts and `needs-human` assumptions.
 3. Set `stage: mature`, `status: approved`, `approved_by`, `approved_at`,
    `version: 1.0.0`; clear `validated_sha`, and remove the validation block.
 4. Add the links the kind requires.

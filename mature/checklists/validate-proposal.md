@@ -16,8 +16,8 @@ A finding without a file and line is not a finding. Mark every item `pass`,
 - [ ] `status: proposed` and `kind: change`. **block**
 - [ ] The proposed body is between `<!-- BEGIN PROPOSED BODY -->` and
       `<!-- END PROPOSED BODY -->`. **block**
-- [ ] `proposal_sha` matches the body between the markers (command in `SPEC.md`
-      §8). **block**
+- [ ] `proposal_sha` matches the body between the markers (command in
+      `mature/SPEC.md` §3). **block**
 
 ## 2. Effective spec
 

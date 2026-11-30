@@ -17,7 +17,8 @@ agents/                   role briefs (source of truth)
 checklists/               validate, context, plan, spike (core)
 templates/                system, plan, spike, graph (core)
 docs/                     this manual
-mature/                   opt-in: docs, checklists, and kind/change templates
+mature/                   opt-in: SPEC, docs, checklists, and kind/change templates
+  SPEC.md                 mature-stage normative rules
 specs/                    empty; your specs land here
 spikes/                   timeboxed spike logs
 plans/                    implementation plans from the architect
@@ -35,6 +36,7 @@ changes/archive/          released proposals
 | `.context/<id>.md` | `architect` | Bounded implementation pack; `.context/<id>.review.md` for review. Gitignored and optional: the implementer falls back to the plan and spec when it is absent. |
 | `spikes/<id>.md` | `spike` | Log on main; code on `spike/<id>` |
 | `changes/CHG-*.md` | `change-analyst` | Only for `stage: mature`, `status: approved` targets |
+| `mature/SPEC.md` | maintainers | Opt-in mature normative rules |
 | `mature/docs/` | maintainers | Opt-in mature lane: change mode and adoption |
 | `mature/checklists/` | maintainers | Opt-in mature gates: change, review, validate-proposal |
 | `mature/templates/` | maintainers | Opt-in kind and change templates |

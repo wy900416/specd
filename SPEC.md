@@ -49,7 +49,8 @@ agents/                           role briefs
 checklists/                       core: validate, context, plan, spike
 templates/                        core: system, plan, spike, graph
 docs/                             rationale and operating notes
-mature/                           opt-in: mature docs, checklists, templates
+mature/                           opt-in: mature SPEC, docs, checklists, templates
+  SPEC.md                         mature normative: baseline, changes, release
 changes/                          mature-stage proposals only
 ```
 
@@ -101,11 +102,9 @@ Kind-specific fields:
 | contract | `type` (openapi / asyncapi / schema / proto / graphql / grpc / other), `path` |
 | nfr | `applies_to` (kinds and/or tags) |
 | standard | `pinned` (boolean), `applies_to` |
-| change | `target`, `base_version`, `base_sha`, `bump`, `risk`, `compatibility`, `result_status`, `owner`, `consumers`, `approvals`, `proposal_sha`, `spec`, `released_as`, `released_at`, `released_by`, `release_commit` |
 
-A `change` record lives in `changes/` and is **not a spec**. It is exempt from the
-`kind` enum above and from spec validation; `mature/checklists/validate-proposal.md`
-applies to its proposed body.
+A `change` record is a mature-only artifact; it is **not a spec**. See
+[`mature/SPEC.md`](mature/SPEC.md) §2 for its fields and body rules.
 
 Rules:
 
@@ -145,20 +144,19 @@ present.
 | Section | Rule |
 |---|---|
 | `## Source` | The user's description, quoted verbatim and dated |
-| `## Repo Profile` | Evidence from the repository; "not applicable" is allowed when there is no repo |
-| `## Context` | The problem, the user, and the boundary |
-| `## Goals` | Required for a `system` spec; each goal has a `GOAL-` id and a signal |
-| `## Acceptance` | Required for a `system` spec; the user-facing criteria used to accept it |
+| `## Context` | The problem, the user, and the boundary; actors and non-goals where they apply |
+| `## Acceptance` | Required for a `system` spec; one row per goal with a signal, scenario, expected result, and `REQ-` mapping |
 | `## Requirements` | At least one `REQ-` once the spec is validated; not required for `adr` |
 | `## Assumptions` | Table; may be empty |
 | `## Agent Decisions` | Table; may be empty |
 | `## Conflicts` | Table; may be empty |
-| `## Open Questions` | Optional; if present, no unchecked item may remain |
 | `## Validation` | Required for `validated`; forbidden for `approved` |
 
 Kind templates may add sections. A missing required section blocks validation.
-`## Goals` and `## Acceptance` are required for a `system` spec. `## Non-goals`
-and `## Actors` are recommended; `## Non-goals` is a warning when missing.
+`## Acceptance` is required for a `system` spec. Repository evidence is cited as
+`repo:<path>:<line>` next to the claim; a separate profile section is optional.
+A blocking question is a `Confirmed: needs-human` assumption or a `## Conflicts`
+row, not a separate section.
 
 ## 4. Kinds and required edges
 
@@ -234,29 +232,25 @@ Rules:
 - One requirement per observable behaviour. Do not bundle three behaviours into
   one id.
 
-### Goals and acceptance
+### Acceptance
 
 A `system` spec states what the user will accept, not only what the code must
-pass:
+pass. Each row is a goal and a user-facing acceptance scenario:
 
 ```md
-## Goals
-
-- `GOAL-001`: a team member can shorten and resolve a link in under 30 seconds.
-
 ## Acceptance
 
-| # | Scenario | Expected result | Maps to |
-|---|---|---|---|
-| 1 | A team member shortens a URL and opens the short link. | The original page opens. | `GOAL-001`, `REQ-SYS-001` |
+| Goal | Signal | Scenario | Expected result | Maps to |
+|---|---|---|---|---|
+| `GOAL-001` | a team member can shorten and resolve a link in under 30 seconds | A team member shortens a URL and opens the short link. | The original page opens. | `REQ-SYS-001` |
 ```
 
 Rules:
 
-- `GOAL-` ids are unique within the spec and each goal names an observable signal.
-- An acceptance row is user-facing and observable. `Maps to` references a
-  `GOAL-` id or a `REQ-` id.
-- Every goal has at least one acceptance row.
+- `GOAL-` ids are unique within the spec; each row names an observable signal.
+- An acceptance row is user-facing and observable. `Maps to` references one or
+  more `REQ-` ids.
+- Every `GOAL-` appears in at least one acceptance row.
 - Acceptance is not conformance. A passing conformance test proves the
   implementation matches the spec; it does not prove the user accepts the result.
 - The user accepts the outcome at promotion (the first baseline) or at the demo
@@ -274,24 +268,12 @@ Every spec has a `## Source` section containing the user's description, quoted
 verbatim, with a date. Do not paraphrase it. Later edits do not rewrite it; add a
 new dated entry instead.
 
-### Repo Profile
+### Repository evidence
 
-Before inferring, the agent profiles the repository and records evidence:
-
-```md
-## Repo Profile
-
-| Area | Finding | Evidence |
-|---|---|---|
-| Language | TypeScript, Node 22 | `package.json:1` |
-| Web | Next.js 15 | `package.json:12` |
-| Tests | Vitest | `package.json:24` |
-| Conventions | strict TS, pnpm | `tsconfig.json:5` |
-| Global skills | prefers Tailwind and pnpm | `global-skill:frontend-style` |
-```
-
-Evidence is `repo:<path>:<line>` or `global-skill:<name>`. A finding without
-evidence is an assumption, not a profile entry.
+Record evidence next to the claim it supports: `repo:<path>:<line>` for a
+requirement or assumption, `global-skill:<name>` for a preference. A finding
+without evidence is an assumption, not a fact. A separate profile section is
+optional; the citations are the evidence.
 
 ### Global skills
 
@@ -305,7 +287,7 @@ If the runtime exposes them, read the user's installed skills read-only:
 
 Use them only to infer stack, style, and workflow preferences. Never copy their
 content into the spec, never execute them, and never treat them as requirements.
-If they are not accessible, say so in `## Repo Profile`.
+If they are not accessible, say so in `## Context`.
 
 ### Assumptions
 
@@ -516,135 +498,14 @@ the same files.
 ### Deprecation
 
 Set `status: deprecated`; add `superseded-by` where applicable; update incoming
-links. A deprecated spec remains readable for history.
+links. A deprecated spec remains readable for history. Retirement of an approved
+baseline is a mature change; see [`mature/SPEC.md`](mature/SPEC.md) §7.
 
-Retiring an approved spec is a change: a `CHG` with `result_status: deprecated`,
-`superseded-by` where a replacement exists, consumer migration, and the normal
-approval tier. A split is a sequence: create and approve the new spec(s) through
-the manual-baseline path, then one `CHG` on the old target sets
-`result_status: deprecated` and the outgoing links. There is no multi-target CHG.
+### Mature stage
 
-### Mature stage: evolution
-
-A mature spec is an **approved baseline**. Other specs, teams, and consumers depend
-on it. Changes are proposals, not edits.
-
-Promote a spec when any of these is true: another team depends on it, it deploys
-independently, an external consumer uses its contract, it handles real money or
-PII, a reversal would be expensive, or the interface has survived two changes.
-
-Promotion steps:
-
-1. Confirm every high-risk assumption and every agent decision with the user.
-2. Resolve conflicts and open questions.
-3. Set `stage: mature`, `status: approved`, `approved_by`, `approved_at`, and
-   `version: 1.0.0`; clear `validated_sha`, and remove the validation block.
-4. Add the links the kind requires.
-5. Compute `approved_sha` from the resulting file (§9) and write it.
-6. Keep the `id` and `REQ-` ids stable.
-
-From that point:
-
-- the approved spec is read-only for agents;
-- `version` is semver and only a release changes it;
-- references use `id@version#REQ-ID`;
-- a change is a `CHG` in `changes/` with `base_version`, `bump`, `risk`,
-  `compatibility`, impact, rollout, rollback, and approvals;
-- release is a human action.
-
-The change loop:
-
-1. **Request.** A `CHG` names the target, `base_version`, `base_sha`, bump, risk,
-   motivation, consumers, `proposal_sha`, and proposed compatibility.
-2. **Impact.** Name every consumer, contract, test, doc, data change, and ops step
-   with a path or spec id.
-3. **Proposal.** Copy the full target body between the markers and apply only the
-   intended change. Keep `REQ-` ids stable. Remove the validation block; an
-   approved baseline does not carry a current bootstrap validation.
-4. **Review.** The validator applies `mature/checklists/validate-proposal.md` to the
-   effective spec (target front-matter + `spec` overrides + proposed body) and
-   records `## Proposal validation` in the CHG. The `spec-reviewer` records
-   `## Review`. Then the tiered approval below applies.
-5. **Release.** A human verifies `base_sha` and `proposal_sha`, applies the body,
-   bumps the version, sets `approved_sha`, approves, and archives the change.
-6. **Implement.** A single-track change goes straight to the implementer; a
-   multi-track change uses an architect plan and the fleet.
-7. **Verify.** Regression, conformance for changed `REQ-` ids, and contract
-   compatibility for every consumer.
-8. **Rollout.** Flag, canary, migration, deprecation window, and a tested rollback.
-
-`base_sha` is the target's `approved_sha` at proposal time. `proposal_sha` is the
-SHA-256 of the exact lines between `<!-- BEGIN PROPOSED BODY -->` and
-`<!-- END PROPOSED BODY -->`, excluding the marker lines:
-
-```bash
-awk '/^<!-- BEGIN PROPOSED BODY -->[[:space:]]*$/ { p=1; next }
-     /^<!-- END PROPOSED BODY -->[[:space:]]*$/ { p=0 }
-     p' <chg> | sha256sum
-# macOS: replace sha256sum with: shasum -a 256
-```
-
-On Windows PowerShell, extract the same lines and hash them with the same
-UTF-8/LF normalization:
-
-```powershell
-$lines = Get-Content -LiteralPath <chg> -Encoding utf8
-$p = $false
-$body = foreach ($line in $lines) {
-  if ($line -match '^<!-- BEGIN PROPOSED BODY -->\s*$') { $p = $true; continue }
-  if ($line -match '^<!-- END PROPOSED BODY -->\s*$') { $p = $false; continue }
-  if ($p) { $line }
-}
-$text = ($body -join "`n") + "`n"
-$sha = [System.Security.Cryptography.SHA256]::Create()
-([System.BitConverter]::ToString(
-  $sha.ComputeHash([System.Text.Encoding]::UTF8.GetBytes($text))
-)).Replace('-', '').ToLower()
-```
-
-A change whose `proposal_sha` does not match the body is not reviewable. Keep one
-active proposed CHG per `target` and `base_version`.
-
-Approval tiers:
-
-| Bump | Risk | Required approval |
-|---|---|---|
-| `patch` / `none` | low | owner |
-| `minor` | low / medium | owner, affected consumers notified |
-| `major` | any | owner + affected consumers; migration and rollback required |
-| any | high (security, privacy, data ownership, payments) | owner + security/data owner |
-
-Agents prepare the request, impact, proposal, and checklist. They never approve or
-release. Approvals are recorded in the front-matter `approvals` array; each entry
-has `role`, `name`, `date`, and `scope`. The change body has no separate approvals
-table, and only a human writes an approval entry. The release records a human
-`released_by` and, when available, a `release_commit`; that commit or PR is the
-external evidence the framework itself cannot verify.
-
-A change is ready to release only when the CHG has a `## Proposal validation`
-block with `Result: pass` and a `## Review` block whose recommendation is
-`ready to release`.
-
-Release steps:
-
-1. Verify `base_version` equals the target's current `version`, and `base_sha`
-   equals the target's `approved_sha`.
-2. Verify `proposal_sha` matches the proposed body between the markers.
-3. Apply the proposed body and the `spec` overrides.
-4. Set the new `version` according to `bump`.
-5. Set `status: result_status` (default `approved`; `deprecated` for a retirement),
-   `approved_by`, `approved_at`, `updated`; clear `validated_sha`, and remove the
-   validation block.
-6. Compute `approved_sha` from the resulting target file (§9) and write it.
-7. Move the change to `changes/archive/` with `status: released`,
-   `released_as`, `released_at`, `released_by`, and `release_commit`; keep the
-   recorded reviews and approvals.
-8. Update the index and any graph view.
-
-A mature project usually starts without specs. Backfill a baseline from code,
-contracts, and tests, then use this mode. A backfilled baseline is a draft;
-backfill never approves it. A human approves the `1.0.0` baseline. See
-[`mature/docs/adoption.md`](mature/docs/adoption.md) and [`mature/docs/change-mode.md`](mature/docs/change-mode.md).
+Promotion, approved baselines, changes, approval tiers, and release are defined in
+[`mature/SPEC.md`](mature/SPEC.md). A mature spec is read-only; a change is a `CHG`
+in `changes/`.
 
 ## 9. Validation
 
@@ -661,7 +522,7 @@ backfill never approves it. A human approves the `1.0.0` baseline. See
   `## Proposal validation` into the CHG and never edit the target. Do not edit
   requirements, assumptions, or decisions.
 - **Blocking.** Missing source, untestable Then, a `system` spec without
-  `## Goals` / `## Acceptance`, an acceptance row that maps to nothing, an
+  `## Acceptance`, an acceptance row that maps to nothing, an
   unresolved conflict, a user-reserved fact still `needs-human`, a blocking
   security or hygiene finding under §13, a duplicate or broken id/link, a stale
   hash, content after the validation block's END marker, or a
@@ -710,17 +571,8 @@ every reference.
 
 ### Mature stage
 
-Semver `MAJOR.MINOR.PATCH`:
-
-| Bump | When |
-|---|---|
-| `none` | editorial only; no semantic change |
-| `patch` | clarification that does not change behaviour |
-| `minor` | additive behaviour or contract field |
-| `major` | breaking contract or behaviour change |
-
-Only a release changes `version`. References use `id@version#REQ-ID`, for example
-`orders@1.2.0#REQ-ORD-001`.
+Semver, release versioning, and `id@version#REQ-ID` references are defined in
+[`mature/SPEC.md`](mature/SPEC.md) §6.
 
 ## 11. Index
 

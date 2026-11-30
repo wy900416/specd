@@ -27,12 +27,12 @@ Do not read these for a new POC. See [`../mature/README.md`](../mature/README.md
 | [`../mature/templates/adr.md`](../mature/templates/adr.md) | A decision and its alternatives. |
 | [`../mature/templates/change.md`](../mature/templates/change.md) | A mature change: impact, test strategy, compatibility, rollout, rollback, proposal validation, review, and the proposed body. |
 
-Every spec template carries `## Source`, `## Repo Profile`, `## Context`,
-`## Assumptions`, `## Agent Decisions`, and `## Conflicts`; every kind except
-`adr` also carries `## Requirements`. The validator adds the marker-delimited
-`## Validation` block on first validation; templates do not ship a placeholder
-block. The `system` template also carries `## Goals`,
-`## Acceptance`, `## Non-goals`, and `## Actors`; fill them from the description.
+Every spec template carries `## Source`, `## Context`, `## Assumptions`,
+`## Agent Decisions`, and `## Conflicts`; every kind except `adr` also carries
+`## Requirements`. The validator adds the marker-delimited `## Validation` block
+on first validation; templates do not ship a placeholder block. The `system`
+template also carries `## Acceptance` (goals and user scenarios); Context states
+the actors and non-goals.
 
 See `SPEC.md` for the required sections and `../mature/README.md` for the baseline
 and promotion rules.

@@ -11,10 +11,9 @@ bug and a spec gap.
 
 You receive:
 
-- the target spec, its status, and its body, including `## Goals` and
-  `## Acceptance`;
+- the target spec, its status, and its body, including `## Acceptance`;
 - the in-scope `REQ-...` ids and their Given / When / Then;
-- the goals and acceptance criteria that must be demonstrated;
+- the goals and acceptance criteria in `## Acceptance` that must be demonstrated;
 - the `## Test Strategy` table from the plan, or from the CHG for a single-track
   mature change, supplied as text or as a separate extracted file, and your
   assigned test files;

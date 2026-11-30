@@ -58,7 +58,7 @@ The agent reports:
 - the requirements;
 - the assumptions it made;
 - any fenced high-risk fact;
-- the `## Goals` / `## Acceptance` it drafted;
+- the `## Acceptance` table it drafted;
 - the validation result.
 
 There is no approval step at validation. If validation blocks, read `## Validation`

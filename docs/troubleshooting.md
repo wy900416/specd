@@ -7,12 +7,12 @@
 | `/fleet` is missing | `/fleet` is a Copilot CLI command. In VS Code, use the custom agents and subagents, or ask `specd` to plan and implement. |
 | Skills do not appear in the `/` menu | Confirm `.agents/skills/*/SKILL.md` exists and reload. `.agents/skills/` is the project skill location. |
 | The runner cannot spawn subagents | Validate in a fresh chat with only the spec path and checklist. Do not validate the draft in the same pass that wrote it; switching agents in one chat keeps the history. |
-| The gap-filler found no global skills | Normal. It records "not accessible" in `## Repo Profile` and continues. |
+| The gap-filler found no global skills | Normal. It records "not accessible" in `## Context` and continues. |
 | Validation is blocked | Read `## Validation`; the blocking list names the fix. Common: a requirement has no `Source`; a user-reserved fact is still `needs-human`; a conflict is open; the hash is stale; content follows `<!-- END VALIDATION -->`. |
 | `approved_sha` does not match | The approved baseline was edited in place. Restore it from git; do not "fix" the hash. A change must be a `CHG`. |
 | A mature change has no `## Proposal validation` | The validator has not reviewed the effective spec. Select `spec-validator` in a fresh chat with the CHG path; release is blocked until it records a pass. |
 | Validation blocks a `service` or `contract` | A kind-required edge is missing. Check SPEC §4 and the front-matter `links`. |
-| Validation blocks `## Open Questions` | Resolve each unchecked item, or move it to `## Assumptions` as `Confirmed: needs-human`; revalidate. |
+| Validation blocks a user-reserved fact | Answer the `Confirmed: needs-human` assumption, or move it to `## Conflicts`; revalidate. |
 | The spec has no version | Intentional in `stage: poc`. Semver starts when the spec is approved as a mature baseline. |
 | I need to change an approved spec | Never edit it. Use the `change-analyst` agent, review impact and approvals, and let a human release. See [`change-mode.md`](../mature/docs/change-mode.md). |
 | A mature project has no specs | Backfill one boundary with the `backfiller` agent, or write the manual baseline in [`adoption.md`](../mature/docs/adoption.md). |

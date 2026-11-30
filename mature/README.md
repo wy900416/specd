@@ -2,6 +2,7 @@
 
 For an **approved baseline** only (`stage: mature`, `status: approved`).
 
+- **Rules** → [`SPEC.md`](SPEC.md), normative for mature stage
 - **Change** → [`docs/change-mode.md`](docs/change-mode.md)
 - **Review** → [`checklists/review.md`](checklists/review.md)
 - **Backfill a baseline** → [`docs/adoption.md`](docs/adoption.md)

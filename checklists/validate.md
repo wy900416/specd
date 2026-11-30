@@ -63,10 +63,10 @@ Mark every item `pass`, `warning`, or `block`.
       user-visible result. **block**
 - [ ] One requirement per observable behaviour. **warning**
 - [ ] No two requirements contradict each other. **block**
-- [ ] A `system` spec has `## Goals` and `## Acceptance`. **block**
+- [ ] A `system` spec has `## Acceptance` with at least one row. **block**
 - [ ] Every `GOAL-` id is unique and names an observable signal. **block**
-- [ ] Every `## Acceptance` row maps to an existing `GOAL-` or `REQ-`. **block**
-- [ ] Every goal has at least one acceptance row. **block**
+- [ ] Every `## Acceptance` row maps to an existing `REQ-`. **block**
+- [ ] Every `GOAL-` appears in at least one acceptance row. **block**
 - [ ] Acceptance criteria are user-facing; a conformance test is not acceptance.
       **block**
 
@@ -123,7 +123,6 @@ Mark every item `pass`, `warning`, or `block`.
 
 - [ ] Every cited `repo:<path>:<line>` exists. **block**
 - [ ] The cited line actually supports the claim. **block**
-- [ ] The `## Repo Profile` matches the current manifests and config. **block**
 - [ ] A stated test command exists and is plausible for the stack. **warning**
 
 ## 8. Security and hygiene
@@ -142,12 +141,11 @@ lists.
 
 ## 9. Scope
 
-- [ ] `## Context` states the problem, the user, and the boundary. **block**
-- [ ] Required sections are present: `## Source`, `## Repo Profile`,
-      `## Context`, `## Requirements` (except `kind: adr`), `## Assumptions`,
+- [ ] `## Context` states the problem, the user, and the boundary; actors and
+      non-goals where they apply. **block**
+- [ ] Required sections are present: `## Source`, `## Context`,
+      `## Requirements` (except `kind: adr`), `## Assumptions`,
       `## Agent Decisions`, `## Conflicts`. **block**
-- [ ] `## Open Questions` has no unchecked item (`- [ ]`). **block**
-- [ ] `## Non-goals` has at least one entry. **warning**
 - [ ] The spec is POC-sized: it does not enumerate services that do not exist.
       **block**
 - [ ] A `system` spec does not contain implementation-level detail that belongs in

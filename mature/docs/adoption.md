@@ -34,7 +34,7 @@ source of truth.
 
 1. Write the spec with the `spec-writer` agent, using the normal template.
 2. Set `stage: mature`, `status: draft`, `version: 0.1.0`.
-3. Fill `## Source`, `## Repo Profile`, requirements, assumptions, and decisions.
+3. Fill `## Source`, `## Context`, requirements, assumptions, and decisions.
 4. Validate it.
 5. A human approves: `status: approved`, `approved_by`, `approved_at`,
    `approved_sha`, `version: 1.0.0`; clear `validated_sha` and remove the

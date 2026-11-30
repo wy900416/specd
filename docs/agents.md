@@ -93,14 +93,15 @@ exposes them:
 
 Read-only. It cites `global-skill:<name>` and never copies their content into the
 spec. If the runtime does not expose them, the gap-filler records "not accessible"
-in `## Repo Profile` and continues.
+in `## Context` and continues.
 
 ## Where the rules live
 
 | File | Role |
 |---|---|
 | [`../AGENTS.md`](../AGENTS.md) | Routing and hard rules |
-| [`../SPEC.md`](../SPEC.md) | Normative format and lifecycle |
+| [`../SPEC.md`](../SPEC.md) | Core normative format and POC lifecycle |
+| [`../mature/SPEC.md`](../mature/SPEC.md) | Mature-stage normative rules |
 | [`../agents/`](../agents/) | Role briefs (source of truth) |
 | [`../checklists/`](../checklists/) | Pass/fail gates |
 | [`../templates/`](../templates/) | Core spec and plan skeletons |

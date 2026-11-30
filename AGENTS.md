@@ -8,7 +8,7 @@ opt-in under `mature/` and is only for an approved baseline.
 For a new build, read only:
 
 - `AGENTS.md` — this file.
-- `SPEC.md` — the format; sections 1-9 are enough for a POC.
+- `SPEC.md` — the core format; sections 1-10 and 13 cover a POC.
 - `templates/system.md` — the spec skeleton.
 - `agents/spec-writer.md`, `agents/gap-filler.md`, `agents/spec-validator.md`.
 - After validation: `agents/architect.md`, `agents/implementer.md`,
@@ -53,7 +53,7 @@ Then:
 |---|---|---|
 | Describe | user | a paragraph in `## Source` |
 | Draft | `spec-writer` | `specs/system/<id>.md`, draft |
-| Fill gaps | `gap-filler` | repo profile, assumptions, decisions, conflicts |
+| Fill gaps | `gap-filler` | repo evidence, assumptions, decisions, conflicts |
 | Validate | `spec-validator` | `## Validation`, `status: validated` |
 | Plan | `architect` | `plans/<id>.md` and, when the environment can keep it, `.context/<id>.md` |
 | Implement + write tests | `implementer` + `verifier` | code and conformance tests, disjoint files |
@@ -70,7 +70,7 @@ summary.
 
 Only when the target is `stage: mature`, `status: approved`:
 
-1. Read `mature/README.md`.
+1. Read `mature/README.md` and `mature/SPEC.md`.
 2. Read `mature/docs/change-mode.md`, `mature/checklists/change.md`, and
    `mature/checklists/validate-proposal.md`.
 3. Use `agents/change-analyst.md` for the proposal and `agents/spec-reviewer.md`
@@ -144,7 +144,8 @@ Mature: `.agents/skills/spec-review`.
 ## Where things live
 
 ```text
-SPEC.md               format and lifecycle, normative
+SPEC.md               core format and POC lifecycle, normative
+mature/SPEC.md        mature-stage rules, normative
 AGENTS.md             this file
 .gitattributes        LF normalization for portable spec hashes
 .github/              Copilot instructions, path instructions, and agents
@@ -153,7 +154,7 @@ agents/               role briefs
 checklists/           core: validate, context, plan, spike
 templates/            core: system, plan, spike, graph
 docs/                 manual + rationale; load per step
-mature/               opt-in: mature docs, checklists, kind/change templates
+mature/               opt-in: mature SPEC, docs, checklists, kind/change templates
 specs/                active specs; empty in a fresh seed
 spikes/               timeboxed spike logs
 plans/                implementation plans

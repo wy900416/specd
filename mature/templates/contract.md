@@ -60,15 +60,6 @@ Which service exposes this contract, and which services consume it?
 
 > <the user's description or backfill request, verbatim, with a date>
 
-## Repo Profile
-
-| Area | Finding | Evidence |
-|---|---|---|
-| Language | | `repo:<path>:<line>` |
-| Framework | | `repo:<path>:<line>` |
-| Tests | | `repo:<path>:<line>` |
-| Conventions | | `repo:<path>:<line>` |
-
 ## Context
 
 What problem does this boundary solve, for whom, and why now? State the boundary.
@@ -90,9 +81,3 @@ What problem does this boundary solve, for whom, and why now? State the boundary
 | # | Other spec | Conflict | Options | Resolution |
 |---|---|---|---|---|
 | | | | | |
-
-
-## Open Questions
-
-<!-- No open question yet. Add a question with an owner only if it blocks
-     validation; an unchecked item blocks. -->

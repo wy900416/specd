@@ -18,9 +18,8 @@ There is no runtime. You create and edit files directly.
 
 1. **Capture the source.** Put the description in `## Source`, verbatim and dated.
 2. **Profile the repo.** Read manifests, `README*`, `.github/`, `.agents/skills/`,
-   existing `specs/`, and a few source files. Write `## Repo Profile` with
-   `repo:<path>:<line>` evidence. If a fact has no evidence, it is an assumption,
-   not a profile row.
+   existing `specs/`, and a few source files. Cite `repo:<path>:<line>` next to
+   each claim. If a fact has no evidence, it is an assumption, not a fact.
 3. **Choose the kind.** Default `system`. Escalate to `service`, `contract`, or
    `flow` only when the description implies a separate deployable unit, an
    external consumer, or cross-service behaviour.
@@ -29,12 +28,11 @@ There is no runtime. You create and edit files directly.
 5. **Write traceable requirements.** Every `REQ-` must trace to a sentence in
    `## Source`; use `Source: user` and one observable behaviour per id. Do not
    invent requirements.
-6. **Write Goals and draft Acceptance.** Give each goal a `GOAL-` id and an
-   observable signal. In `## Acceptance`, write the scenarios the user will
-   actually try, the result they expect, and the goal or `REQ-` each maps to.
-   This is the user's acceptance, not a conformance test. If the description does
-   not state a success signal, draft the obvious scenario and record it as an
-   assumption; do not invent a metric.
+6. **Write `## Acceptance`.** One row per goal: a `GOAL-` id, an observable
+   signal, the scenario the user will actually try, the result they expect, and
+   the `REQ-` it maps to. This is the user's acceptance, not a conformance test.
+   If the description does not state a success signal, draft the obvious scenario
+   and record it as an assumption; do not invent a metric.
 7. **List the gaps as gaps.** Do not pre-fill `## Assumptions` or
    `## Agent Decisions`; the gap-filler owns those. Leave the sections with their
    headers and an empty table.

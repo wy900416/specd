@@ -127,7 +127,8 @@ Full walkthrough: [`docs/getting-started.md`](docs/getting-started.md).
 
 ```text
 AGENTS.md                 cross-tool agent entry point
-SPEC.md                   format and lifecycle, normative
+SPEC.md                   core format and POC lifecycle, normative
+mature/SPEC.md            mature-stage rules, normative
 .gitattributes            LF normalization for portable spec hashes
 .github/                  Copilot instructions, path instructions, and agents
 agents/                   role briefs (source of truth)
@@ -136,7 +137,7 @@ agents/                   role briefs (source of truth)
 checklists/               validate, context, plan, spike (core)
 templates/                system, plan, spike, graph (core)
 docs/                     the manual
-mature/                   opt-in: change, review, adoption, kind templates
+mature/                   opt-in: SPEC, change, review, adoption, kind templates
 specs/                    your specs land here
 spikes/                   timeboxed demo logs
 plans/                    implementation plans from the architect
@@ -155,7 +156,8 @@ demo, a new project, a mature change, an adoption, and reference work.
 
 ## Normative references
 
-- [`SPEC.md`](SPEC.md) — the format and lifecycle.
+- [`SPEC.md`](SPEC.md) — the core format and POC lifecycle.
+- [`mature/SPEC.md`](mature/SPEC.md) — the mature-stage rules.
 - [`AGENTS.md`](AGENTS.md) — the agent entry point and hard rules.
 - [`checklists/validate.md`](checklists/validate.md) — the bootstrap validation
   gate.

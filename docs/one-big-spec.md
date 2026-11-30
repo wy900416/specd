@@ -14,7 +14,7 @@ Start with **one big spec** when the product boundary is still a hypothesis and 
 goal is to learn from users. Split it only when a boundary proves stable.
 
 A big spec is not a 500-page document. It is one spec with clear sections, stable
-requirement ids, and a short list of open questions. It is written so it *can* be
+requirement ids, and a short list of assumptions. It is written so it *can* be
 split, not so that it never will be.
 
 ## Why one big spec for a POC

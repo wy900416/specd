@@ -62,7 +62,7 @@ choose. Do not silently change the bump.
 - [ ] A contract's compatibility policy matches its consumers' expectations.
 - [ ] An NFR has a measurement, an owner, and a degradation response.
 - [ ] A requirement is not duplicated in two specs under different ids.
-- [ ] An approved spec has no open questions.
+- [ ] An approved spec has no `needs-human` assumptions or open conflicts.
 - [ ] A deprecated spec has a `superseded-by` target, and incoming links are
       updated.
 

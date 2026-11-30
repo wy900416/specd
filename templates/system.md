@@ -21,43 +21,24 @@ links: []
 
 > <the user's description, verbatim, with a date>
 
-## Repo Profile
-
-| Area | Finding | Evidence |
-|---|---|---|
-| Language | | `repo:<path>:<line>` |
-| Framework | | `repo:<path>:<line>` |
-| Tests | | `repo:<path>:<line>` |
-| Conventions | | `repo:<path>:<line>` |
-| Global skills | | `global-skill:<name>` or "not accessible" |
-
 ## Context
 
 What problem does this system solve, for whom, and why now? State the boundary:
 what is inside and what is explicitly outside.
 
-## Goals
-
-- `GOAL-001`: <measurable outcome and the signal that shows it>
+- **Actors:** <actor>: <what they need>
+- **Non-goals:** <what this system deliberately does not do>
 
 ## Acceptance
 
 The user will accept the POC by trying these:
 
-| # | Scenario | Expected result | Maps to |
-|---|---|---|---|
-| 1 | <what the user does> | <what they see> | `GOAL-001` or `REQ-SYS-001` |
+| Goal | Signal | Scenario | Expected result | Maps to |
+|---|---|---|---|---|
+| `GOAL-001` | <observable signal> | <what the user does> | <what they see> | `REQ-SYS-001` |
 
-An acceptance criterion is user-facing and observable. It is not a conformance
-test; it is what the user will try.
-
-## Non-goals
-
-- <what this system deliberately does not do>
-
-## Actors
-
-- <actor>: <what they need>
+An acceptance row is user-facing and observable. It is not a conformance test; it
+is what the user will try.
 
 ## Requirements
 
@@ -86,11 +67,6 @@ test; it is what the user will try.
 | # | Question | Chosen | Why | Alternatives | Reversible | Revisit after |
 |---|---|---|---|---|---|---|
 | | | | | | | |
-
-## Open Questions
-
-<!-- No open question yet. Add a question with an owner only if it blocks
-     validation; an unchecked item blocks. -->
 
 ## Conflicts
 
