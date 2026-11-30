@@ -100,7 +100,7 @@ When the task is a `CHG`:
 
 - At: <ISO-8601>
 - Result: pass | blocked
-- Checklist: checklists/validate.md (<n>/12 checks, <n> blocks, <n> warnings)
+- Checklist: checklists/validate.md (<n>/11 checks, <n> blocks, <n> warnings)
 
 ### Blocking
 

@@ -486,7 +486,7 @@ A `## Validation` section looks like this:
 
 - At: 2026-11-25T09:00:00+08:00
 - Result: pass
-- Checklist: checklists/validate.md (12/12 checks, 0 blocks, 1 warning)
+- Checklist: checklists/validate.md (11/11 checks, 0 blocks, 1 warning)
 
 ### POC risks
 

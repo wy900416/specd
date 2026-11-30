@@ -8,7 +8,7 @@ opt-in under `mature/` and is only for an approved baseline.
 For a new build, read only:
 
 - `AGENTS.md` — this file.
-- `SPEC.md` — the core format; sections 1-10 and 13 cover a POC.
+- `SPEC.md` — the core format; sections 1-13 cover a POC.
 - `templates/system.md` — the spec skeleton.
 - `agents/spec-author.md`, `agents/spec-validator.md`.
 - After validation: `agents/architect.md`, `agents/implementer.md`,

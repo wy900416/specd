@@ -105,7 +105,7 @@ silently.
 - **Test tracks**, one test file or directory each.
 - **Discovery scans** for a spec, one artifact each under `.context/<id>/`:
   repo profile, global-skill preferences, conflict scan, contract impact. One
-  writer merges them into `.context/<id>.md` before implementation.
+  agent merges them into `.context/<id>.md` before implementation.
 - **One spec per agent** for a multi-spec POC, with disjoint paths.
 
 Do not parallelize:

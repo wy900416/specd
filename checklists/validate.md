@@ -12,35 +12,21 @@ Mark every item `pass`, `warning`, or `block`.
 
 ## 1. Front-matter and stage
 
-- [ ] The file starts with a closed YAML `---` block.
-- [ ] Required fields exist: `id`, `kind`, `title`, `status`, `owner`; `version`
-      when `stage: mature`.
-- [ ] `id` is lower-kebab-case and matches the filename (`url-shortener.md` ->
-      `url-shortener`). **block**
-- [ ] `kind` is one of `system`, `domain`, `service`, `contract`, `flow`, `nfr`,
-      `adr`, `standard`. **block**
-- [ ] `stage` is absent, `poc`, or `mature`. Missing means `poc`. **block**
-- [ ] In `stage: poc`, `version` is absent. **block**
-- [ ] In `stage: poc`, `status` is `draft`, `validated`, or `deprecated`.
-      **block**
-- [ ] In `stage: mature`, `status` is `draft`, `validated`, `approved`, or
-      `deprecated`. **block**
-- [ ] In `stage: mature`, `version` is semver; a draft may be `0.1.0`, an
+- [ ] Closed YAML; required `id`, `kind`, `title`, `status`, `owner`; `version`
+      only in `stage: mature`. **block**
+- [ ] `id` is lower-kebab-case and matches the filename; `kind` is in the enum;
+      `stage` is absent, `poc`, or `mature`. **block**
+- [ ] POC: no `version`; status `draft`, `validated`, or `deprecated`. Mature:
+      semver; status `draft`, `validated`, `approved`, or `deprecated`; an
       approved baseline is at least `1.0.0`. **block**
-- [ ] `draft` and `validated` have no non-empty `approved_by`, `approved_at`, or
-      `approved_sha`. **block**
-- [ ] `status: approved` has `approved_by`, `approved_at`, and `approved_sha`.
-      **block**
-- [ ] `status: approved` has no `validated_sha`; approval clears the bootstrap
-      validation. **block**
-- [ ] `status: approved` has no validation block. **block**
-- [ ] `validated` has `validated_sha` and a validation block. **block**
+- [ ] `approved` has `approved_by`, `approved_at`, `approved_sha`, no
+      `validated_sha`, and no validation block. `draft`/`validated` have no
+      approved fields; `validated` has `validated_sha` and a block. **block**
 - [ ] `updated`, when present, starts with `YYYY-MM-DD`. **warning**
 
 ## 2. Source
 
-- [ ] `## Source` exists and contains the user's description, not a paraphrase.
-      **block**
+- [ ] `## Source` contains the user's description, not a paraphrase. **block**
 - [ ] The source has a date. **warning**
 - [ ] The source has not been rewritten or deleted by a later edit. **block**
 - [ ] Every requirement traces to the source, the repository, a global skill, or
@@ -48,88 +34,60 @@ Mark every item `pass`, `warning`, or `block`.
 
 ## 3. Requirements
 
-- [ ] At least one requirement exists, except for `kind: adr` (an ADR records a
-      decision, not a requirement set). **block**
-- [ ] Every `### REQ-...` has a title after the colon. **block**
-- [ ] Ids match `REQ-[A-Z][A-Z0-9]*-[0-9]{3,}`. **block**
-- [ ] Ids are unique across the repository. **block**
-- [ ] `Priority` is `must`, `should`, or `may`. **block**
-- [ ] `Source` is present and is `user`, `repo:<path>:<line>`,
-      `global-skill:<name>`, or `assumption`. **block**
-- [ ] `Source: user` traces to a sentence in `## Source`. **block**
-- [ ] `Source: assumption` appears as a row in `## Assumptions`. **block**
-- [ ] Every `### REQ-` has Given, When, and Then. **block**
-- [ ] The Then clause is observable: a status, an event, a record, a metric, or a
-      user-visible result. **block**
+- [ ] At least one requirement exists, except for `kind: adr`; every `### REQ-`
+      has a title, a valid unique id, a `Priority`, and a `Source`. **block**
+- [ ] `Source: user` traces to `## Source`; `Source: assumption` appears in
+      `## Assumptions`. **block**
+- [ ] Every `### REQ-` has Given, When, and Then; the Then is observable. **block**
 - [ ] One requirement per observable behaviour. **warning**
 - [ ] No two requirements contradict each other. **block**
-- [ ] A `system` spec has `## Acceptance` with at least one row. **block**
-- [ ] Every `GOAL-` id is unique and names an observable signal. **block**
-- [ ] Every `## Acceptance` row maps to an existing `REQ-`. **block**
-- [ ] Every `GOAL-` appears in at least one acceptance row. **block**
-- [ ] Acceptance criteria are user-facing; a conformance test is not acceptance.
-      **block**
+- [ ] A `system` spec has `## Acceptance` with at least one row; `GOAL-` ids are
+      unique and name a signal; every row maps to an existing `REQ-`; every
+      `GOAL-` appears; criteria are user-facing. **block**
 
 ## 4. Provenance
 
-- [ ] Every `## Assumptions` row has a basis, a risk (`low` / `medium` / `high`),
-      a `Confirmed` value, and a revisit trigger. **block**
+- [ ] Every `## Assumptions` row has a basis, a risk (`low`/`medium`/`high`), a
+      `Confirmed` value, and a revisit trigger. **block**
 - [ ] Every `## Agent Decisions` row has a question, a choice, a why,
       alternatives, reversibility, and a revisit trigger. **block**
-- [ ] Every `Confirmed` value is `agent (POC)`, `user, <date>`, `needs-human`,
-      or `no`. **block**
-- [ ] A `Confirmed: needs-human` assumption is a user-reserved fact and blocks.
-      **block**
-- [ ] A `Risk: high` assumption is `Confirmed: agent (POC)`, has
-      `Revisit: before production`, and appears under POC risks in
-      `## Validation`. **warning**
+- [ ] Every `Confirmed` value is `agent (POC)`, `user, <date>`, `needs-human`, or
+      `no`; `needs-human` blocks. **block**
 - [ ] No assumption is marked `Confirmed: user` without a date. **warning**
-- [ ] No requirement was invented outside the source, an assumption, or a
-      decision. **block**
-- [ ] A high-risk decision is not hidden in `## Agent Decisions`. **block**
+- [ ] A `Risk: high` assumption is `Confirmed: agent (POC)`, has
+      `Revisit: before production`, and appears under POC risks. **warning**
+- [ ] No requirement was invented; no high-risk decision is hidden in
+      `## Agent Decisions`. **block**
 
 ## 5. Conflicts
 
-- [ ] Every `## Conflicts` row has the other spec, the conflict, and options.
-      **block**
-- [ ] No row has `Resolution: open`. **block**
+- [ ] Every `## Conflicts` row has the other spec, the conflict, and options;
+      no row has `Resolution: open`. **block**
 - [ ] A resolved row names the chosen option and the date. **warning**
 - [ ] Spot-check: the target does not contradict a linked spec's ownership, write
       authority, contract shape, or NFR. **block**
 
 ## 6. Links and ids
 
-- [ ] Every `links[].target` exists as a spec id or an absolute URL. **block**
-- [ ] No spec links to itself. **block**
-- [ ] Every `rel` is one of: `implements`, `part-of`, `depends-on`, `exposes`,
-      `publishes`, `consumes`, `constrained-by`, `decided-by`, `supersedes`,
-      `superseded-by`, `documents`, `relates-to`, `owned-by`. **block**
+- [ ] Every `links[].target` exists; no spec links to itself; every `rel` is in
+      `SPEC.md` §5. **block**
 - [ ] A validated spec does not link to a `draft` or `deprecated` spec.
       **warning**
-- [ ] Contract kind has `type` and a `path` that exists. **block**
-- [ ] `nfr` has a non-empty `applies_to`. **block**
-- [ ] `standard` has a non-empty `applies_to`; `pinned: true` also requires it.
-      **block**
-- [ ] Kind-required edges are present:
-      - `domain`: at least one `part-of` to a `system`;
-      - `service`: exactly one `implements` to a `domain`, and at least one
-        `exposes` / `publishes` / `consumes` to a `contract`;
-      - `contract`: at least one `part-of` to a `service`;
-      - `flow`: at least two `part-of` / `relates-to` to `service` specs;
-      - `adr`: at least one incoming `decided-by` from another spec.
-      **block**
+- [ ] Contract has `type` and an existing `path`; `nfr`/`standard` have a
+      non-empty `applies_to`; `pinned: true` also requires it. **block**
+- [ ] Kind-required edges are present: `domain` → `part-of` system; `service` →
+      one `implements` domain + one `exposes`/`publishes`/`consumes` contract;
+      `contract` → `part-of` service; `flow` → two `part-of`/`relates-to`
+      services; `adr` → incoming `decided-by`. **block**
 
 ## 7. Repository evidence
 
-- [ ] Every cited `repo:<path>:<line>` exists. **block**
-- [ ] The cited line actually supports the claim. **block**
+- [ ] Every cited `repo:<path>:<line>` exists and supports the claim. **block**
 - [ ] A stated test command exists and is plausible for the stack. **warning**
 
 ## 8. Security and hygiene
 
-Apply `SPEC.md` §13. The patterns, the localhost exception, and the block/warning
-split live there; this checklist records the categories and does not repeat the
-lists.
+Apply `SPEC.md` §13; this section records categories, not the pattern lists.
 
 - [ ] No credentials or private keys. **block**
 - [ ] No private addresses, internal hostnames, or private endpoints. **block**
@@ -143,58 +101,32 @@ lists.
 
 - [ ] `## Context` states the problem, the user, and the boundary; actors and
       non-goals where they apply. **block**
-- [ ] Required sections are present: `## Source`, `## Context`,
-      `## Requirements` (except `kind: adr`), `## Assumptions`,
-      `## Agent Decisions`, `## Conflicts`. **block**
+- [ ] Required sections exist: `## Source`, `## Context`, `## Requirements`
+      (except `kind: adr`), `## Assumptions`, `## Agent Decisions`,
+      `## Conflicts`. **block**
 - [ ] The spec is POC-sized: it does not enumerate services that do not exist.
       **block**
-- [ ] A `system` spec does not contain implementation-level detail that belongs in
-      a `service` or `contract` spec. **warning**
+- [ ] A `system` spec has no implementation-level detail that belongs in a
+      `service` or `contract` spec. **warning**
 - [ ] The requirements can be built and tested by one small team. **warning**
 
-## 10. Freshness and the validation record
+## 10. Freshness and validation record
 
-- [ ] If `status: validated`, `validated_sha` matches the canonical hash
-      (command in `SPEC.md` §9). **block**
-- [ ] If `status: approved`, `approved_sha` matches the canonical hash.
-      **block**
-- [ ] If `status: validated`, the record is wrapped by
-      `<!-- BEGIN VALIDATION -->` and `<!-- END VALIDATION -->`. **block**
-- [ ] If a validation block is present, the `<!-- END VALIDATION -->` marker is
-      the last line of the file; nothing follows it. **block**
-- [ ] If a validation block is present, `## Validation` is the last section inside
-      the block. **block**
-- [ ] If a validation block is present, it contains the record only: no
-      requirements, no assumptions, no source text. **block**
-- [ ] If `status: validated` and `updated` is present, the validation block's
-      `At` is later than or equal to `updated`. **block**
-- [ ] If `status: validated`, `## Validation` has `At`, `Result`, and `Checklist`;
-      only blocking/warning findings carry `file:line`. **block**
-- [ ] If a validation block is present, `Result: pass` agrees with
-      `status: validated`; `Result: blocked` agrees with `status: draft`. **block**
+- [ ] If `validated` or `approved`, the recorded hash matches the canonical hash
+      (`SPEC.md` §9). **block**
+- [ ] A validation block is wrapped by `<!-- BEGIN/END VALIDATION -->`; the END
+      marker is the last line; the record contains no requirements, assumptions,
+      or source text. **block**
+- [ ] `At`, `Result`, and `Checklist` are present; `At` is later than `updated`
+      when `updated` exists; `Result` agrees with the status; only findings carry
+      `file:line`. **block**
 
 ## 11. Index
 
 Only when `specs/INDEX.md` exists:
 
-- [ ] `generated_at` and `spec_count` are present. **warning**
-- [ ] `spec_count` matches the number of spec files. **warning**
-- [ ] Every index row has a matching spec. **warning**
-
-## 12. Mature stage
-
-Only when `stage: mature`:
-
-- [ ] `status` is `draft`, `validated`, `approved`, or `deprecated`. **block**
-- [ ] `status: approved` has `approved_by`, `approved_at`, and `approved_sha`.
-      **block**
-- [ ] `status: approved` has no `validated_sha`; approval clears the bootstrap
-      validation. **block**
-- [ ] `status: approved` has no validation block. **block**
-- [ ] `version` is semver; an approved baseline is at least `1.0.0`. **block**
-- [ ] A draft or validated baseline has no non-empty `approved_by`,
-      `approved_at`, or `approved_sha`. **block**
-- [ ] The service or contract kind rules in `SPEC.md` are satisfied. **block**
+- [ ] `generated_at` and `spec_count` are present; `spec_count` matches the spec
+      files; every row has a matching spec. **warning**
 
 ## Output
 
@@ -206,12 +138,11 @@ Write this into the spec:
 
 - At: <ISO-8601>
 - Result: pass | blocked
-- Checklist: checklists/validate.md (<n>/12 checks, <n> blocks, <n> warnings)
+- Checklist: checklists/validate.md (<n>/11 checks, <n> blocks, <n> warnings)
 
 ### Blocking
 
 - specs/system/url-shortener.md:41 — `Source: assumption` has no `## Assumptions` row
-- specs/system/url-shortener.md:58 — retention policy is user-reserved but unresolved
 
 ### POC risks
 
@@ -219,8 +150,7 @@ Write this into the spec:
 <!-- END VALIDATION -->
 ```
 
-On pass, omit `### Blocking`. On block, include one `file:line` per finding. Omit
-`### POC risks` when there are none. Other allowed warnings go under
-`### Warnings`, one `file:line` and reason per line.
+On pass, omit `### Blocking`; on block, include one `file:line` per finding. Omit
+`### POC risks` when there are none. Other warnings go under `### Warnings`.
 
 Never report "valid" without this section.
