@@ -5,8 +5,7 @@ you need feedback; bootstrap a spec when you know what to build; evolve an appro
 baseline when the project is mature. No interview, no ceremony, no runtime.
 
 Specs are plain Markdown. There is no runtime, build step, or parser. The seed
-works with GitHub Copilot out of the box, and with any agent that reads
-[`AGENTS.md`](AGENTS.md).
+works with VS Code Copilot and GitHub Copilot CLI.
 
 New here? Jump to the [quick start](#quick-start) or the
 [manual index](docs/README.md).
@@ -16,7 +15,7 @@ New here? Jump to the [quick start](#quick-start) or the
 | Lane | Question | Flow | When |
 |---|---|---|---|
 | **Spike** | Would this be useful? | hypothesis -> demo -> feedback -> decide | 90 minutes, before a baseline |
-| **Bootstrap** | What exactly to build? | describe -> draft -> validate -> plan -> fleet | new product or pre-baseline spec |
+| **Bootstrap** | What exactly to build? | describe -> draft + infer -> validate -> plan -> implement + test | new product or pre-baseline spec |
 | **Evolution** | How do we change this safely? | change -> impact -> proposal -> tiered approval -> release -> verify | an approved baseline exists |
 
 Start with a spike when you are unsure. Bootstrap creates the first baseline.
@@ -99,10 +98,10 @@ Or click **Use this template** on GitHub and clone your copy.
 > Build a URL shortener for a small internal team. Links expire after 30 days, and
 > I want a simple web page plus an API.
 
-The agent writes `specs/system/url-shortener.md`, validates it, and reports the
-requirements, the assumptions, any fenced high-risk fact, and the validation
-result. There is no approval step. If validation blocks, read `## Validation`; the
-blocking list names the exact fix.
+The author writes `specs/system/url-shortener.md`; a separate validator validates
+it and reports the requirements, the assumptions, any fenced high-risk fact, and the
+validation result. There is no approval step. If validation blocks, read
+`## Validation`; the blocking list names the exact fix.
 
 ### 4. Implement
 
@@ -149,8 +148,8 @@ The layout is above; `SPEC.md` §2 has the annotated version.
 
 ## The manual
 
-The full index is [`docs/README.md`](docs/README.md). It has reading paths for a
-demo, a new project, a mature change, an adoption, and reference work.
+The full index is [`docs/README.md`](docs/README.md). It has reading paths for the
+loop, a new project, a mature change, roles, troubleshooting, and decisions.
 
 ## Normative references
 
