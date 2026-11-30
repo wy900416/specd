@@ -27,10 +27,8 @@ There is no runtime. You read files, search links, and write a review.
 1. **Resolve the target and the change.** The task names a `CHG` and a target spec.
    If not, read the change record's `target` and `base_version`.
 2. **Build context.** Write a review pack to `.context/<id>.review.md` using the
-   traversal order in [`agents/architect.md`](../agents/architect.md): pinned
-   constraints first, then the target, boundaries, constraints, structure,
-   dependencies, decisions, and related specs. Do not overwrite the implementation
-   pack at `.context/<id>.md`.
+   order in `SPEC.md` §12 and the pack procedure in `docs/implementation.md`. Do not
+   overwrite the implementation pack at `.context/<id>.md`.
 3. **Map the impact.** Search every spec for links whose `target` is the id.
    Separate direct consumers from transitive noise. For each direct consumer, check
    the contract, tests, docs, data, and ops impact named in the `CHG`.

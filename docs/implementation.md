@@ -25,6 +25,44 @@ The plan is bound to the spec's canonical hash (`spec_sha`): copy `validated_sha
 for a validated spec or `approved_sha` for an approved baseline. If the spec
 changes, the plan is `stale` and must be re-planned.
 
+### Context pack
+
+The architect also writes `.context/<id>.md` (the bounded context pack) when the
+environment can keep it. Use the order in `SPEC.md` §12; do not duplicate it here.
+
+1. **Resolve the target.** If the spec id is given, use it. Otherwise search
+   `specs/**/*.md` front-matter for ids, kinds, titles, and summaries. If
+   `specs/INDEX.md` exists and is fresh, use it as a shortcut; never treat it as
+   the source of truth.
+2. **Write the pack.** Put the target and its context in `.context/<id>.md` with a
+   manifest at the bottom. A review may use `.context/<id>.review.md` so it does
+   not overwrite the implementation pack.
+3. **Check the warnings.** A `draft` is a hypothesis; `validated` is the current
+   POC truth; an `approved` mature spec is the baseline, and a pending `CHG` means
+   it is about to change. A fenced high-risk assumption is a warning; an unresolved
+   conflict or `needs-human` fact means the spec is not ready to rely on.
+   `TRUNCATED` means the body is partial.
+4. **Widen only when needed.** Follow `depends-on` one more level, read a consumer,
+   or read a named spec directly. Never assume omission means irrelevance.
+5. **Cite.** Every claim cites `id@version#REQ-ID` in mature, or `id#REQ-ID` in POC.
+
+Budget: about 8k characters for a narrow change, 12k for a normal implementation
+task, and 20k for a cross-service review. Pinned and target content is never
+truncated; mark omitted entries `TRUNCATED` with the path, and raise the budget if
+pinned content alone exceeds it.
+
+Never edit a spec from this path. Return a manifest, not the whole pack:
+
+```md
+## Context
+- target: orders (validated), stage: poc
+- included: security-baseline (pinned), orders, orders-api, commerce
+- excluded: <ids and why>
+- warnings: <draft / open conflict / high-risk / truncation>
+- requirements in scope: REQ-ORD-001, REQ-ORD-002
+- gaps: <what the pack does not answer>
+```
+
 ## 2. Run the fleet
 
 Say **implement**, or use `/fleet` in Copilot CLI. A single-track change can go

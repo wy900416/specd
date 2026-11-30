@@ -525,12 +525,20 @@ when it exists; deleting it must not lose information.
 
 ## 12. Context
 
-Do not read every spec. Use the architect's context-pack order: pinned constraints
-first, then the target, boundaries, constraints, structure, dependencies,
-decisions, and related specs. Emit a manifest listing what was included, omitted,
-and why. The context pack is optional when the environment cannot retain it (fresh
-clone, PR, or cloud run); the implementer falls back to the plan and target spec and
-records the missing pack.
+Do not read every spec. Build the context in this order:
+
+1. pinned constraints (`kind: standard`, `pinned: true`, matching the target);
+2. the target spec;
+3. boundary contracts (`exposes`, `publishes`, `consumes`);
+4. constraints (`constrained-by`);
+5. structure (`implements`, `part-of`);
+6. direct dependencies (`depends-on`);
+7. decisions (`decided-by`);
+8. related specs and incoming references.
+
+Emit a manifest listing what was included, omitted, and why. The context pack is
+optional when the environment cannot retain it (fresh clone, PR, or cloud run); the
+implementer falls back to the plan and target spec and records the missing pack.
 
 ## 13. Security
 

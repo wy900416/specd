@@ -11,7 +11,8 @@ parallel".
 
 ## Read first
 
-- `SPEC.md` — the target spec and its requirements.
+- `SPEC.md` — the target spec, its requirements, and §12 context order.
+- `docs/implementation.md` — plan and context-pack procedure.
 - `checklists/plan.md` — the gate the plan must pass.
 - `templates/plan.md` — the skeleton.
 - The repository: manifests, layout, existing modules, test harness, conventions.
@@ -34,9 +35,8 @@ parallel".
 
 1. **Scope.** List the in-scope `REQ-` ids and the explicit non-goals. For a
    mature change, read the released `CHG` and use its scope.
-2. **Build the context pack.** Write `.context/<spec-id>.md` using the traversal
-   order below: pinned constraints first, then the target, boundaries, constraints,
-   structure, dependencies, decisions, and related specs. If
+2. **Build the context pack.** Write `.context/<spec-id>.md` using the order in
+   `SPEC.md` §12 and the pack procedure in `docs/implementation.md`. If
    `.context/<spec-id>/` discovery fragments exist, merge them into the pack.
 3. **Decide.** State a recommendation (build, build a slice, or wait), the
    smallest slice that answers the product question, and what would change the
@@ -63,57 +63,6 @@ parallel".
     keep `draft` and list the fixes.
 12. **Report** the tracks, the test mapping, and any open question. Do not ask for
     approval.
-
-## Context pack (context-only path)
-
-The goal is the **smallest sufficient context**, not all specs. There is no
-runtime: read the files, apply the traversal order, and write a pack with a
-manifest. When the task is to build a context pack rather than a plan:
-
-1. **Resolve the target.** If the spec id is given, use it. Otherwise search
-   `specs/**/*.md` front-matter for ids, titles, domains, and summaries. If
-   `specs/INDEX.md` exists and is fresh, use it as a shortcut; never treat it as
-   the source of truth. Ask only when two or more candidates are genuinely
-   plausible.
-2. **Build the pack.** Pinned standards first, then the target, boundary
-   contracts, constraints, structure, dependencies, decisions, related specs, and
-   incoming references.
-3. **Write it** to `.context/<target>.md` with the manifest at the bottom. A review
-   may use `.context/<target>.review.md` so it does not overwrite the
-   implementation pack.
-4. **Check the warnings.** A `draft` spec is a hypothesis: buildable, but it may
-   change. A `validated` spec is the current truth for the POC. An `approved`
-   `stage: mature` spec is the baseline; a pending `CHG` means it is about to
-   change. A fenced high-risk assumption is a warning; an unresolved conflict or a
-   user-reserved (`needs-human`) fact means the spec is not ready to rely on.
-   `TRUNCATED` means the body is partial.
-5. **Widen only when needed.** Follow `depends-on` one more level, read a
-   consumer, or read a named spec directly. Never assume omission means
-   irrelevance.
-6. **Cite.** Every claim cites `id@version#REQ-ID` in the mature stage, or
-   `id#REQ-ID` in the POC stage.
-
-Budget: about 8k characters for a narrow change, 12k for a normal implementation
-task, and 20k for a cross-service review. Pinned and target content is never
-truncated. If non-required entries are cut, mark them `TRUNCATED` with the full
-path; if pinned content alone exceeds the budget, raise the budget.
-
-Rules: never edit a spec from this path; treat pinned constraints as mandatory;
-do not silently use a `draft` as validated; for a mature review, pair the pack with
-`mature/checklists/review.md` and a reverse link scan; for implementation, pair it
-with the code and tests, not every spec.
-
-Return a manifest summary, not the whole pack:
-
-```md
-## Context
-- target: orders (validated), stage: poc
-- included: security-baseline (pinned), orders, orders-api, commerce
-- excluded: <ids and why>
-- warnings: <draft / open conflict / high-risk / truncation>
-- requirements in scope: REQ-ORD-001, REQ-ORD-002
-- gaps: <what the pack does not answer>
-```
 
 ## Fleet rules
 
