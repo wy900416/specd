@@ -49,13 +49,15 @@ agents/, .agents/skills/             role briefs and skills
 checklists/, templates/              core gates and skeletons
 docs/                                rationale and operating notes
 mature/                              opt-in mature SPEC, docs, checklists, templates
+examples/url-shortener/              worked example: spec, plan, and checker walkthrough
 .github/                             Copilot instructions, path rules, agents
 ```
 
 `specs/` contains only active specs. `mature/` is opt-in. A spike is not a spec and
 is never validated. `GRAPH.md` is a view, not the source of truth. `reviews/`
 holds the committed packet for a promotion; a `CHG` keeps its own `## Review`, and
-`.context/` is always scratch.
+`.context/` is always scratch. `examples/url-shortener/` is a worked example with
+its own mini-root; CI checks it, but it is not a production spec.
 
 ## 3. Front-matter
 

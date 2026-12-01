@@ -10,7 +10,9 @@ optional shell linter enforces a mechanical subset. The seed works with VS
 Code Copilot and GitHub Copilot CLI.
 
 New here? Jump to the [quick start](#quick-start) or the
-[manual index](docs/README.md).
+[manual index](docs/README.md). The
+[worked example](examples/url-shortener/README.md) shows a validated spec and the
+checker's pass/block behaviour.
 
 ## Three lanes
 

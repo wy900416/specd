@@ -16,3 +16,5 @@ jobs:
         run: bash tools/tests/test_check.sh
       - name: Check the repository
         run: bash tools/check.sh check --root .
+      - name: Check the worked example
+        run: bash tools/check.sh check --root examples/url-shortener

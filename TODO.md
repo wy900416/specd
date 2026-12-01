@@ -17,7 +17,7 @@
 > [`tools/check.sh`](tools/check.sh), a shell linter for the canonical hash plus a
 > small structural subset. The mechanical links/plans/CHG subset now lives in
 > `check.sh`; YAML tables and semantics still need the `spec-validate-manual`
-> skill. Issue #5 remains open for the worked example.
+> skill. T-005 is closed; close GitHub issue #5 separately.
 
 ## How to work this list
 
@@ -85,7 +85,7 @@
     the author's chat summary, plan, or rationale outside it. AGENTS, SPEC §9,
     agents/README, the validator brief, and the manual skill now say this.
 
-- [ ] **T-005 — Add an executable checker and CI for the framework's own rules.**
+- [x] **T-005 — Add an executable checker and CI for the framework's own rules.**
   - Evidence: [SPEC.md:4](SPEC.md#L4) says there is no linter;
     [docs/decisions.md:25](docs/decisions.md#L25) lists "No automated lint" as a
     cost. There is no `.github/workflows/`. Every gate is an LLM reading prose.
@@ -94,11 +94,13 @@
     `base_sha`/`proposal_sha`; run it in CI.
   - Done when: `specd check` fails on a known-bad fixture and passes on the
     worked example, and CI runs it on every PR.
-  - Progress 2026-12-02 — `check.sh` now checks links, plan binding, and CHG
-    binding (`base_version`, `base_sha`, `proposal_sha`), and CI runs the test
-    plus the repository check; the "no CI" evidence above is stale. Fixture tests
-    cover pass and block. Still open: the Done-when's worked example, which is
-    T-018.
+  - Done: 2026-12-02 — `check.sh` covers frontmatter, sections, REQ prefixes and
+    duplicates, links, plan binding, CHG binding (`base_version`, `base_sha`,
+    `proposal_sha`), validation markers, and hashes. CI runs the tests, the
+    repository check, and `examples/url-shortener` on every push and PR.
+    `tools/tests/test_check.sh` covers a bad link, a stale plan, and a tampered
+    CHG body; `examples/url-shortener/` is a validated spec plus plan that passes
+    the checker, and its README shows a mutation that blocks.
 
 - [x] **T-006 — Define one source-of-truth hierarchy.**
   - Evidence: [SPEC.md:4](SPEC.md#L4) says SPEC is normative;
@@ -298,6 +300,9 @@
     from the README.
   - Done when: a new user can run the example end to end and watch the gate both
     block and pass.
+  - Progress 2026-12-02 — `examples/url-shortener/` now has a validated spec and
+    a plan bound to its hash; the README shows a mutation that blocks. Tests, the
+    acceptance run, a committed blocked example, and a CHG remain.
 
 - [ ] **T-019 — Test the surface claims.**
   - Evidence: [docs/agents.md:24](docs/agents.md#L24) says delegation uses the

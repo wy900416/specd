@@ -79,7 +79,8 @@ The test builds a valid spec, a broken spec (missing owner, duplicate `REQ-`), a
 bad link, a stale plan, and a CHG with a tampered proposed body, then asserts the
 linter passes the good fixtures and blocks each bad one. The test also covers the
 id, hash, and validation-record rules. [`.github/workflows/specd.yml`](../.github/workflows/specd.yml)
-runs the test and the repository check on push and pull request.
+runs the test, the repository check, and `check --root examples/url-shortener` on
+push and pull request.
 
 ## No shell?
 
