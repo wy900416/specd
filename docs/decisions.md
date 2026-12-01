@@ -16,11 +16,11 @@ stops paying for itself, this table is where the argument starts.
 | High-risk facts are fenced | A POC can test with fake data without guessing production policy | Must be confirmed before promotion |
 | No `version` field in POC | A constant version communicates nothing and churns references | Mature stage starts semver |
 | `approved_sha` binds the baseline | An approved spec has no validation record to trust | One hash to write at release |
-| Mature reviews are recorded in the CHG | A release needs evidence, not a chat summary | A review section to write |
+| Mature reviews are recorded | A release needs evidence, not a chat summary | A `## Review` for a CHG and `reviews/<id>.review.md` for a promotion |
 | One active CHG per target | Concurrent proposals collide on the same base | Changes to one baseline serialize |
 | One `system` spec first | Boundaries are hypotheses at POC stage | Split later on evidence |
 | Separate validator | The author cannot grade its own work | One more run |
-| Optional shell linter | A mechanical subset becomes deterministic with no runtime dependency | It cannot parse YAML/links; the manual skill covers the rest |
+| Optional shell linter | A mechanical subset becomes deterministic with no runtime dependency | It checks a subset, not tables or semantics; the manual skill covers the rest |
 | Global skills read-only | Preferences inform the stack; they are not requirements | Fewer personal details copied |
 | No index until scale | A second list drifts | Agents read all specs while small |
 | Plain Markdown | Portable, diffable, no required runtime | The optional linter is not the format |

@@ -15,8 +15,9 @@
 
 > **2026-12-01 decision: option C.** The Python checker was replaced by
 > [`tools/check.sh`](tools/check.sh), a shell linter for the canonical hash plus a
-> small structural subset. The full YAML/link/plan/CHG gate is not implemented;
-> use the `spec-validate-manual` skill for the rest. Issue #5 remains open.
+> small structural subset. The mechanical links/plans/CHG subset now lives in
+> `check.sh`; YAML tables and semantics still need the `spec-validate-manual`
+> skill. Issue #5 remains open for the worked example.
 
 ## How to work this list
 
@@ -93,6 +94,11 @@
     `base_sha`/`proposal_sha`; run it in CI.
   - Done when: `specd check` fails on a known-bad fixture and passes on the
     worked example, and CI runs it on every PR.
+  - Progress 2026-12-02 — `check.sh` now checks links, plan binding, and CHG
+    binding (`base_version`, `base_sha`, `proposal_sha`), and CI runs the test
+    plus the repository check; the "no CI" evidence above is stale. Fixture tests
+    cover pass and block. Still open: the Done-when's worked example, which is
+    T-018.
 
 - [x] **T-006 — Define one source-of-truth hierarchy.**
   - Evidence: [SPEC.md:4](SPEC.md#L4) says SPEC is normative;

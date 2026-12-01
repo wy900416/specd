@@ -169,6 +169,121 @@ grep -q "duplicate spec id" "$ROOT/out"
 rm -rf "$ROOT/specs/flow"
 bash "$CHECK" check --root "$ROOT" >/dev/null
 
+# T-005: links resolve, a spec cannot link to itself, and a plan is bound to the
+# target's canonical hash.
+cat > "$ROOT/specs/system/billing.md" <<'EOF'
+---
+id: billing
+kind: system
+title: "Billing"
+summary: "A link target."
+status: draft
+stage: poc
+owner: "tony"
+updated: 2026-11-26
+links: []
+---
+
+# Billing
+
+## Source
+
+> Billing exists. 2026-11-26
+
+## Context
+
+A linked system.
+
+## Acceptance
+
+| Goal | Signal | Scenario | Expected result | Maps to |
+|---|---|---|---|---|
+| `GOAL-001` | a bill exists | Read it | It shows | `REQ-BILLING-001` |
+
+## Requirements
+
+### REQ-BILLING-001: Show a bill
+
+- **Priority:** must
+- **Source:** user
+- **Given:** a bill
+- **When:** it is read
+- **Then:** it shows
+
+## Assumptions
+
+| # | Assumption | Basis | Risk | Confirmed | Revisit |
+|---|---|---|---|---|---|
+| | | | | | |
+
+## Agent Decisions
+
+| # | Question | Chosen | Why | Alternatives | Reversible | Revisit after |
+|---|---|---|---|---|---|---|
+| | | | | | | |
+
+## Conflicts
+
+| # | Other spec | Conflict | Options | Resolution |
+|---|---|---|---|---|
+| | | | | | |
+EOF
+bash "$CHECK" check --root "$ROOT" >/dev/null
+
+sed -i 's/^links: \[\]$/links:\n  - rel: depends-on\n    target: billing/' "$SPEC"
+rehash
+bash "$CHECK" check --root "$ROOT" >/dev/null
+sed -i 's/target: billing/target: nowhere/' "$SPEC"; rehash
+if bash "$CHECK" check --root "$ROOT" >"$ROOT/out" 2>&1; then
+  echo "expected a missing link target to fail" >&2
+  exit 1
+fi
+grep -q "does not exist" "$ROOT/out"
+sed -i 's/target: nowhere/target: url-shortener/' "$SPEC"; rehash
+if bash "$CHECK" check --root "$ROOT" >"$ROOT/out" 2>&1; then
+  echo "expected a self-link to fail" >&2
+  exit 1
+fi
+grep -q "links to itself" "$ROOT/out"
+sed -i '/^links:$/,/^    target: url-shortener$/c\links: []' "$SPEC"
+rehash
+bash "$CHECK" check --root "$ROOT" >/dev/null
+
+# A duplicate (spec, rel, target) triple is a duplicate link.
+sed -i 's/^links: \[\]$/links:\n  - rel: relates-to\n    target: url-shortener\n  - rel: relates-to\n    target: url-shortener/' "$ROOT/specs/system/billing.md"
+if bash "$CHECK" check --root "$ROOT" >"$ROOT/out" 2>&1; then
+  echo "expected a duplicate link to fail" >&2
+  exit 1
+fi
+grep -q "duplicate link" "$ROOT/out"
+sed -i '/^  - rel: relates-to$/d; /^    target: url-shortener$/d; s/^links:$/links: []/' "$ROOT/specs/system/billing.md"
+bash "$CHECK" check --root "$ROOT" >/dev/null
+
+vsha=$(sed -n 's/^validated_sha: "\(.*\)"$/\1/p' "$SPEC")
+mkdir -p "$ROOT/plans"
+cat > "$ROOT/plans/url-shortener.md" <<EOF
+---
+plan: "plan-url-shortener"
+spec: "url-shortener"
+spec_sha: "$vsha"
+change: ""
+status: ready
+updated: 2026-11-26
+owner: "agent:architect"
+---
+
+# Implementation plan
+EOF
+bash "$CHECK" check --root "$ROOT" >/dev/null
+sed -i 's/^spec_sha: .*/spec_sha: "0000000000000000000000000000000000000000000000000000000000000000"/' "$ROOT/plans/url-shortener.md"
+if bash "$CHECK" check --root "$ROOT" >"$ROOT/out" 2>&1; then
+  echo "expected a stale ready plan to fail" >&2
+  exit 1
+fi
+grep -q "plan is stale" "$ROOT/out"
+sed -i "s/^spec_sha: .*/spec_sha: \"$vsha\"/" "$ROOT/plans/url-shortener.md"
+bash "$CHECK" check --root "$ROOT" >/dev/null
+
 # T-003: re-validation replaces the record; a second block is an error.
 cat >> "$SPEC" <<'EOF'
 <!-- BEGIN VALIDATION -->
@@ -214,10 +329,13 @@ grep -q "duplicate requirement id" "$ROOT/out"
 rm "$BAD"
 sed -i 's/$/\r/' "$SPEC"
 crlf_hash=$(bash "$CHECK" hash "$SPEC")
-sed -i "s/$hash/$crlf_hash/" "$SPEC"
+old_hash=$(sed -n 's/^validated_sha: "\(.*\)".*/\1/p' "$SPEC" | tr -d '\r')
+sed -i "s/$old_hash/$crlf_hash/" "$SPEC"
+sed -i "s/^spec_sha: .*/spec_sha: \"$crlf_hash\"/" "$ROOT/plans/url-shortener.md"
 bash "$CHECK" check --root "$ROOT" >/dev/null
 
 # T-002: a blocked or stale spec is demoted to draft, not left validated.
+rm -rf "$ROOT/plans"
 sed -i 's/^status: validated/status: draft/' "$SPEC"
 sed -i '/^validated_sha:/d' "$SPEC"
 sed -i 's/^- Result: pass/- Result: blocked/' "$SPEC"
@@ -306,6 +424,60 @@ grep -q "at least 1.0.0" "$ROOT/out"
 sed -i 's/^version: 0.1.0$/version: 1.0.0/' "$MAT"
 mat_sha=$(bash "$CHECK" hash "$MAT")
 sed -i "s/^approved_sha: \".*\"$/approved_sha: \"$mat_sha\"/" "$MAT"
+bash "$CHECK" check --root "$ROOT" >/dev/null
+
+# T-005: a proposed CHG must match its target and its own proposal hash.
+mkdir -p "$ROOT/changes"
+CHG="$ROOT/changes/CHG-20261202-a1b2c3d4-mature-demo.md"
+cat > "$CHG" <<EOF
+---
+id: "CHG-20261202-a1b2c3d4-mature-demo"
+kind: change
+title: "Clarify the greeting"
+target: "mature-demo"
+base_version: "1.0.0"
+base_sha: "$mat_sha"
+bump: patch
+risk: low
+compatibility: backward
+result_status: approved
+status: proposed
+owner: "tony"
+consumers: []
+approvals: []
+notified: []
+proposal_sha: "0000000000000000000000000000000000000000000000000000000000000000"
+spec: {}
+---
+
+# CHG
+
+<!-- BEGIN PROPOSED BODY -->
+# Mature Demo
+
+## Source
+<!-- END PROPOSED BODY -->
+EOF
+proposal=$(bash "$CHECK" hash --proposal "$CHG")
+sed -i "s/^proposal_sha: \".*\"$/proposal_sha: \"$proposal\"/" "$CHG"
+bash "$CHECK" check --root "$ROOT" >/dev/null
+
+sed -i 's/^# Mature Demo$/# Mature Demo changed/' "$CHG"
+if bash "$CHECK" check --root "$ROOT" >"$ROOT/out" 2>&1; then
+  echo "expected a tampered proposed body to fail" >&2
+  exit 1
+fi
+grep -q "proposal_sha does not match" "$ROOT/out"
+sed -i 's/^# Mature Demo changed$/# Mature Demo/' "$CHG"
+bash "$CHECK" check --root "$ROOT" >/dev/null
+
+sed -i 's/^base_sha: .*/base_sha: "0000000000000000000000000000000000000000000000000000000000000000"/' "$CHG"
+if bash "$CHECK" check --root "$ROOT" >"$ROOT/out" 2>&1; then
+  echo "expected a base_sha mismatch to fail" >&2
+  exit 1
+fi
+grep -q "base_sha does not match" "$ROOT/out"
+sed -i "s/^base_sha: .*/base_sha: \"$mat_sha\"/" "$CHG"
 bash "$CHECK" check --root "$ROOT" >/dev/null
 
 echo "shell linter tests passed"
