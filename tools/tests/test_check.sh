@@ -82,6 +82,54 @@ hash=$(bash "$CHECK" hash "$SPEC")
 sed -i "s/0000000000000000000000000000000000000000000000000000000000000000/$hash/" "$SPEC"
 bash "$CHECK" check --root "$ROOT" >/dev/null
 
+# T-001: the validation record is bound to the canonical hash, so a rewritten
+# result or injected content inside the block must fail.
+expect_hash_mismatch() {
+  if bash "$CHECK" check --root "$ROOT" >"$ROOT/out" 2>&1; then
+    echo "expected a hash mismatch after $1" >&2
+    exit 1
+  fi
+  grep -q "validated_sha does not match the file" "$ROOT/out" || {
+    echo "missing hash-mismatch finding after $1" >&2
+    cat "$ROOT/out" >&2
+    exit 1
+  }
+}
+
+sed -i 's/^- Result: pass$/- Result: blocked/' "$SPEC"
+expect_hash_mismatch "rewriting Result"
+sed -i 's/^- Result: blocked$/- Result: pass/' "$SPEC"
+
+sed -i '/^- Checklist:/i ### REQ-SYS-009: Injected in the record' "$SPEC"
+expect_hash_mismatch "injecting a requirement into the record"
+sed -i '/^### REQ-SYS-009: Injected in the record$/d' "$SPEC"
+
+# Re-validation stays legal: rewrite the record, then rewrite the hash.
+sed -i 's/^- At: 2026-11-25T09:00:00+08:00$/- At: 2026-11-26T09:00:00+08:00/' "$SPEC"
+hash=$(bash "$CHECK" hash "$SPEC")
+sed -i "s/^validated_sha: \".*\"$/validated_sha: \"$hash\"/" "$SPEC"
+bash "$CHECK" check --root "$ROOT" >/dev/null
+
+# T-003: re-validation replaces the record; a second block is an error.
+cat >> "$SPEC" <<'EOF'
+<!-- BEGIN VALIDATION -->
+## Validation
+
+- At: 2026-11-26T10:00:00+08:00
+- Result: pass
+- Checklist: checklists/validate.md (1/1 checks, 0 blocks, 0 warnings)
+<!-- END VALIDATION -->
+EOF
+if bash "$CHECK" check --root "$ROOT" >"$ROOT/out" 2>&1; then
+  echo "expected a second validation block to fail" >&2
+  exit 1
+fi
+grep -q "more than one validation block" "$ROOT/out"
+first_end=$(grep -n '^<!-- END VALIDATION -->' "$SPEC" | head -n 1 | cut -d: -f1)
+head -n "$first_end" "$SPEC" > "$ROOT/trimmed"
+cat "$ROOT/trimmed" > "$SPEC"
+bash "$CHECK" check --root "$ROOT" >/dev/null
+
 cat > "$ROOT/chg.md" <<'EOF'
 <!-- BEGIN PROPOSED BODY -->
 body
@@ -107,6 +155,12 @@ rm "$BAD"
 sed -i 's/$/\r/' "$SPEC"
 crlf_hash=$(bash "$CHECK" hash "$SPEC")
 sed -i "s/$hash/$crlf_hash/" "$SPEC"
+bash "$CHECK" check --root "$ROOT" >/dev/null
+
+# T-002: a blocked or stale spec is demoted to draft, not left validated.
+sed -i 's/^status: validated/status: draft/' "$SPEC"
+sed -i '/^validated_sha:/d' "$SPEC"
+sed -i 's/^- Result: pass/- Result: blocked/' "$SPEC"
 bash "$CHECK" check --root "$ROOT" >/dev/null
 
 echo "shell linter tests passed"

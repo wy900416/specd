@@ -106,8 +106,9 @@ Rules:
 - `status: validated` requires `validated_sha` and a marker-delimited
   `## Validation` block whose `Result` is `pass`.
 - The validation record MUST be wrapped by `<!-- BEGIN VALIDATION -->` and
-  `<!-- END VALIDATION -->`. The `END` marker MUST be the last line of the file;
-  nothing may follow it. `## Validation` remains the last section.
+  `<!-- END VALIDATION -->`. A file carries at most one block; re-validation
+  replaces it. The `END` marker MUST be the last line of the file; nothing may
+  follow it. `## Validation` remains the last section.
 - When `updated` is present, the validation block's `At` MUST be later than or
   equal to it, and `validated_sha` MUST match the canonical content (§9). Either
   mismatch demotes the spec to `draft` until it is re-validated.
@@ -381,24 +382,27 @@ validated spec is the current truth for the POC: the implementer and the verifie
 may rely on it. A validated spec is read-only until a semantic edit reopens it as
 a draft.
 
-The hash is **canonical**: it covers the spec with the marker-delimited validation
-block removed, the `validated_sha` line removed, and the `approved_sha` line
-removed. The block is wrapped by `<!-- BEGIN VALIDATION -->` and
-`<!-- END VALIDATION -->`; the END marker MUST be the last line of the file.
-Anything after END is included in the hash, so appended content invalidates the
-validation instead of hiding inside the excluded tail.
+The hash is **canonical**: it covers the whole file except the `validated_sha:`
+and `approved_sha:` frontmatter lines. That includes the marker-delimited
+`## Validation` block, so the recorded result is bound to the content it judged:
+rewriting `Result`, adding a finding or a requirement inside the block, or
+editing the checklist summary breaks the hash and blocks the spec until it is
+re-validated.
+
+The block is wrapped by `<!-- BEGIN VALIDATION -->` and `<!-- END VALIDATION -->`;
+the END marker MUST be the last line of the file. The markers delimit the record
+for humans and for the manual fallback; they do not exempt it from the hash.
 
 Compute it with:
 
 ```bash
-awk '
-  /^<!-- BEGIN VALIDATION -->[[:space:]]*$/ { skip=1; next }
-  /^<!-- END VALIDATION -->[[:space:]]*$/ { skip=0; next }
-  /^(validated_sha|approved_sha):/ { next }
-  !skip { print }
-' <file> | sha256sum
+awk '!/^(validated_sha|approved_sha):/' <file> | sha256sum
 # macOS: replace sha256sum with: shasum -a 256
 ```
+
+Write the record before the hash: the validator writes the block, computes the
+hash, then sets `validated_sha`. The `validated_sha` line is excluded, so there is
+no circularity.
 
 The repository ships `.gitattributes` with `*.md text eol=lf`; keep it, because a
 CRLF checkout changes the canonical bytes. A spec file must not contain a UTF-8 BOM
@@ -409,9 +413,10 @@ whole body, including `approved_by` and `approved_at` but excluding `validated_s
 and `approved_sha` themselves. `validated_sha` and `approved_sha` use this one
 definition.
 
-This makes the hash stable when the validation record itself changes, and
-sensitive to any change in the source, requirements, assumptions, decisions, or
-links.
+Re-validating unchanged content still produces a new `validated_sha`, because the
+block's `At` is inside the hash. A plan records `spec_sha` as a copy of
+`validated_sha`; when a re-validation changes only the record, refresh the plan's
+`spec_sha` instead of regenerating the plan.
 
 Validation is not approval. It means "no unresolved conflict, user-reserved fact,
 or mechanical gap was found by the checklist". The user can still change anything
@@ -420,9 +425,11 @@ by saying so.
 ### Re-validation
 
 Any semantic edit by the spec-author or a human MUST demote the spec to `draft`
-and clear `validated_sha`. The validator's own update of the validation
-block and `validated_sha` is the exception. Run the validator again after the
-edit. The validator checks the canonical hash, so a stale validation cannot hide.
+and clear `validated_sha`. The validator's own update — `status`, the validation
+block, and `validated_sha` — is the exception; demoting a blocked or stale spec
+to `draft` is part of that update, not a second edit. Run the validator again
+after the edit. The validator checks the canonical hash, so a stale validation
+cannot hide.
 
 ### Implementation plan
 
@@ -454,9 +461,10 @@ in `changes/`.
 - **How.** Apply every check in `checklists/validate.md` for a bootstrap spec, or
   `mature/checklists/validate-proposal.md` for a mature change; cite a file and line for
   every finding.
-- **Output.** Append the marker-delimited `## Validation` block at the end of the
-  spec and update `validated_sha` only on pass. The template ships no placeholder,
-  so the validator creates the block. For a mature change, write
+- **Output.** Replace any existing validation block with one new marker-delimited
+  `## Validation` block at the end of the spec (the template ships no placeholder;
+  the END marker stays the last line) and update `validated_sha` only on pass.
+  Re-validation never appends a second block. For a mature change, write
   `## Proposal validation` into the CHG and never edit the target. Do not edit
   requirements, assumptions, or decisions.
 - **Blocking.** Missing source, untestable Then, a `system` spec without

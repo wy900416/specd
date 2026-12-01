@@ -41,19 +41,26 @@ path and checklist. A manual switch in the author's chat is not independent.
 3. **Apply every check** in `checklists/validate.md` (bootstrap) or
    `mature/checklists/validate-proposal.md` (mature change). Record pass, warning, or
    block with a file and line.
-4. **Write the record.** Append the marker-delimited `## Validation` block at the
-   end of the spec for bootstrap (the template has no placeholder; the END marker
-   becomes the last line), or write `## Proposal validation` in the CHG for a
-   mature change. Record `At`, `Result`, and a `Checklist` summary; list only the
-   blocking and warning findings with `file:line`. On block, list the exact fixes.
-5. **Set the fields (bootstrap only).**
+4. **Replace the record.** Bootstrap: delete any existing
+   `<!-- BEGIN VALIDATION -->` … `<!-- END VALIDATION -->` span and write exactly
+   one new block at the end of the spec, so the END marker is the last line and
+   the file never holds two records (the template ships no placeholder). Mature
+   change: write `## Proposal validation` in the CHG. Record `At`, `Result`, and a
+   `Checklist` summary; list only the blocking and warning findings with
+   `file:line`. On block, list the exact fixes.
+5. **Set the status and hash (bootstrap only).** You may always edit `status` and
+   `validated_sha`; that is the record, not a semantic edit.
    - pass: `status: validated` and `validated_sha`.
-   - blocked: keep `status: draft`; clear `validated_sha`.
+   - blocked: `status: draft` and clear `validated_sha`, even when the spec
+     arrived `validated`.
+   - stale: a `validated` spec whose `validated_sha` no longer matches, or whose
+     `At` is older than `updated`, is demoted the same way; the mismatch is the
+     finding.
    - mature change: never edit the target; the record lives in the CHG.
-6. **Hash after the edit.** Use the canonical hash command in `SPEC.md` §9: the
-   spec without the marker-delimited validation block, without the `validated_sha`
-   line, and without the `approved_sha` line. The `<!-- END VALIDATION -->`
-   marker must be the last line.
+6. **Write the record, then hash.** The canonical hash (`SPEC.md` §9) covers the
+   whole file except the `validated_sha` and `approved_sha` lines, so it includes
+   the `## Validation` block: write the block first, compute the hash, then set
+   `validated_sha`. The `<!-- END VALIDATION -->` marker must be the last line.
 7. **Report** the result and the blocking findings in one short paragraph.
 
 ## Mature change mode
@@ -140,9 +147,11 @@ the CHG instead:
 
 ## Boundaries
 
-- Edit only `## Validation` and `validated_sha`, or only the CHG's
-  `## Proposal validation` for a mature change. Never edit requirements,
-  assumptions, decisions, source text, or an approved target.
+- Bootstrap: edit only `status`, `validated_sha`, and the `## Validation` block.
+  Demoting a blocked or stale spec to `draft` is part of that update, not a
+  boundary break. Mature change: edit only the CHG's `## Proposal validation`.
+  Never edit requirements, assumptions, decisions, source text, or an approved
+  target.
 - Do not approve, release, or bump a version.
 - Do not claim a pass without the checklist output.
 - Do not validate a spec whose source you cannot read.

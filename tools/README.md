@@ -26,7 +26,8 @@ Exit codes: `0` no blocks, `1` at least one block, `2` usage or missing
   `Validation` for `validated`;
 - `### REQ-` heading format and duplicate ids within/across specs;
 - validation markers, `END` last, `Result: pass`, `At`, `Checklist`, and the
-  canonical hash against `validated_sha` / `approved_sha`;
+  canonical hash against `validated_sha` / `approved_sha`, with the validation
+  block inside the hashed content;
 - approved specs must not carry a validation block.
 
 ## What it does not check
@@ -38,8 +39,8 @@ Exit codes: `0` no blocks, `1` at least one block, `2` usage or missing
 - plans and changes (use `hash --proposal` for the CHG body and the manual
   skill for the rest);
 - the numbers in a validation record (for example `46/46 checks`, `0 blocks`)
-  are not protected by `validated_sha`; the hash covers the spec content, not
-  the record's conclusion. An edit inside the block does not invalidate the hash;
+  are hashed but not verified: a record can claim a false count and still match
+  its own hash. Only an edit made after the hash was written is caught;
 - semantics: whether a requirement is right, whether a `Then` is observable,
   whether the user accepts the result.
 

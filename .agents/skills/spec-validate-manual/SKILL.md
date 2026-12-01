@@ -136,15 +136,12 @@ do not claim an exhaustive security audit.
 The hash is required for `validated` and `approved`. Use a shell if available:
 
 ```bash
-awk '
-  /^<!-- BEGIN VALIDATION -->[[:space:]]*$/ { skip=1; next }
-  /^<!-- END VALIDATION -->[[:space:]]*$/ { skip=0; next }
-  /^(validated_sha|approved_sha):/ { next }
-  !skip { print }
-' <spec> | sha256sum
+awk '!/^(validated_sha|approved_sha):/' <spec> | sha256sum
 # macOS or no sha256sum: replace sha256sum with: shasum -a 256
 ```
 
+- The hash covers the whole file except those two lines, including the
+  `## Validation` block. Write the block first, hash, then set `validated_sha`.
 - Compare the result with `validated_sha` or `approved_sha`.
 - The validation block must be wrapped by `<!-- BEGIN VALIDATION -->` and
   `<!-- END VALIDATION -->`; `END` must be the last line. Nothing may follow it.
@@ -218,8 +215,9 @@ allowed warnings under `### Warnings`. Never reproduce the whole checklist table
 
 ## Limits
 
-This fallback can find mechanical and semantic problems, but it cannot make the
-validation record tamper-evident: the canonical hash excludes the validation
-block by design. A later edit inside the block is invisible to the hash. That is
-issue #1 in `TODO.md`; until it is fixed, use the shell linter/CI when audit
-evidence matters, and never treat this manual record as a cryptographic proof.
+This fallback can find mechanical and semantic problems, but its record is still
+self-asserted: the canonical hash covers the validation record, so a later edit
+inside the block is a mismatch, but the hash proves only that the file has not
+changed since it was written, not that the checks were run or who ran them. Use
+the shell linter/CI when audit evidence matters, and never treat a manual record
+as a cryptographic proof.

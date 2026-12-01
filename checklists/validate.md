@@ -114,13 +114,18 @@ Apply `SPEC.md` §13; this section records categories, not the pattern lists.
 ## 10. Freshness and validation record
 
 - [ ] If `validated` or `approved`, the recorded hash matches the canonical hash
-      (`SPEC.md` §9). **block**
+      (`SPEC.md` §9), and that hash covers the `## Validation` block: a record
+      edited after validation is a mismatch, not a pass. **block**
 - [ ] A validation block is wrapped by `<!-- BEGIN/END VALIDATION -->`; the END
       marker is the last line; the record contains no requirements, assumptions,
       or source text. **block**
 - [ ] `At`, `Result`, and `Checklist` are present; `At` is later than or equal to
       `updated` when `updated` exists; `Result` agrees with the status; only
       findings carry `file:line`. **block**
+- [ ] Exactly one validation block exists; a second block means the record was
+      appended instead of replaced. **block**
+- [ ] A `blocked` or stale record leaves the spec `draft` with `validated_sha`
+      cleared; a stale spec is demoted, not passed. **block**
 
 ## 11. Index
 

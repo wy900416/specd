@@ -123,8 +123,9 @@ canonical hash can be computed.
 
 A validated spec is read-only until a semantic edit demotes it to `draft` and
 clears `validated_sha`. Re-run the validator after the edit. The canonical hash
-excludes the validation block and the `validated_sha` / `approved_sha` lines, so
-the record can change without invalidating the content.
+covers the whole spec including the validation record, excluding only the
+`validated_sha` / `approved_sha` lines, so a rewritten result is a mismatch:
+write the record, then the hash.
 
 Validation is not user acceptance. It means no unresolved conflict, reserved fact,
 or mechanical gap was found by the checklist.

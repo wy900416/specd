@@ -29,7 +29,7 @@
 
 ## P0 — trust and correctness
 
-- [ ] **T-001 — Bind the validation result to the content hash.**
+- [x] **T-001 — Bind the validation result to the content hash.**
   - Evidence: [README.md:38](README.md#L38) claims the validator "binds the
     result to the file hash"; [SPEC.md:383](SPEC.md#L383) removes the whole
     validation block from the canonical content. The result is excluded, not
@@ -39,8 +39,13 @@
     negative test.
   - Done when: changing `Result`, or adding a requirement inside the block,
     fails `specd check`.
+  - Done: 2026-12-01 — took the first option: the hash is the file minus the
+    `validated_sha`/`approved_sha` lines, so the record is inside it. Updated
+    SPEC §9, `tools/check.sh`, the validator brief, the checklist, the manual
+    skill, and the docs. `tools/tests/test_check.sh` now fails on the pre-fix
+    `check.sh` and on a rewritten `Result` or an injected requirement.
 
-- [ ] **T-002 — Fix the validator's write/status contradiction.**
+- [x] **T-002 — Fix the validator's write/status contradiction.**
   - Evidence: [agents/spec-validator.md:43](agents/spec-validator.md#L43) tells
     the validator to set `status: validated`; [agents/spec-validator.md:136](agents/spec-validator.md#L136)
     says it may edit only `## Validation` and `validated_sha`. A stale validated
@@ -48,14 +53,21 @@
   - Fix: explicitly allow `status` edits; define the blocked/stale demotion path.
   - Done when: a stale validated spec can be demoted by the validator without
     breaking its boundary.
+  - Done: 2026-12-01 — step 5 and the boundaries now allow `status` edits and
+    name the blocked/stale demotion path; SPEC §9's re-validation rule says the
+    demotion is part of the validator's own update; the checklist blocks a
+    `blocked` record left on `status: validated`.
 
-- [ ] **T-003 — Make re-validation replace, not append.**
+- [x] **T-003 — Make re-validation replace, not append.**
   - Evidence: [agents/spec-validator.md:37](agents/spec-validator.md#L37) says
     "append" the block; [SPEC.md:108](SPEC.md#L108) says the `END` marker must be
     the last line. Re-validation either produces two blocks or violates the
     format.
   - Fix: "delete any existing block, write one new block, keep `END` last."
   - Done when: re-validation produces exactly one block and `END` is last.
+  - Done: 2026-12-01 — the validator brief and SPEC §12 say replace, SPEC §2
+    says "at most one block", and `tools/check.sh` reports
+    `validation-duplicate` for a second block.
 
 - [ ] **T-004 — Tell the truth about the rationale barrier.**
   - Evidence: [AGENTS.md:61](AGENTS.md#L61) says the validator gets the spec, not

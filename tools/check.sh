@@ -21,12 +21,9 @@ elif command -v shasum >/dev/null 2>&1; then HASH=(shasum -a 256)
 else echo "check.sh: sha256sum or shasum is required" >&2; exit 2; fi
 
 canonical_hash() {
-  awk '
-    /^<!-- BEGIN VALIDATION -->[[:space:]]*$/ { skip=1; next }
-    /^<!-- END VALIDATION -->[[:space:]]*$/ { skip=0; next }
-    /^(validated_sha|approved_sha):/ { next }
-    !skip { print }
-  ' "$1" | "${HASH[@]}" | awk '{print $1}'
+  # The validation record is part of the hashed content; only the recorded
+  # hashes are excluded. A rewritten Result therefore fails the hash check.
+  awk '!/^(validated_sha|approved_sha):/' "$1" | "${HASH[@]}" | awk '{print $1}'
 }
 
 proposal_hash() {
@@ -52,7 +49,7 @@ fail() { printf '%s:%s: block: %s [%s]\n' "$1" "$2" "$3" "$4"; blocks=$((blocks 
 warn() { printf '%s:%s: warning: %s [%s]\n' "$1" "$2" "$3" "$4"; warnings=$((warnings + 1)); }
 
 check_spec() {
-  local f=$1 rel=$2 id kind status stage version close begin end total expected actual
+  local f=$1 rel=$2 id kind status stage version close begin end total expected actual begins ends
   if [ "$(head -n 1 "$f" | tr -d '\r')" != "---" ]; then
     fail "$rel" 1 "missing opening '---'" frontmatter-open; return
   fi
@@ -104,6 +101,11 @@ check_spec() {
 
   begin=$(grep -nE '^<!-- BEGIN VALIDATION -->[[:space:]]*$' "$f" | head -n 1 | cut -d: -f1)
   end=$(grep -nE '^<!-- END VALIDATION -->[[:space:]]*$' "$f" | head -n 1 | cut -d: -f1)
+  begins=$(grep -cE '^<!-- BEGIN VALIDATION -->[[:space:]]*$' "$f")
+  ends=$(grep -cE '^<!-- END VALIDATION -->[[:space:]]*$' "$f")
+  if [ "$begins" -gt 1 ] || [ "$ends" -gt 1 ]; then
+    fail "$rel" 1 "more than one validation block; replace the record, do not append" validation-duplicate
+  fi
   if [ "$status" = validated ]; then
     if [ -z "$begin" ] || [ -z "$end" ]; then
       fail "$rel" 1 "validated spec has no validation block" validation-missing
