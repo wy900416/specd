@@ -1,5 +1,5 @@
 ---
-id: "CHG-YYYYMMDD-001-<target>"
+id: "CHG-YYYYMMDD-<8hex>-<target>"
 kind: change
 title: "Change to <target>"
 target: "<target-id>"
@@ -15,6 +15,8 @@ owner: "<owner>"
 consumers: []
 # Canonical approvals array. Each entry: role, name, date, scope.
 approvals: []
+# Notifications for a minor release. Each entry: consumer, name, date, channel.
+notified: []
 proposal_sha: "<hash of the proposed body>"
 released_as: ""
 released_at: ""
@@ -23,7 +25,7 @@ release_commit: ""
 spec: {}
 ---
 
-# CHG-YYYYMMDD-001-<target>: <title>
+# CHG-YYYYMMDD-<8hex>-<target>: <title>
 
 ## Source
 

@@ -17,7 +17,7 @@
 | The spec has no version | Intentional in `stage: poc`. Semver starts when the spec is approved as a mature baseline. |
 | I need to change an approved spec | Never edit it. Use the `change-analyst` agent, review impact and approvals, and let a human release. See [`change-mode.md`](../mature/docs/change-mode.md). |
 | A mature project has no specs | Backfill one boundary with the `backfiller` agent, or write the manual baseline in [`adoption.md`](../mature/docs/adoption.md). |
-| A mature change is blocked | Check [`../mature/checklists/change.md`](../mature/checklists/change.md): missing consumer, major without sign-off, no migration/rollback, or a high-risk change without the security/data owner. |
+| A mature change is blocked | Check [`../mature/checklists/change.md`](../mature/checklists/change.md): missing consumer, a `minor` with no `notified` entry per consumer, major without sign-off, no migration/rollback, or a high-risk change without the security/data owner. |
 | The plan says `stale` | The spec changed. Ask the `architect` to re-plan; do not reuse the old file map. |
 | Two agents overwrote each other | The plan assigned one file to two tracks. Fix the file map, then re-run. |
 | The spec is too large | Keep one system spec; split only on evidence. See [`bootstrap.md`](bootstrap.md#one-system-spec-first). |

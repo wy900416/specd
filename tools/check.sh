@@ -11,7 +11,8 @@ usage:
   tools/check.sh hash [--proposal] FILE
 
 check covers all specs under <root>/specs: frontmatter basics, required
-sections, REQ ids, validation markers, and the canonical hash.
+sections, REQ ids whose prefix is the spec id, duplicate spec ids, validation
+markers, and the canonical hash.
 It does not parse links, tables, plans, or changes.
 EOF
 }
@@ -66,6 +67,10 @@ check_spec() {
   if [ -n "$id" ] && [ "$(basename "$f" .md)" != "$id" ]; then
     fail "$rel" 1 "id '$id' does not match filename" fm-id
   fi
+  if [ -n "$id" ]; then
+    printf '%s' "$id" | grep -qE '^[a-z0-9]+(-[a-z0-9]+)*$' || fail "$rel" 1 "id '$id' is not lower-kebab-case" fm-id
+    printf '%s:%s\n' "$rel" "$id" >> "$ID_TMP"
+  fi
   case "$kind" in system|domain|service|contract|flow|nfr|adr|standard|"") ;; *) fail "$rel" 1 "unknown kind '$kind'" fm-kind ;; esac
   case "$stage" in poc|mature) ;; *) fail "$rel" 1 "unknown stage '$stage'" fm-stage ;; esac
   if [ "$stage" = poc ]; then
@@ -101,11 +106,17 @@ check_spec() {
   fi
 
   while IFS=: read -r line _; do
-    local req_id
-    req_id=$(sed -n "${line}p" "$f" | sed -E 's/^###[[:space:]]+(REQ-[A-Z]+-[0-9]{3,}).*/\1/')
-    if [ "$req_id" = "$(sed -n "${line}p" "$f")" ]; then
+    local heading req_id prefix id_upper
+    heading=$(sed -n "${line}p" "$f")
+    req_id=$(printf '%s\n' "$heading" | sed -E 's/^###[[:space:]]+(REQ-[A-Z0-9]+(-[A-Z0-9]+)*-[0-9]{3,}):.*/\1/')
+    if [ "$req_id" = "$heading" ]; then
       fail "$rel" "$line" "invalid requirement heading" req-id
     else
+      prefix=$(printf '%s' "$req_id" | sed -E 's/^REQ-(.*)-[0-9]{3,}$/\1/')
+      id_upper=$(printf '%s' "$id" | tr '[:lower:]' '[:upper:]')
+      if [ -z "$id" ] || [ "$prefix" != "$id_upper" ]; then
+        fail "$rel" "$line" "REQ prefix '$prefix' must be the spec id '$id' uppercased" req-prefix
+      fi
       printf '%s:%s\n' "$rel" "$req_id" >> "$REQ_TMP"
     fi
   done < <(grep -nE '^###[[:space:]]+REQ-' "$f" || true)
@@ -141,7 +152,8 @@ check_spec() {
 
 check_all() {
   local specs=0 f rel
-  REQ_TMP=$(mktemp); trap 'rm -f "$REQ_TMP"' EXIT
+  REQ_TMP=$(mktemp); ID_TMP=$(mktemp)
+  trap 'rm -f "$REQ_TMP" "$ID_TMP"' EXIT
   blocks=0; warnings=0
   if [ ! -d "$ROOT/specs" ]; then echo "ok: no specs/ under $ROOT"; exit 0; fi
   while IFS= read -r -d '' f; do
@@ -150,6 +162,9 @@ check_all() {
   while IFS= read -r dup; do
     [ -n "$dup" ] && fail specs 1 "duplicate requirement id '$dup' across specs" req-duplicate
   done < <(cut -d: -f2- "$REQ_TMP" | sort | uniq -d)
+  while IFS= read -r dup; do
+    [ -n "$dup" ] && fail specs 1 "duplicate spec id '$dup' across specs" spec-id-duplicate
+  done < <(cut -d: -f2- "$ID_TMP" | sort | uniq -d)
   echo "checked $specs spec(s): $blocks block(s), $warnings warning(s)"
   echo "note: links, tables, plans, changes, and semantics are not checked; use the manual skill."
   [ "$blocks" -eq 0 ]

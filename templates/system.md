@@ -15,7 +15,8 @@ links: []
 
 > Draft hypothesis. The spec-author captures what the user said, then infers and
 > labels the rest; only the validator sets `validated`. POC specs carry no version.
-> Keep `REQ-SYS-001` as this spec's prefix and keep ids stable.
+> Keep ids stable. Requirement ids are `REQ-{{ID_UPPER}}-001`: replace
+> `{{ID_UPPER}}` with this spec's `id` uppercased (hyphens kept).
 
 ## Source
 
@@ -35,14 +36,14 @@ The user will accept the POC by trying these:
 
 | Goal | Signal | Scenario | Expected result | Maps to |
 |---|---|---|---|---|
-| `GOAL-001` | <observable signal> | <what the user does> | <what they see> | `REQ-SYS-001` |
+| `GOAL-001` | <observable signal> | <what the user does> | <what they see> | `REQ-{{ID_UPPER}}-001` |
 
 An acceptance row is user-facing and observable. It is not a conformance test; it
 is what the user will try.
 
 ## Requirements
 
-### REQ-SYS-001: <testable statement>
+### REQ-{{ID_UPPER}}-001: <testable statement>
 
 - **Priority:** must
 - **Source:** user
@@ -54,7 +55,8 @@ is what the user will try.
 
 <!-- The spec-author fills this. A product guess needs a basis, a risk, and a revisit trigger.
      High-risk POC facts: Confirmed: agent (POC), Revisit: before production.
-     A fact the user reserved: Confirmed: needs-human. -->
+     A fact the user reserved: Confirmed: needs-human.
+     Irreversible actions do not belong here; they need the user's confirmation. -->
 
 | # | Assumption | Basis | Risk | Confirmed | Revisit |
 |---|---|---|---|---|---|

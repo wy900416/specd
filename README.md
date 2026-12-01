@@ -32,10 +32,12 @@ The end-to-end loop, including gates and artifacts: [`docs/workflow.md`](docs/wo
   useful answers come from a running product, not a questionnaire.
 - **Infer, but label.** The agent chooses the stack, structure, and defaults, and
   records each guess with a basis, a risk, and a revisit trigger.
-- **Fence the risky facts.** Security, privacy, data ownership/PII, authentication,
-  retention, pricing, legal, compliance, breaking contracts, and irreversible
-  migrations are inferred for the POC only with fake data, marked `Risk: high`,
-  and confirmed before promotion. The full list is in SPEC §7.
+- **Fence the risky facts; ask about irreversible actions.** Facts about
+  security, privacy, data ownership/PII, authentication, retention, pricing,
+  legal, and compliance are inferred for the POC only with fake data, marked
+  `Risk: high`, and confirmed before promotion. A breaking contract, one-way
+  migration, real money/PII, or deletion is an action: fake data cannot fence it,
+  so it needs the user's confirmation. The full list is in SPEC §7.
 - **Validate, don't approve.** A separate `spec-validator` applies the checklist;
   the optional shell linter verifies the content hash. Humans approve only when the
   project is mature.
@@ -43,8 +45,8 @@ The end-to-end loop, including gates and artifacts: [`docs/workflow.md`](docs/wo
   tests prove the code matches the spec, not that the user wants it. The user
   accepts the outcome at the first baseline.
 - **Record every gate.** Validation lives in a marker-delimited block; a mature
-  change records `## Proposal validation` and `## Review`, and release binds the
-  new baseline with `approved_sha`.
+  change records `## Proposal validation` and `## Review`, a promotion commits
+  `reviews/<id>.review.md`, and release binds the new baseline with `approved_sha`.
 - **Plan before parallel code.** The architect writes `plans/<id>.md`; then
   implementers and the verifier write disjoint files.
 

@@ -57,7 +57,7 @@ headings and empty tables for Phase B. Do not pre-fill them during capture.
 9. **Record provenance.** Product guesses go to `## Assumptions`; implementation
    choices go to `## Agent Decisions`; cross-spec contradictions go to
    `## Conflicts` (see below). Do not pick a winner.
-10. **Fence high-risk facts** as described below.
+10. **Fence high-risk facts and surface irreversible actions** as described below.
 11. **Hand off to the validator.** Do not validate your own work.
 
 ## Optional deep interview
@@ -86,15 +86,22 @@ You MAY choose without asking:
 
 Label each choice. A labelled assumption is cheaper than a question.
 
-## High-risk facts
+## High-risk facts and irreversible actions
 
-For a POC, infer these and fence them:
+For a POC, infer these **facts** and fence them:
 
 - authentication, authorization, encryption, retention;
 - data ownership, read/write authority, PII handling;
-- pricing, billing, legal terms, compliance;
-- a breaking change to a public contract;
-- an irreversible migration or one-way conversion.
+- pricing, billing, legal terms, compliance.
+
+Use `Risk: high`, `Confirmed: agent (POC)`, and `Revisit: before production`
+(`SPEC.md` §7). The validator blocks a fact you labelled lower and a fence that is
+missing.
+
+These are **actions**, and fake data cannot fence them: breaking a public
+contract, a one-way migration, charging real money or touching real PII, and
+deleting real data. Do not put one in the POC. If the user wants it, ask; record
+`Confirmed: user, <date>` and a reversible path, or scope it out.
 
 A fact the user explicitly reserved is different: `Confirmed: needs-human` blocks
 validation until the user answers. Record the answer as `user, <date>` and lower
@@ -113,7 +120,7 @@ validation.
 ## Draft
 - path: specs/system/<slug>.md
 - kind: system
-- requirements: REQ-SYS-001, ...
+- requirements: REQ-<ID-UPPERCASE>-001, ...
 - acceptance: <n> rows
 - assumptions: <n>; high-risk: <n>
 - agent decisions: <n>

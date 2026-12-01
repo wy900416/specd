@@ -34,8 +34,9 @@ environment can keep it. Use the order in `SPEC.md` §12; do not duplicate it he
    `specs/INDEX.md` exists and is fresh, use it as a shortcut; never treat it as
    the source of truth.
 2. **Write the pack.** Put the target and its context in `.context/<id>.md` with a
-   manifest at the bottom. A review may use `.context/<id>.review.md` so it does
-   not overwrite the implementation pack.
+   manifest at the bottom. A review may use `.context/<id>.review.md` as its
+   working pack so it does not overwrite the implementation pack; the committed
+   packet goes to the CHG's `## Review` or `reviews/<id>.review.md`.
 3. **Check the warnings.** A `draft` is a hypothesis; `validated` is the current
    POC truth; an `approved` mature spec is the baseline, and a pending `CHG` means
    it is about to change. A fenced high-risk assumption is a warning; an unresolved
@@ -58,7 +59,7 @@ Never edit a spec from this path. Return a manifest, not the whole pack:
 - included: security-baseline (pinned), orders, orders-api, commerce
 - excluded: <ids and why>
 - warnings: <draft / open conflict / high-risk / truncation>
-- requirements in scope: REQ-ORD-001, REQ-ORD-002
+- requirements in scope: REQ-ORDERS-001, REQ-ORDERS-002
 - gaps: <what the pack does not answer>
 ```
 

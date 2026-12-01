@@ -25,7 +25,7 @@ links: []
 
 ## Requirements
 
-### REQ-NFR-001: <measurable statement>
+### REQ-{{ID_UPPER}}-001: <measurable statement>
 
 - **Priority:** must
 - **Source:** user

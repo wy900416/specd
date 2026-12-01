@@ -69,7 +69,7 @@
     says "at most one block", and `tools/check.sh` reports
     `validation-duplicate` for a second block.
 
-- [ ] **T-004 — Tell the truth about the rationale barrier.**
+- [x] **T-004 — Tell the truth about the rationale barrier.**
   - Evidence: [AGENTS.md:61](AGENTS.md#L61) says the validator gets the spec, not
     the author's rationale; [SPEC.md:274](SPEC.md#L274) requires `Basis`, and
     [SPEC.md:288](SPEC.md#L288) requires `Why`/`Alternatives` inside the spec.
@@ -79,6 +79,10 @@
     (requirements + evidence) without the author's rationale. Pick one.
   - Done when: the docs describe the validator's actual input and there is no
     contradiction between AGENTS, SPEC, and the validator brief.
+  - Done: 2026-12-02 — dropped the claim; the file is the gate. The validator
+    reads the spec, including its labelled `Basis`/`Why`/`Alternatives`, but not
+    the author's chat summary, plan, or rationale outside it. AGENTS, SPEC §9,
+    agents/README, the validator brief, and the manual skill now say this.
 
 - [ ] **T-005 — Add an executable checker and CI for the framework's own rules.**
   - Evidence: [SPEC.md:4](SPEC.md#L4) says there is no linter;
@@ -153,7 +157,7 @@
     the change checklist now blocks any other value. `id@version` names exactly
     one baseline again.
 
-- [ ] **T-010 — Record "affected consumers notified" or stop blocking on it.**
+- [x] **T-010 — Record "affected consumers notified" or stop blocking on it.**
   - Evidence: [mature/SPEC.md:116](mature/SPEC.md#L116) requires notification
     for `minor`; [mature/checklists/change.md:74](mature/checklists/change.md#L74)
     makes it a **block**; the only canonical record is the `approvals` array
@@ -163,8 +167,15 @@
     notification entry with `scope: notified` and define the evidence.
   - Done when: a reviewer can verify every consumer notification from the CHG
     alone.
+  - Done: 2026-12-02 — a CHG carries `notified`, an array of
+    `{consumer, name, date, channel}` entries. A `minor` is ready only with one
+    entry per affected consumer; a human records it after notifying, and the
+    reviewer compares `notified` with `consumers` from the CHG alone. A
+    notification is not an approval, and a `major` still needs sign-off.
+    Updated mature SPEC §2/§4, the template, the change checklist, change-mode,
+    and the analyst/reviewer briefs.
 
-- [ ] **T-011 — Split high-risk facts from irreversible actions.**
+- [x] **T-011 — Split high-risk facts from irreversible actions.**
   - Evidence: [SPEC.md:279](SPEC.md#L279) requires every high-risk fact to be
     `agent (POC)`; [checklists/validate.md:57](checklists/validate.md#L57) makes
     the fence only a **warning**, so validation can pass with an unfenced or
@@ -176,8 +187,16 @@
     check, not only an author label.
   - Done when: a high-risk fact labelled `medium`/`no` blocks, and an
     irreversible action cannot be "fenced" with fake data.
+  - Done: 2026-12-02 — SPEC §7 now has two lists. Facts (auth, retention,
+    ownership/PII, pricing, legal, compliance) are inferred and fenced; a
+    mislabelled or unfenced fact blocks, and risk classification is the
+    validator's check. Breaking contracts, one-way migrations, real money/PII,
+    and deletion are actions: fake data, flags, and local providers never fence
+    them, so the user confirms with a date and a reversible path or the POC
+    leaves them out. Updated the checklist, both briefs, the template, README,
+    AGENTS, bootstrap, Copilot instructions, and the manual skill.
 
-- [ ] **T-012 — Allocate ids without collisions or races.**
+- [x] **T-012 — Allocate ids without collisions or races.**
   - Evidence: [templates/system.md:45](templates/system.md#L45) hardcodes
     `REQ-SYS-001`; [SPEC.md:203](SPEC.md#L203) requires global uniqueness, so a
     second system spec collides. `CHG-<date>-<nnn>` scans and increments
@@ -188,8 +207,16 @@
     for CHG ids.
   - Done when: two parallel authors/analysts cannot produce the same id, and a
     second system spec does not collide.
+  - Done: 2026-12-02 — a requirement id is `REQ-<SPEC-ID-UPPERCASE>-NNN`, so its
+    prefix is unique because the spec id is; nothing is allocated and nothing
+    races. Uniqueness follows from the id, not from a registry.
+    `check.sh` rejects a foreign prefix and a duplicate spec id, with tests.
+    CHG ids are now `CHG-<YYYYMMDD>-<8hex>-<target>`, with a random suffix taken
+    at creation, so two analysts cannot pick the same number. Updated every
+    template, the mature SPEC, change-mode, the change checklist, and the change
+    analyst.
 
-- [ ] **T-013 — Verify `global-skill:` provenance and close the trust boundary.**
+- [x] **T-013 — Verify `global-skill:` provenance and close the trust boundary.**
   - Evidence: [checklists/validate.md:85](checklists/validate.md#L85) verifies
     `repo:` evidence but not `global-skill:`; [SPEC.md:261](SPEC.md#L261) tells
     the author to read `~/.copilot/skills` and `~/.agents/skills`, which §13 does
@@ -198,8 +225,15 @@
     add global skills and repo evidence to the §13 threat model.
   - Done when: `global-skill:` claims are checked or not treated as evidence,
     and §13 covers every input the author reads.
+  - Done: 2026-12-02 — `global-skill:` is untrusted input under §13. The
+    validator opens `~/.copilot/skills/<name>/SKILL.md` or
+    `~/.agents/skills/<name>/SKILL.md` and confirms the cited preference; if the
+    path is unreadable in that context, the citation blocks until the author
+    downgrades it to an assumption. §13 now covers repo files and skills,
+    including copied instructions. Checklist §7, the validator inputs, and the
+    manual skill enforce both.
 
-- [ ] **T-014 — Give a promotion review a durable home.**
+- [x] **T-014 — Give a promotion review a durable home.**
   - Evidence: [mature/checklists/review.md:80](mature/checklists/review.md#L80)
     says write the review packet into the CHG's `## Review`; a promotion has no
     CHG. The reviewer can only write `.context/<id>.review.md`, which is
@@ -208,6 +242,12 @@
   - Fix: define `reviews/<id>.review.md` (committed; add `reviews/` to the
     layout) or require a promotion CHG; link it from `approved_sha`.
   - Done when: a promotion has a durable review file in the repository.
+  - Done: 2026-12-02 — a promotion review is committed at
+    `reviews/<id>.review.md`; a CHG keeps its `## Review`, and `.context/` is
+    scratch only. `reviews/` is in the layout (with `.gitkeep`), mature SPEC §1
+    requires the packet and a `ready to release` recommendation before human
+    approval, and the review checklist, reviewer brief, adoption paths,
+    bootstrap, and change-mode all point at the same path.
 
 ## P1 — adoption and consistency
 

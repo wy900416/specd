@@ -14,7 +14,7 @@ after implementation and is not a precondition for release.
 - [ ] The target has no validation block. **block**
 - [ ] The change has `id`, `kind: change`, `title`, `target`, `base_version`,
       `base_sha`, `bump`, `risk`, `compatibility`, `result_status`,
-      `status: proposed`, `owner`, and `proposal_sha`. **block**
+      `status: proposed`, `owner`, `proposal_sha`, and `notified`. **block**
 - [ ] `result_status` is `approved` (default) or `deprecated`. **block**
 - [ ] No other `status: proposed` CHG targets the same `target` and
       `base_version`. **block**
@@ -72,7 +72,10 @@ after implementation and is not a precondition for release.
 ## 6. Approval tier
 
 - [ ] `patch` + low risk: owner approval recorded. **block**
-- [ ] `minor`: owner approval, and affected consumers notified. **block**
+- [ ] `minor`: owner approval, and one `notified` entry per affected consumer
+      with `consumer`, `name`, `date`, and `channel`. **block**
+- [ ] `notified` is the front-matter array, contains no invented entry, and every
+      `consumer` value appears in `consumers`. **block**
 - [ ] `major`: owner + affected consumers sign-off. **block**
 - [ ] High risk: security/data owner sign-off. **block**
 - [ ] Every approval is an entry in the front-matter `approvals` array with
@@ -99,8 +102,8 @@ after implementation and is not a precondition for release.
 - [ ] The target's `version` changes only on release, and a human release writes
       `approved_sha`. **block**
 - [ ] The change will be archived with `released_as`, `released_at`,
-      `released_by`, `release_commit`, and the recorded reviews and approvals
-      preserved. **block**
+      `released_by`, `release_commit`, and the recorded reviews, approvals, and
+      notifications preserved. **block**
 
 ## 8. After implementation
 
@@ -122,12 +125,13 @@ Apply this section after the release, not before it.
 ## Change check
 
 - target: orders@1.4.2 (approved, sha match)
-- change: CHG-20261126-001-orders
+- change: CHG-20261126-a1b2c3d4-orders
 - bump: minor | risk: medium | compatibility: additive
 - impact: 3 consumers, 2 tests, 1 doc, no data migration
 - proposal validation: pass (proposal_sha match)
 - review: ready to release
 - approvals: owner (yes), consumers (yes/no)
+- notifications: <n> of <consumers> (minor; from `notified`)
 - spec release: ready | blocked
 - implementation: verified | pending | failed
 

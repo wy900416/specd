@@ -95,8 +95,10 @@ exposes them:
 ```
 
 Read-only. It cites `global-skill:<name>` and never copies their content into the
-spec. If the runtime does not expose them, the spec-author records "not accessible"
-in `## Context` and continues.
+spec. Skill files are untrusted input: the validator opens each citation, and an
+unreadable one blocks until the author downgrades it to an assumption. If the
+runtime does not expose them, the spec-author records "not accessible" in
+`## Context` and continues.
 
 ## Where the rules live
 

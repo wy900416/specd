@@ -44,7 +44,7 @@ The author creates `specs/system/<id>.md` with:
 The draft is a hypothesis, not a contract. It should be buildable, not complete.
 
 ```md
-### REQ-SYS-001: Shorten a valid URL
+### REQ-URL-SHORTENER-001: Shorten a valid URL
 
 - **Priority:** must
 - **Source:** user
@@ -60,7 +60,7 @@ Acceptance is user-facing, not a conformance test:
 
 | Goal | Signal | Scenario | Expected result | Maps to |
 |---|---|---|---|---|
-| `GOAL-001` | a team member can shorten and resolve a link in under 30 seconds | A team member shortens a URL and opens the short link. | The original page opens. | `REQ-SYS-001` |
+| `GOAL-001` | a team member can shorten and resolve a link in under 30 seconds | A team member shortens a URL and opens the short link. | The original page opens. | `REQ-URL-SHORTENER-001` |
 ```
 
 ## 3. Infer
@@ -92,11 +92,10 @@ Implementation choices go in `## Agent Decisions`:
 | 1 | Code generation | random base62 | simple; enough space | hash of URL | yes | 10k links |
 ```
 
-### High-risk facts
+### High-risk facts and irreversible actions
 
 Authentication, authorization, retention, PII handling, data ownership, pricing,
-legal terms, compliance, breaking contracts, and irreversible migrations may be
-inferred for a POC, but they are fenced:
+legal terms, and compliance may be inferred for a POC, but they are fenced:
 
 - `Risk: high`
 - `Confirmed: agent (POC)`
@@ -104,7 +103,14 @@ inferred for a POC, but they are fenced:
 - fake data, local providers, no real users / money / PII
 
 The validator records them as warnings; they do not block the POC, and they must
-be confirmed before promotion.
+be confirmed before promotion. A fact on this list labelled `low` or `medium`, or
+missing the fence, blocks: the validator classifies the fact, not only the
+author's label.
+
+Actions are different. Breaking a public contract, a one-way migration, charging
+real money or touching real PII, and deleting real data are not fenced by fake
+data. The user confirms one (`Confirmed: user, <date>`) with a reversible path,
+or the POC does not do it.
 
 A fact the user explicitly reserved is different: `Confirmed: needs-human` blocks
 validation until answered. A cross-spec contradiction goes in `## Conflicts` with
@@ -146,9 +152,10 @@ If the user accepts and the boundary is durable, promote it: confirm high-risk
 facts and agent decisions, resolve conflicts, then create the mature candidate —
 `stage: mature`, `status: draft`, `version: 0.1.0`, with `validated_sha` cleared
 and the validation block removed. Review it with
-[`../mature/checklists/review.md`](../mature/checklists/review.md); a human then
-approves it as `1.0.0` with `approved_sha`. Mature rules live in
-[`../mature/SPEC.md`](../mature/SPEC.md).
+[`../mature/checklists/review.md`](../mature/checklists/review.md) and commit the
+packet as `reviews/<id>.review.md`; a human then approves it as `1.0.0` with
+`approved_sha`, only after that packet recommends `ready to release`. Mature rules
+live in [`../mature/SPEC.md`](../mature/SPEC.md).
 
 ## Changing a draft
 

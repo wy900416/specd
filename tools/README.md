@@ -9,7 +9,7 @@ baseline, or judges product truth. It needs only Bash, `awk`, and a SHA-256 tool
 bash tools/check.sh hash specs/system/url-shortener.md
 
 # Hash the proposed body in a CHG
-bash tools/check.sh hash changes/CHG-20261130-001-orders.md --proposal
+bash tools/check.sh hash changes/CHG-20261130-a1b2c3d4-orders.md --proposal
 
 # Check all specs under <root>/specs
 bash tools/check.sh check --root .
@@ -24,7 +24,10 @@ Exit codes: `0` no blocks, `1` at least one block, `2` usage or missing
 - required sections: `Source`, `Context`, `Requirements` (except `adr`),
   `Assumptions`, `Agent Decisions`, `Conflicts`; `Acceptance` for `system`;
   `Validation` for `validated`;
-- `### REQ-` heading format and duplicate ids within/across specs;
+- `### REQ-` headings whose prefix is the spec `id` uppercased, with no duplicate
+  ids within or across specs;
+- duplicate spec ids across `specs/` (unique ids are what make the REQ prefix
+  collision-free);
 - validation markers, `END` last, `Result: pass`, `At`, `Checklist`, and the
   canonical hash against `validated_sha` / `approved_sha`, with the validation
   block inside the hashed content;

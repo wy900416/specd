@@ -27,7 +27,7 @@ links: []
 
 ## Requirements
 
-### REQ-STD-001: <rule that can be checked>
+### REQ-{{ID_UPPER}}-001: <rule that can be checked>
 
 - **Priority:** must
 - **Source:** user

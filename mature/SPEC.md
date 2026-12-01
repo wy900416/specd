@@ -24,11 +24,12 @@ Promotion steps:
    clear `validated_sha`, and remove the validation block. A mature draft is a
    `0.x` candidate; `1.0.0` is only ever an approved baseline.
 4. Add the links the kind requires.
-5. Review the candidate with `checklists/review.md`. The POC validation no longer
-   applies once the file is mature.
-6. On human approval: set `status: approved`, `approved_by`, `approved_at`, and
-   `version: 1.0.0`; compute `approved_sha` from the resulting file
-   (`SPEC.md` §8) and write it.
+5. Review the candidate with `checklists/review.md` and commit the packet as
+   `reviews/<id>.review.md`. A review that exists only in chat or `.context/` is
+   not durable. The POC validation no longer applies once the file is mature.
+6. On human approval, only when that packet recommends `ready to release`: set
+   `status: approved`, `approved_by`, `approved_at`, and `version: 1.0.0`;
+   compute `approved_sha` from the resulting file (`SPEC.md` §8) and write it.
 7. Keep the `id` and `REQ-` ids stable.
 
 From that point:
@@ -48,15 +49,22 @@ applies to its proposed body.
 
 A `CHG` has `id`, `kind: change`, `title`, `target`, `base_version`, `base_sha`,
 `bump`, `risk`, `compatibility`, `result_status`, `status`, `owner`, `consumers`,
-`approvals`, `proposal_sha`, `spec`, `released_as`, `released_at`, `released_by`,
-and `release_commit`.
+`approvals`, `notified`, `proposal_sha`, `spec`, `released_as`, `released_at`,
+`released_by`, and `release_commit`.
 
+- `id` is `CHG-<YYYYMMDD>-<8hex>-<target>`: the UTC date, eight random hex
+  characters, and the target id. Allocate the suffix when the record is created
+  from a local source of randomness, never by scanning `changes/` or incrementing
+  a counter, so parallel analysts cannot pick the same id.
 - `base_sha` is the target's `approved_sha` at proposal time.
 - `proposal_sha` binds the proposed body.
 - `result_status` is `approved` (default) or `deprecated`.
 - `status` is `proposed` or `released`.
 - `approvals` is an array of `{role, name, date, scope}` entries; only a human
   writes an approval.
+- `notified` is an array of `{consumer, name, date, channel}` entries for a
+  `minor` release, one per affected consumer. It records who was told, when, and
+  where; a human writes it after notifying. A notification is not an approval.
 - `spec` holds front-matter overrides (title, summary, owner, links, `applies_to`,
   `pinned`); leave it `{}` when only the body changes.
 - Keep one active proposed CHG per `target` and `base_version`.
@@ -118,7 +126,7 @@ A change whose `proposal_sha` does not match the body is not reviewable.
 | Bump | Risk | Required approval |
 |---|---|---|
 | `patch` | low | owner |
-| `minor` | low / medium | owner, affected consumers notified |
+| `minor` | low / medium | owner; affected consumers in `notified` |
 | `major` | any | owner + affected consumers; migration and rollback required |
 | any | high (security, privacy, data ownership, payments) | owner + security/data owner |
 
@@ -128,6 +136,11 @@ has `role`, `name`, `date`, and `scope`. The change body has no separate approva
 table, and only a human writes an approval entry. The release records a human
 `released_by` and, when available, a `release_commit`; that commit or PR is the
 external evidence the framework itself cannot verify.
+
+A `minor` change is ready only when `notified` has one entry per affected
+consumer listed in `consumers`; the reviewer verifies the two arrays against each
+other from the CHG alone. A `major` change still needs consumer sign-off in
+`approvals`; a notification does not substitute for it.
 
 A change is ready to release only when the CHG has a `## Proposal validation`
 block with `Result: pass` and a `## Review` block whose recommendation is
@@ -147,7 +160,7 @@ block with `Result: pass` and a `## Review` block whose recommendation is
    it.
 7. Move the change to `changes/archive/` with `status: released`,
    `released_as`, `released_at`, `released_by`, and `release_commit`; keep the
-   recorded reviews and approvals.
+   recorded reviews, approvals, and notifications.
 8. Update the index and any graph view.
 
 ## 6. Versioning
@@ -163,7 +176,7 @@ Semver `MAJOR.MINOR.PATCH`:
 Only a release changes `version`, and every release bumps it: there is no `none`
 release, because `id@version` must name exactly one baseline. An editorial change
 is a `patch`. References use `id@version#REQ-ID`, for example
-`orders@1.2.0#REQ-ORD-001`.
+`orders@1.2.0#REQ-ORDERS-001`.
 
 ## 7. Retirement and split
 

@@ -58,11 +58,13 @@ Then:
 | Run conformance | `verifier` | pass / fail / blocked per `REQ-`, plus acceptance tests |
 | Accept | user | uses the result against `## Acceptance`; accept -> promotion, revise -> draft |
 
-The validator gets the spec and the checklist, not the author's rationale. Run it
-in a **fresh chat** or as a delegated subagent; switching agents in the same chat
-keeps the author's history and breaks the gate. The verifier gets the spec, its
-`## Acceptance`, and the Test Strategy table, not the plan or the implementer's
-summary.
+The validator gets the spec and the checklist, not the author's chat summary,
+plan, or rationale outside the file. The spec's own labelled `Basis`, `Why`, and
+`Alternatives` fields are part of the file and are judged with it. Run the
+validator in a **fresh chat** or as a delegated subagent; switching agents in the
+same chat keeps the author's history and breaks the gate. The verifier gets the
+spec, its `## Acceptance`, and the Test Strategy table, not the plan or the
+implementer's summary.
 
 ## Mature lane
 
@@ -119,11 +121,14 @@ Mature: `.agents/skills/spec-review`.
 - **Infer, label, ask once.** Every requirement has a `Source`; every guess is in
   `## Assumptions` or `## Agent Decisions` with basis, risk, and revisit. Ask one
   batched question only for a thin description, a reserved fact, or a conflict.
-- **Fence high-risk facts.** Security, privacy, data ownership/PII,
-  authentication, retention, pricing, legal, compliance, breaking contracts, and
-  irreversible migrations get `Risk: high`, `Confirmed: agent (POC)`, and
-  `Revisit: before production`, with fake data and no real users/money/PII.
-  Confirm before promotion; the full list is SPEC §7.
+- **Fence high-risk facts; ask about irreversible actions.** Security, privacy,
+  data ownership/PII, authentication, retention, pricing, legal, and compliance
+  are facts: infer them with `Risk: high`, `Confirmed: agent (POC)`,
+  `Revisit: before production`, fake data, and no real users/money/PII. A
+  breaking contract, a one-way migration, real money/PII, or deletion is an
+  action: fake data cannot fence it, so the user confirms it or the POC does not
+  do it. The validator blocks a mislabelled fact and an agent-owned irreversible
+  action. The full list is SPEC §7.
 - **Approved is read-only and tiered.** A mature change is a `CHG` in `changes/`;
   `approved_sha` binds the target. Owner for patch/minor, consumers for major,
   security/data for high risk. Agents prepare; humans approve, release, and write

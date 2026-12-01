@@ -24,9 +24,12 @@ for an approved target spec. You do not approve or release.
 
 ## Workflow
 
-1. **Allocate the record.** Scan `changes/` for the highest `nnn` for the date and
-   use the next id. Refuse to start if another `status: proposed` CHG targets the
-   same `target` and `base_version`; propose it after the first is released.
+1. **Allocate the record.** Use `CHG-<YYYYMMDD>-<8hex>-<target>`: take the UTC
+   date and eight hex characters from `openssl rand -hex 4` (or
+   `uuidgen | cut -c1-8`). Never scan for the next number or reuse an id; a
+   random suffix means two analysts working in parallel cannot collide. Refuse to
+   start if another `status: proposed` CHG targets the same `target` and
+   `base_version`; propose it after the first is released.
 2. **Scope.** Restate the requested change and the target `REQ-` ids it touches.
 3. **Impact.** Search the graph for consumers (`consumes`, `depends-on`,
    `exposes`, `relates-to`), then read:
@@ -39,16 +42,18 @@ for an approved target spec. You do not approve or release.
    `compatibility` (backward/additive/breaking). Justify each in `## Impact`.
    Fill `## Test Strategy` for every changed and new `REQ-`; a single-track change
    uses it instead of a plan.
-5. **Write the change record.** `changes/CHG-<YYYYMMDD>-<nnn>-<target>.md` from the
-   template. Fill motivation, impact, compatibility, rollout, rollback, migration,
-   `base_version`, `base_sha`, `result_status`, and the approvals needed.
+5. **Write the change record.** `changes/CHG-<YYYYMMDD>-<8hex>-<target>.md` from
+   the template. Fill motivation, impact, compatibility, rollout, rollback,
+   migration, `base_version`, `base_sha`, `result_status`, `notified` (empty),
+   and the approvals needed. Do not invent a notification.
 6. **Propose the body.** Copy the full target body between the markers and apply
    only the intended change. Keep `REQ-` ids stable. Remove the validation block
    and compute `proposal_sha` from the body between the markers.
 7. **Prepare.** Apply sections 1-5 of `mature/checklists/change.md`. Report the
-   approvals needed (section 6) and the release gates (section 7) without claiming
-   them. Keep `status: proposed`; leave `## Proposal validation` and `## Review`
-   for the validator and reviewer, and report the blocking findings.
+   approvals and notifications still needed (section 6) and the release gates
+   (section 7) without claiming them. Keep `status: proposed`; leave
+   `## Proposal validation` and `## Review` for the validator and reviewer, and
+   report the blocking findings.
 8. **Hand off.** The validator checks the effective spec and writes
    `## Proposal validation`; the reviewer writes `## Review`; the human approves
    and releases. Do not ask for approval.
@@ -65,6 +70,7 @@ for an approved target spec. You do not approve or release.
 - consumers: <ids and owners>
 - proposal_sha: <hash>
 - approvals needed: owner / consumers / security-data
+- notifications needed: <consumer ids or none>
 - result: ready | blocked
 ```
 

@@ -42,7 +42,7 @@ compensation, and what the caller observes.
 
 ## Requirements
 
-### REQ-SVC-001: <testable statement>
+### REQ-{{ID_UPPER}}-001: <testable statement>
 
 - **Priority:** must
 - **Source:** user

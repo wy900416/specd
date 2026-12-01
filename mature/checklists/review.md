@@ -5,9 +5,9 @@
 > `checklists/validate.md`. Use this checklist when a baseline is being promoted,
 > a mature change is being reviewed, or a proposal is about to be released.
 
-Use this before releasing a change. Review the **graph and the consumers**, not
-just the file: a spec can be well written and still break a consumer, miss a
-pinned standard, or bump the wrong version.
+Use this before releasing a change or approving a promotion. Review the **graph
+and the consumers**, not just the file: a spec can be well written and still break
+a consumer, miss a pinned standard, or bump the wrong version.
 
 ## 1. Dimensions
 
@@ -51,8 +51,12 @@ choose. Do not silently change the bump.
 
 - [ ] `base_sha` matches the target's `approved_sha`.
 - [ ] `proposal_sha` matches the proposed body.
-- [ ] `## Proposal validation` records a pass, and `## Review` is present.
+- [ ] For a change, `## Proposal validation` records a pass and `## Review` is
+      present. For a promotion, the candidate was validated before promotion and
+      the packet is `reviews/<id>.review.md`.
 - [ ] Every direct consumer of the target is named with its owner.
+- [ ] For a `minor`, `notified` covers every affected consumer with a name,
+      date, and channel, and only uses ids from `consumers`.
 - [ ] Contract tests exist or are updated for every consumer.
 - [ ] The data migration is reversible, or the rollback is a restore.
 - [ ] The rollout flag/canary has an owner and a first check.
@@ -79,8 +83,9 @@ choose. Do not silently change the bump.
 
 ## 6. Review packet
 
-Write this into the CHG's `## Review` section. A review that exists only in chat
-does not satisfy the change checklist.
+For a change, write this into the CHG's `## Review` section. For a promotion,
+commit the same packet as `reviews/<id>.review.md`. A review that exists only in
+chat or `.context/` does not satisfy the checklist.
 
 ```md
 ## Review
@@ -93,6 +98,7 @@ does not satisfy the change checklist.
 - compatibility: backward | additive | breaking
 - risk: low | medium | high
 - approvals: owner / consumers / security-data
+- notified: <n> of <consumers> (minor)
 - rollout: direct | flag | canary; rollback: <yes/no>
 - recommended bump: patch | minor | major
 - agent decisions: <count, high-risk ones, accepted or overridden>

@@ -19,10 +19,11 @@ Use it when the behaviour is discoverable from the repository.
 3. It marks every inferred requirement with evidence (`repo:<path>:<line>`) and
    every uncertainty in `## Assumptions`.
 4. Select `spec-validator` in a fresh chat. Fix mechanical findings.
-5. Review the draft baseline with [`../checklists/review.md`](../checklists/review.md).
+5. Review the draft baseline with [`../checklists/review.md`](../checklists/review.md)
+   and commit the packet as `reviews/<id>.review.md`.
 6. A human approves it: `status: approved`, `approved_by`, `approved_at`,
    `version: 1.0.0`; clear `validated_sha`, remove the validation block, and write
-   `approved_sha`.
+   `approved_sha`, only after that packet recommends `ready to release`.
 7. Repeat for the next boundary, highest churn first.
 
 The backfiller never approves. A backfilled spec is a hypothesis about the
@@ -37,10 +38,12 @@ source of truth.
 2. Set `stage: mature`, `status: draft`, `version: 0.1.0`.
 3. Fill `## Source`, `## Context`, requirements, assumptions, and decisions.
 4. Validate it.
-5. A human approves: `status: approved`, `approved_by`, `approved_at`,
+5. Review it with [`../checklists/review.md`](../checklists/review.md) and commit
+   the packet as `reviews/<id>.review.md`.
+6. A human approves: `status: approved`, `approved_by`, `approved_at`,
    `approved_sha`, `version: 1.0.0`; clear `validated_sha` and remove the
-   validation block.
-6. Treat it as the baseline; changes go through `changes/`.
+   validation block, only after that packet recommends `ready to release`.
+7. Treat it as the baseline; changes go through `changes/`.
 
 Manual is slower but better when the team knows the intended behaviour and the
 code is not a reliable description of it.

@@ -39,12 +39,14 @@ and the `1.0.0` baseline, are in [`../SPEC.md`](../SPEC.md) §1.
 
 ## Change record
 
-A change is `changes/CHG-<YYYYMMDD>-<nnn>-<target>.md`. Keep one active proposed
-CHG per `target` and `base_version`. The fields and body rules are in
-[`../SPEC.md`](../SPEC.md) §2; the minimum useful front matter is:
+A change is `changes/CHG-<YYYYMMDD>-<8hex>-<target>.md`. Take the date in UTC and
+eight random hex characters (`openssl rand -hex 4`, or `uuidgen | cut -c1-8`);
+the suffix is allocated, not counted, so parallel analysts cannot collide. Keep
+one active proposed CHG per `target` and `base_version`. The fields and body rules
+are in [`../SPEC.md`](../SPEC.md) §2; the minimum useful front matter is:
 
 ```yaml
-id: CHG-20261126-001-orders
+id: CHG-20261126-a1b2c3d4-orders
 kind: change
 title: "Add idempotent order creation"
 target: orders
@@ -58,6 +60,7 @@ status: proposed
 owner: "orders-team"
 consumers: [checkout, admin]
 approvals: []
+notified: []
 proposal_sha: "<hash of the proposed body>"
 spec: {}
 ```
@@ -92,19 +95,23 @@ the proposed body; the command is in [`../SPEC.md`](../SPEC.md) §3. A change wh
 The validator applies `../checklists/validate-proposal.md` to the effective spec
 (target front-matter + `spec` overrides + proposed body) and writes
 `## Proposal validation` in the CHG. The `spec-reviewer` writes `## Review`.
-Neither sets `status: validated` on the target.
+Neither sets `status: validated` on the target. A promotion has no CHG: the same
+reviewer commits the packet as `reviews/<id>.review.md` before the human approval
+in [`../SPEC.md`](../SPEC.md) §1.
 
 The approval tier is in [`../SPEC.md`](../SPEC.md) §4:
 
 | Bump | Risk | Required approval |
 |---|---|---|
 | `patch` | low | owner |
-| `minor` | low / medium | owner, affected consumers notified |
+| `minor` | low / medium | owner; affected consumers in `notified` |
 | `major` | any | owner + affected consumers; migration and rollback required |
 | any | high | owner + security/data owner |
 
 Agents prepare; humans approve and release. Approvals live in the front-matter
-`approvals` array, one `{role, name, date, scope}` entry each.
+`approvals` array, one `{role, name, date, scope}` entry each. Notifications for a
+`minor` live in `notified`, one `{consumer, name, date, channel}` entry per
+affected consumer; a human records it after notifying, and it is not an approval.
 
 ## Release
 

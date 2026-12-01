@@ -40,7 +40,7 @@ Which services implement this domain? Services link here with `implements`.
 
 ## Requirements
 
-### REQ-DOM-001: <testable statement>
+### REQ-{{ID_UPPER}}-001: <testable statement>
 
 - **Priority:** must
 - **Source:** user

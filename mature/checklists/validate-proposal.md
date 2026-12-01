@@ -85,4 +85,5 @@ Write this into the CHG, outside the proposed-body markers:
 ```
 
 A pass here is not approval and not a release. The `spec-reviewer` records
-`## Review`; the approval tier and a human release still apply.
+`## Review` for a change, or `reviews/<id>.review.md` for a promotion; the
+approval tier and a human release still apply.

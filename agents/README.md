@@ -51,7 +51,9 @@ evolution:       change-analyst -> validator + spec-reviewer -> human release
   reads the repo and the user's global skills to infer, label, and surface
   conflicts.
 - **validator** applies the checklist and sets `validated` only on a clean pass.
-  It does not read the author's rationale.
+  It does not read the author's chat summary, plan, or rationale outside the
+  spec; the spec's labelled `Basis`, `Why`, and `Alternatives` are evidence
+  inside the file.
 - **architect** turns the validated spec into `plans/<id>.md`: architecture, file
   map, work tracks, and test strategy. It writes no code.
 - **implementer** gets the spec, its ready plan track, and a context pack. If a
@@ -63,7 +65,8 @@ evolution:       change-analyst -> validator + spec-reviewer -> human release
   version hygiene.
 
 The validator and the verifier are separate roles with explicit information
-barriers. A gate that reads the author's reasoning stops being a gate.
+barriers. A gate that reads the author's separate reasoning stops being a gate;
+the labelled rationale a spec must carry is part of the file it judges.
 
 ## Run one
 

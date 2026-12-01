@@ -38,11 +38,11 @@ A small team needs short links.
 
 | Goal | Signal | Scenario | Expected result | Maps to |
 |---|---|---|---|---|
-| `GOAL-001` | a link resolves | Shorten and open | The page opens | `REQ-SYS-001` |
+| `GOAL-001` | a link resolves | Shorten and open | The page opens | `REQ-URL-SHORTENER-001` |
 
 ## Requirements
 
-### REQ-SYS-001: Shorten a valid URL
+### REQ-URL-SHORTENER-001: Shorten a valid URL
 
 - **Priority:** must
 - **Source:** user
@@ -127,9 +127,9 @@ sed -i 's/^- Result: pass$/- Result: blocked/' "$SPEC"
 expect_hash_mismatch "rewriting Result"
 sed -i 's/^- Result: blocked$/- Result: pass/' "$SPEC"
 
-sed -i '/^- Checklist:/i ### REQ-SYS-009: Injected in the record' "$SPEC"
+sed -i '/^- Checklist:/i ### REQ-URL-SHORTENER-009: Injected in the record' "$SPEC"
 expect_hash_mismatch "injecting a requirement into the record"
-sed -i '/^### REQ-SYS-009: Injected in the record$/d' "$SPEC"
+sed -i '/^### REQ-URL-SHORTENER-009: Injected in the record$/d' "$SPEC"
 
 # Re-validation stays legal: rewrite the record, then rewrite the hash.
 sed -i 's/^- At: 2026-11-25T09:00:00+08:00$/- At: 2026-11-26T09:00:00+08:00/' "$SPEC"
@@ -146,6 +146,27 @@ if bash "$CHECK" check --root "$ROOT" >"$ROOT/out" 2>&1; then
 fi
 grep -q "validated_sha on a spec that is not validated" "$ROOT/out"
 sed -i 's/^status: draft/status: validated/' "$SPEC"
+bash "$CHECK" check --root "$ROOT" >/dev/null
+
+# T-012: the prefix is the spec id uppercased, and a second spec cannot reuse
+# that id; uniqueness comes from the id, not from a counter.
+sed -i 's/^### REQ-URL-SHORTENER-001:/### REQ-SYS-001:/' "$SPEC"
+if bash "$CHECK" check --root "$ROOT" >"$ROOT/out" 2>&1; then
+  echo "expected a foreign REQ prefix to fail" >&2
+  exit 1
+fi
+grep -q "must be the spec id" "$ROOT/out"
+sed -i 's/^### REQ-SYS-001:/### REQ-URL-SHORTENER-001:/' "$SPEC"
+bash "$CHECK" check --root "$ROOT" >/dev/null
+
+mkdir -p "$ROOT/specs/flow"
+cp "$SPEC" "$ROOT/specs/flow/url-shortener.md"
+if bash "$CHECK" check --root "$ROOT" >"$ROOT/out" 2>&1; then
+  echo "expected a duplicate spec id to fail" >&2
+  exit 1
+fi
+grep -q "duplicate spec id" "$ROOT/out"
+rm -rf "$ROOT/specs/flow"
 bash "$CHECK" check --root "$ROOT" >/dev/null
 
 # T-003: re-validation replaces the record; a second block is an error.
@@ -181,7 +202,7 @@ want=$(printf 'body\n' | sha256sum | awk '{print $1}')
 BAD="$ROOT/specs/system/bad.md"
 cp "$SPEC" "$BAD"
 sed -i 's/^owner: "tony"/owner: ""/' "$BAD"
-sed -i '/^## Assumptions/i ### REQ-SYS-001: Duplicate\n' "$BAD"
+sed -i '/^## Assumptions/i ### REQ-URL-SHORTENER-001: Duplicate\n' "$BAD"
 if bash "$CHECK" check --root "$ROOT" >"$ROOT/out" 2>&1; then
   echo "expected a failure for the bad spec" >&2
   exit 1
@@ -232,11 +253,11 @@ A service that already exists.
 
 | Goal | Signal | Scenario | Expected result | Maps to |
 |---|---|---|---|---|
-| `GOAL-001` | a call resolves | Call it | It answers | `REQ-MAT-001` |
+| `GOAL-001` | a call resolves | Call it | It answers | `REQ-MATURE-DEMO-001` |
 
 ## Requirements
 
-### REQ-MAT-001: Answer a call
+### REQ-MATURE-DEMO-001: Answer a call
 
 - **Priority:** must
 - **Source:** repo:svc/main.go:1

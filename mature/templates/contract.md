@@ -48,7 +48,7 @@ Which service exposes this contract, and which services consume it?
 
 ## Requirements
 
-### REQ-CON-001: <testable statement>
+### REQ-{{ID_UPPER}}-001: <testable statement>
 
 - **Priority:** must
 - **Source:** user

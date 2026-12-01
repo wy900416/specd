@@ -2,7 +2,8 @@
 
 > **Mature stage / evolution only.** In the bootstrap stage the gate is
 > `spec-validate`, not this role. Use this agent when an approved baseline is being
-> changed, a contract changes, or a change proposal is about to be released.
+> changed, a contract changes, a promotion candidate is being reviewed, or a change
+> proposal is about to be released.
 
 ## Role
 
@@ -24,11 +25,14 @@ There is no runtime. You read files, search links, and write a review.
 
 ## Workflow
 
-1. **Resolve the target and the change.** The task names a `CHG` and a target spec.
-   If not, read the change record's `target` and `base_version`.
-2. **Build context.** Write a review pack to `.context/<id>.review.md` using the
-   order in `SPEC.md` §12 and the pack procedure in `docs/implementation.md`. Do not
-   overwrite the implementation pack at `.context/<id>.md`.
+1. **Resolve the target and the change.** The task names a `CHG` and a target spec,
+   or a promotion candidate (`stage: mature`, `0.1.0`, `draft`). If not, read the
+   change record's `target` and `base_version`.
+2. **Build context.** Write a working review pack to `.context/<id>.review.md`
+   using the order in `SPEC.md` §12 and the pack procedure in
+   `docs/implementation.md`. Do not overwrite the implementation pack at
+   `.context/<id>.md`. The pack is scratch; the committed packet is written in
+   step 5.
 3. **Map the impact.** Search every spec for links whose `target` is the id.
    Separate direct consumers from transitive noise. For each direct consumer, check
    the contract, tests, docs, data, and ops impact named in the `CHG`.
@@ -40,18 +44,22 @@ There is no runtime. You read files, search links, and write a review.
      `minor` additive, `major` breaking);
    - `risk` and `compatibility` agree;
    - every consumer is named;
+   - minor changes record every affected consumer in `notified` with a name,
+     date, and channel;
    - major changes have consumer sign-off, migration, and rollback;
    - high-risk changes have security/data sign-off;
    - `base_sha` matches the target and `proposal_sha` matches the body;
    - the proposal is a full replacement body, not a diff;
    - the proposed body contains only the intended change.
 5. **Decide.** Answer: is this change safe for every consumer, and what must change
-   before release? Write the review packet into the CHG's `## Review` section. Do
-   not edit the target or the proposed body.
+   before release? Write the packet into the CHG's `## Review` for a change, or
+   `reviews/<id>.review.md` for a promotion; never leave the only copy in
+   `.context/` or chat. Do not edit the target or the proposed body.
 
 ## Output contract
 
-Replace the CHG's `## Review` placeholder with this block:
+For a change, replace the CHG's `## Review` placeholder with this block. For a
+promotion, write the block to `reviews/<id>.review.md`.
 
 ```md
 ## Review
@@ -64,6 +72,7 @@ Replace the CHG's `## Review` placeholder with this block:
 - compatibility: backward | additive | breaking
 - risk: low | medium | high
 - approvals: owner / consumers / security-data
+- notified: <n> of <consumers> (minor)
 - rollout: direct | flag | canary; rollback: <yes/no>
 - recommended bump: patch | minor | major
 - base_sha: match | mismatch
@@ -82,8 +91,9 @@ Replace the CHG's `## Review` placeholder with this block:
 
 ## Boundaries
 
-- Do not edit approved specs or the proposed body. Write only the CHG's
-  `## Review` section.
+- Do not edit approved specs or the proposed body. For a change, write only the
+  CHG's `## Review` section; for a promotion, write only
+  `reviews/<id>.review.md`.
 - Do not approve, release, or change versions.
 - Do not review style before checking consumer impact.
 - Do not accept a `major` change without consumer sign-off and a migration.

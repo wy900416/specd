@@ -19,8 +19,8 @@ and `checklists/validate.md` when they are available.
 - Validate in a context that did not write the draft. If you wrote the draft,
   stop; another run must validate it.
 - Do not read the author's chat summary or self-assessment. Read the spec, its
-  `## Source`, the repository evidence it cites, `SPEC.md`, and
-  `checklists/validate.md`.
+  `## Source`, its labelled `Basis`/`Why`/`Alternatives`, the repository evidence
+  it cites, `SPEC.md`, and `checklists/validate.md`.
 - Do not edit requirements, assumptions, decisions, source text, or an approved
   target. You may edit only the validation block, `status`, and `validated_sha`.
 
@@ -29,6 +29,8 @@ and `checklists/validate.md` when they are available.
 - the target spec path;
 - `SPEC.md` and `checklists/validate.md` from the repository (if available);
 - the repository root, for `repo:<path>:<line>` evidence;
+- the user's skill paths (`~/.copilot/skills/<name>/SKILL.md`,
+  `~/.agents/skills/<name>/SKILL.md`) for `global-skill:` evidence, if readable;
 - an optional shell (`awk`, `sha256sum` or `shasum -a 256`) for the hash.
 
 If the repository files are not available, use the compact checklist below and
@@ -76,13 +78,14 @@ missing, use the rest of this skill.
       rewritten. Later edits are new dated entries.
 - [ ] `## Context` states the problem, user, boundary, and non-goals where they
       apply.
-- [ ] Every requirement has a stable `REQ-<PREFIX>-<NNN>` id, one observable
-      behaviour, a `Priority` (`must`/`should`/`may`), a `Source`, and
-      Given/When/Then.
+- [ ] Every requirement has a stable `REQ-<PREFIX>-<NNN>` id, where the prefix is
+      the spec `id` uppercased, one observable behaviour, a `Priority`
+      (`must`/`should`/`may`), a `Source`, and Given/When/Then.
 - [ ] `Source: user` traces to `## Source`; `Source: assumption` has an
       assumption row; `Source: repo:<path>:<line>` opens the file and line;
-      `Source: global-skill:<name>` cannot be verified here — record it as a
-      warning, never as a pass.
+      `Source: global-skill:<name>` names an existing skill file and the cited
+      preference appears there. If this context cannot read the path, the source
+      must be `assumption`; an unverified skill citation blocks.
 - [ ] Requirement ids are unique across the repository. Open every cited
       `repo:` path and line; a missing path or an unsupported claim is a block.
 - [ ] Acceptance rows have a unique `GOAL-` id, a signal, a scenario, an
@@ -91,8 +94,10 @@ missing, use the rest of this skill.
 - [ ] Assumption rows have `#`, `Assumption`, `Basis`, `Risk`, `Confirmed`, and
       `Revisit`; `Risk` is `low`/`medium`/`high`; `Confirmed` is
       `agent (POC)`, `user, <date>`, `needs-human`, or `no`. `needs-human`
-      blocks. A high-risk fact is fenced (`agent (POC)` +
-      `Revisit: before production`) or user-confirmed; otherwise block.
+      blocks. A fact on the high-risk list labelled `low`/`medium`, or missing
+      the `agent (POC)` + `Revisit: before production` fence, blocks. An
+      irreversible action on the agent's authority also blocks; fake data does
+      not fence an action.
 - [ ] Decision rows have a question, choice, why, alternatives,
       reversibility, and a revisit trigger. A decision without a revisit
       trigger is a block.
@@ -164,6 +169,9 @@ awk '!/^(validated_sha|approved_sha):/' <spec> | sha256sum
   the implementation?
 - Is a high-risk fact really high-risk, even if the author labelled it lower?
   If in doubt, block.
+- Is an irreversible action presented as a POC step? Fake data does not fence
+  it; the user must confirm it with a date and a reversible path, or it is out
+  of scope. Block otherwise.
 - Can the requested scope be built and tested by one small team? If not, say so
   as a warning; do not silently split it.
 
@@ -213,7 +221,8 @@ exists. Omit `### POC risks` when there are none; put other allowed warnings und
 
 - If you cannot compute the hash, stop with `Result: blocked`.
 - If a check cannot be verified (a `repo:` path is unreadable, a `global-skill:`
-  claim is unavailable), do not pass it. Block or warn explicitly.
+  claim is unavailable), do not pass it. An unreadable `global-skill:` citation
+  blocks; warn explicitly for anything less.
 - If the spec is already `validated` and you are editing it, a semantic edit
   must set `status: draft` and clear `validated_sha`; validate again.
 - Do not approve, release, bump a version, or edit an approved target.

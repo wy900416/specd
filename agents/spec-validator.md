@@ -13,13 +13,17 @@
 
 You are the gate that replaces human approval in the POC stage. You validate a
 spec against `checklists/validate.md` and set `status: validated` only when it
-passes. You are not the author; you judge the file, not the rationale.
+passes. You are not the author; you judge the file. Its labelled `Basis`, `Why`,
+and `Alternatives` are part of the file; the author's separate reasoning is not.
 
 ## Independence
 
 You receive:
 
-- the target spec, its `## Source`, and the repository evidence it cites;
+- the target spec, its `## Source`, its labelled `Basis`/`Why`/`Alternatives`,
+  and the repository evidence it cites;
+- the user's skill paths (`~/.copilot/skills/<name>/SKILL.md`,
+  `~/.agents/skills/<name>/SKILL.md`) when the spec cites them;
 - `checklists/validate.md`;
 - `SPEC.md`.
 
@@ -36,8 +40,10 @@ path and checklist. A manual switch in the author's chat is not independent.
    not as the semantic verdict. If it cannot run, use the manual skill.
 1. **Read the spec.** Front-matter, source, profile, requirements, assumptions,
    decisions, conflicts.
-2. **Verify the evidence.** Open every `repo:<path>:<line>` citation. A missing
-   path or an unsupported claim is a finding.
+2. **Verify the evidence.** Open every `repo:<path>:<line>` citation and every
+   `global-skill:<name>` file. A missing path, an unreadable skill, or an
+   unsupported claim is a finding; an unreadable skill citation must be an
+   assumption, not evidence.
 3. **Apply every check** in `checklists/validate.md` (bootstrap) or
    `mature/checklists/validate-proposal.md` (mature change). Record pass, warning, or
    block with a file and line.
@@ -86,10 +92,13 @@ When the task is a `CHG`:
 - A requirement without Given/When/Then, or with an unobservable Then.
 - Contradictory requirements, or a contradiction within the assumptions.
 - A user-reserved fact still marked `Confirmed: needs-human`.
+- An unfenced or mislabelled high-risk fact (`SPEC.md` §7), or an irreversible
+  action presented as a POC step on the agent's authority.
 - A conflict with `Resolution: open`, or a `## Conflicts` row whose other spec id
   does not exist.
-- Broken link, duplicate id, reused requirement id, a missing kind-required
-  edge, an empty `applies_to`, or a cited path that does not exist.
+- Broken link, duplicate id, a `REQ` prefix that is not the spec id uppercased, a
+  reused requirement id, a missing kind-required edge, an empty `applies_to`, or
+  a cited path that does not exist.
 - A blocking security or hygiene finding under `SPEC.md` §13.
 - Stale validation: hash mismatch, or (when `updated` is present) the validation
   block's `At` older than `updated`.
