@@ -42,7 +42,7 @@ fm_value() {
     BEGIN { inside=0 }
     /^---[[:space:]]*$/ { inside++; next }
     inside == 1 && $0 ~ "^" key "[[:space:]]*:" {
-      sub("^[^:]*:[[:space:]]*", ""); gsub(/^"|"$/, ""); print; exit
+      sub("^[^:]*:[[:space:]]*", ""); sub(/\r$/, ""); gsub(/^"|"$/, ""); print; exit
     }
   ' "$1"
 }
@@ -53,7 +53,7 @@ warn() { printf '%s:%s: warning: %s [%s]\n' "$1" "$2" "$3" "$4"; warnings=$((war
 
 check_spec() {
   local f=$1 rel=$2 id kind status stage version close begin end total expected actual
-  if [ "$(head -n 1 "$f")" != "---" ]; then
+  if [ "$(head -n 1 "$f" | tr -d '\r')" != "---" ]; then
     fail "$rel" 1 "missing opening '---'" frontmatter-open; return
   fi
   close=$(grep -nE '^---[[:space:]]*$' "$f" | sed -n '2p' | cut -d: -f1)
@@ -132,7 +132,7 @@ check_all() {
   if [ ! -d "$ROOT/specs" ]; then echo "ok: no specs/ under $ROOT"; exit 0; fi
   while IFS= read -r -d '' f; do
     specs=$((specs + 1)); rel=${f#"$ROOT"/}; check_spec "$f" "$rel"
-  done < <(find "$ROOT/specs" -type f -name '*.md' ! -name 'INDEX.md' -print0)
+  done < <(find "$ROOT/specs" -type f -name '*.md' ! -name 'INDEX.md' -print0 | sort -z)
   while IFS= read -r dup; do
     [ -n "$dup" ] && fail specs 1 "duplicate requirement id '$dup' across specs" req-duplicate
   done < <(cut -d: -f2- "$REQ_TMP" | sort | uniq -d)

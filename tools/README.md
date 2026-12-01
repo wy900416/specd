@@ -37,8 +37,15 @@ Exit codes: `0` no blocks, `1` at least one block, `2` usage or missing
 - `## Source` dates, `repo:` evidence, placeholders, BOM/CRLF, security patterns;
 - plans and changes (use `hash --proposal` for the CHG body and the manual
   skill for the rest);
+- the numbers in a validation record (for example `46/46 checks`, `0 blocks`)
+  are not protected by `validated_sha`; the hash covers the spec content, not
+  the record's conclusion. An edit inside the block does not invalidate the hash;
 - semantics: whether a requirement is right, whether a `Then` is observable,
   whether the user accepts the result.
+
+The linter targets Linux/GNU coreutils; it uses `sort -z` so multi-spec output is
+stable. On BSD/macOS `sort`, switch to newline-separated `find | sort` (and quote
+the paths accordingly).
 
 It is a linter, not a gate. The output says this on every run so nobody mistakes
 green for a full validation.

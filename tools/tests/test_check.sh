@@ -102,4 +102,11 @@ fi
 grep -q "owner" "$ROOT/out"
 grep -q "duplicate requirement id" "$ROOT/out"
 
+# CRLF regression: parsing strips CR; the hash follows the CRLF bytes.
+rm "$BAD"
+sed -i 's/$/\r/' "$SPEC"
+crlf_hash=$(bash "$CHECK" hash "$SPEC")
+sed -i "s/$hash/$crlf_hash/" "$SPEC"
+bash "$CHECK" check --root "$ROOT" >/dev/null
+
 echo "shell linter tests passed"
