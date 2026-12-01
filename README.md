@@ -144,7 +144,7 @@ SPEC.md                   core format and POC lifecycle, normative
 mature/SPEC.md            mature-stage rules, normative
 .gitattributes            LF normalization for portable spec hashes
 .github/                  Copilot instructions, path instructions, and agents
-agents/                   role briefs (source of truth)
+agents/                   role briefs (procedure; rules live in SPEC.md)
 .agents/skills/           spec-author, spec-validate, spec-validate-manual, spec-review, spike
 checklists/               validate, plan, spike (core)
 templates/                system, plan, spike, graph (core)
@@ -174,6 +174,9 @@ loop, a new project, a mature change, roles, troubleshooting, and decisions.
 - [`checklists/validate.md`](checklists/validate.md) — the bootstrap validation
   gate.
 - [`mature/README.md`](mature/README.md) — the opt-in mature lane.
+
+When they disagree: `SPEC.md` > `mature/SPEC.md` (mature rules) > checklists >
+agent briefs > this file and `docs/`. The full order is at the top of `SPEC.md`.
 
 ## What this is not
 

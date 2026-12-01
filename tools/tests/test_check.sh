@@ -110,6 +110,17 @@ hash=$(bash "$CHECK" hash "$SPEC")
 sed -i "s/^validated_sha: \".*\"$/validated_sha: \"$hash\"/" "$SPEC"
 bash "$CHECK" check --root "$ROOT" >/dev/null
 
+# T-007: a demotion that leaves validated_sha behind is a semantic edit that did
+# not clear its record.
+sed -i 's/^status: validated/status: draft/' "$SPEC"
+if bash "$CHECK" check --root "$ROOT" >"$ROOT/out" 2>&1; then
+  echo "expected a dangling validated_sha to fail" >&2
+  exit 1
+fi
+grep -q "validated_sha on a spec that is not validated" "$ROOT/out"
+sed -i 's/^status: draft/status: validated/' "$SPEC"
+bash "$CHECK" check --root "$ROOT" >/dev/null
+
 # T-003: re-validation replaces the record; a second block is an error.
 cat >> "$SPEC" <<'EOF'
 <!-- BEGIN VALIDATION -->

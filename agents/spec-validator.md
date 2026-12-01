@@ -57,7 +57,7 @@ path and checklist. A manual switch in the author's chat is not independent.
      `At` is older than `updated`, is demoted the same way; the mismatch is the
      finding.
    - mature change: never edit the target; the record lives in the CHG.
-6. **Write the record, then hash.** The canonical hash (`SPEC.md` §9) covers the
+6. **Write the record, then hash.** The canonical hash (`SPEC.md` §8) covers the
    whole file except the `validated_sha` and `approved_sha` lines, so it includes
    the `## Validation` block: write the block first, compute the hash, then set
    `validated_sha`. The `<!-- END VALIDATION -->` marker must be the last line.

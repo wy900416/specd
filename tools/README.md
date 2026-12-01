@@ -5,7 +5,7 @@ is still the source of truth: it reads specs and never rewrites one, approves a
 baseline, or judges product truth. It needs only Bash, `awk`, and a SHA-256 tool.
 
 ```bash
-# Canonical hash (the same filter as SPEC.md §9)
+# Canonical hash (the same filter as SPEC.md §8)
 bash tools/check.sh hash specs/system/url-shortener.md
 
 # Hash the proposed body in a CHG

@@ -10,7 +10,7 @@ Mark every item `pass`, `warning`, or `block`.
 
 - [ ] The target spec is `status: validated`, or `status: approved` with a
       released `CHG`. **block**
-- [ ] `spec_sha` matches the spec's canonical hash (`SPEC.md` §9). **block**
+- [ ] `spec_sha` matches the spec's canonical hash (`SPEC.md` §8). **block**
 - [ ] The plan has `plan`, `spec`, `status`, `updated`. **block**
 - [ ] For a mature change, `change` names the released `CHG`. **block**
 - [ ] `status` is `draft` while checking. **block**

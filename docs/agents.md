@@ -1,6 +1,8 @@
 # Agents, skills, and surfaces
 
-The role briefs in `agents/` are the source of truth. The Copilot files are thin
+The role briefs in `agents/` define how each role works; the rules they apply
+come from `SPEC.md` or `mature/SPEC.md`, and a brief never overrides either (the
+precedence order is listed at the top of `SPEC.md`). The Copilot files are thin
 wrappers, and both supported surfaces read the same briefs.
 
 ## Surfaces
@@ -103,7 +105,7 @@ in `## Context` and continues.
 | [`../AGENTS.md`](../AGENTS.md) | Routing and hard rules |
 | [`../SPEC.md`](../SPEC.md) | Core normative format and POC lifecycle |
 | [`../mature/SPEC.md`](../mature/SPEC.md) | Mature-stage normative rules |
-| [`../agents/`](../agents/) | Role briefs (source of truth) |
+| [`../agents/`](../agents/) | Role briefs (procedure, not rules) |
 | [`../checklists/`](../checklists/) | Pass/fail gates |
 | [`../templates/`](../templates/) | Core spec and plan skeletons |
 | [`../mature/`](../mature/) | Opt-in mature docs, checklists, and templates |

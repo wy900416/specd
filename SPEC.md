@@ -3,9 +3,22 @@
 This is the **specd seed**: a spec-driven development framework made of Markdown
 and YAML files. There is no runtime, build step, or linter **in the format**; the
 optional shell linter in `tools/` enforces a mechanical subset without being
-required to author a spec. `SPEC.md` is normative, and the checklists in
-`checklists/` are the operational form of these rules; they apply them and do
-not add new rules. When a checklist or summary restates a rule, `SPEC.md` wins.
+required to author a spec.
+
+**Precedence.** When two documents disagree, the higher tier wins:
+
+1. `SPEC.md` — the core format and POC lifecycle. Always.
+2. `mature/SPEC.md` — mature-stage rules. It wins over this file only for
+   mature-specific questions.
+3. `checklists/` and `mature/checklists/` — the operational form of these rules.
+   They apply the rules and never add new ones.
+4. `agents/*.md` and `AGENTS.md` — role procedure and routing. They describe how
+   to apply the rules; they are not rules.
+5. `README.md` and `docs/` — explanation, rationale, and examples.
+
+A lower tier that contradicts a higher one is a bug in the lower one, not a
+second rule. Two documents at the same tier cover different jobs; a real conflict
+between them goes into `## Conflicts` and to the user, never settled by guessing.
 
 The default flow is **describe -> draft -> infer -> validate**. The user spends
 time describing the product, not answering a questionnaire. An agent fills the
@@ -72,10 +85,10 @@ links: []
 | `owner` | yes | team or person |
 | `updated` | recommended | `YYYY-MM-DD` |
 | `tags` | optional | list |
-| `validated_sha` | when `validated` | canonical content hash (see §9) |
+| `validated_sha` | when `validated` | canonical content hash (see §8) |
 | `links` | optional | typed edges |
 | `approved_by`, `approved_at` | when `approved` | human approval |
-| `approved_sha` | when `approved` | canonical content hash of the approved baseline (see §9) |
+| `approved_sha` | when `approved` | canonical content hash of the approved baseline (see §8) |
 
 Kind-specific fields:
 
@@ -110,13 +123,13 @@ Rules:
   replaces it. The `END` marker MUST be the last line of the file; nothing may
   follow it. `## Validation` remains the last section.
 - When `updated` is present, the validation block's `At` MUST be later than or
-  equal to it, and `validated_sha` MUST match the canonical content (§9). Either
+  equal to it, and `validated_sha` MUST match the canonical content (§8). Either
   mismatch demotes the spec to `draft` until it is re-validated.
-- `approved_sha` MUST match the canonical content (§9). A mismatch on an approved
+- `approved_sha` MUST match the canonical content (§8). A mismatch on an approved
   spec blocks every change to it and requires re-approval; it is never fixed by
   editing the spec in place.
 - Any semantic edit to a validated spec MUST set `status: draft` and clear
-  `validated_sha` in the same edit.
+  `validated_sha` in the same edit (§8 defines a semantic edit).
 
 ### Required body sections
 
@@ -421,6 +434,26 @@ block's `At` is inside the hash. A plan records `spec_sha` as a copy of
 Validation is not approval. It means "no unresolved conflict, user-reserved fact,
 or mechanical gap was found by the checklist". The user can still change anything
 by saying so.
+
+### Semantic edit
+
+A semantic edit is any change to the canonical content (§8): every byte except the
+`validated_sha:` and `approved_sha:` lines. The definition is mechanical, not a
+judgment about meaning, because the validation record is itself part of that
+content.
+
+Semantic: fixing a typo, rewording a requirement, adding or removing a link,
+changing `updated`, editing `## Assumptions` or `## Agent Decisions`, and any edit
+inside the `## Validation` block.
+
+Not semantic: writing `validated_sha` on a pass, clearing it on a block or a
+demotion, and writing or replacing `approved_sha` on approval. These are the
+validator's and the approver's own updates. `specd check` flags the leftover case:
+a non-empty `validated_sha` on a spec that is not `validated` is a block, and a
+validated spec whose content changed is a hash mismatch.
+
+A validated spec is never edited in place: the author sets `status: draft` and
+clears `validated_sha` in the same edit, then the validator runs again.
 
 ### Re-validation
 

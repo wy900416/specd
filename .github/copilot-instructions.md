@@ -5,7 +5,7 @@ build step; an optional shell linter lives in `tools/`.
 
 Read [`AGENTS.md`](../AGENTS.md) for routing and hard rules, and
 [`SPEC.md`](../SPEC.md) for the normative format. This file only points there; it
-does not repeat them.
+does not repeat them. If the two disagree, `SPEC.md` wins.
 
 - **Quick feedback or a demo:** use the `spike` agent (or `/spike`).
 - **New spec:** use the `specd` agent. It delegates spec-author -> validator.

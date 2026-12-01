@@ -90,7 +90,7 @@
   - Done when: `specd check` fails on a known-bad fixture and passes on the
     worked example, and CI runs it on every PR.
 
-- [ ] **T-006 — Define one source-of-truth hierarchy.**
+- [x] **T-006 — Define one source-of-truth hierarchy.**
   - Evidence: [SPEC.md:4](SPEC.md#L4) says SPEC is normative;
     [docs/agents.md:3](docs/agents.md#L3) says role briefs are the source of
     truth; [mature/SPEC.md:6](mature/SPEC.md#L6) says mature SPEC wins for
@@ -101,8 +101,12 @@
     conflict-resolution rule.
   - Done when: every entry point states the same order and a conflict has a
     defined winner.
+  - Done: 2026-12-01 — the order lives once, at the top of `SPEC.md`; README,
+    docs/README, docs/agents, AGENTS, mature/README, mature/SPEC, and the
+    Copilot instructions point at it. Briefs are procedure, not rules; a
+    same-tier conflict goes to `## Conflicts` and the user.
 
-- [ ] **T-007 — Define "semantic edit."**
+- [x] **T-007 — Define "semantic edit."**
   - Evidence: [SPEC.md:421](SPEC.md#L421) and [AGENTS.md:111](AGENTS.md#L111)
     hinge the validated/read-only lifecycle on "semantic edit" without defining
     it. Is a typo semantic? An assumption edit? A link addition?
@@ -111,6 +115,10 @@
     block stays excluded, outside that block). List examples and non-examples.
   - Done when: the definition is in SPEC and `specd check` can flag a semantic
     edit that left `validated_sha` in place.
+  - Done: 2026-12-01 — SPEC §9 has a "Semantic edit" subsection with examples
+    and non-examples; `tools/check.sh` blocks a non-empty `validated_sha` on a
+    spec that is not `validated` (`fm-dangling-sha`), and a validated spec whose
+    content changed is already a hash mismatch. Both are covered by tests.
 
 - [ ] **T-008 — Resolve the promotion-version contradiction.**
   - Evidence: [SPEC.md:94](SPEC.md#L94) says a promoted baseline starts at

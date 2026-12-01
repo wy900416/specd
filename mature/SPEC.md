@@ -4,7 +4,7 @@ Normative for `stage: mature`: approved baselines, changes, releases, and mature
 versioning. [`SPEC.md`](../SPEC.md) remains normative for the core format: front
 matter, body sections, requirements, provenance, validation, and security. If they
 disagree, `SPEC.md` wins for core rules and this file wins for mature-specific
-rules.
+rules; the full precedence order is at the top of `SPEC.md`.
 
 ## 1. Approved baseline
 
@@ -23,7 +23,7 @@ Promotion steps:
 3. Set `stage: mature`, `status: approved`, `approved_by`, `approved_at`, and
    `version: 1.0.0`; clear `validated_sha`, and remove the validation block.
 4. Add the links the kind requires.
-5. Compute `approved_sha` from the resulting file (`SPEC.md` §9) and write it.
+5. Compute `approved_sha` from the resulting file (`SPEC.md` §8) and write it.
 6. Keep the `id` and `REQ-` ids stable.
 
 From that point:
@@ -138,7 +138,7 @@ block with `Result: pass` and a `## Review` block whose recommendation is
 5. Set `status: result_status` (default `approved`; `deprecated` for a retirement),
    `approved_by`, `approved_at`, `updated`; clear `validated_sha`, and remove the
    validation block.
-6. Compute `approved_sha` from the resulting target file (`SPEC.md` §9) and write
+6. Compute `approved_sha` from the resulting target file (`SPEC.md` §8) and write
    it.
 7. Move the change to `changes/archive/` with `status: released`,
    `released_as`, `released_at`, `released_by`, and `release_commit`; keep the

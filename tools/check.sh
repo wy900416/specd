@@ -76,6 +76,11 @@ check_spec() {
     [ -n "$version" ] || fail "$rel" 1 "mature requires a version" fm-version
     printf '%s' "$version" | grep -qE '^[0-9]+\.[0-9]+\.[0-9]+' || fail "$rel" 1 "version is not semver" fm-version
   fi
+  # A demotion that leaves the recorded hash behind is a semantic edit that did
+  # not clear its record (SPEC §9, "Semantic edit").
+  if [ "$status" != validated ] && [ -n "$(fm_value "$f" validated_sha)" ]; then
+    fail "$rel" 1 "validated_sha on a spec that is not validated" fm-dangling-sha
+  fi
 
   [ "$kind" = system ] && ! has_section "$f" Acceptance && fail "$rel" 1 "system spec needs ## Acceptance" section-missing
   for section in Source Context Assumptions "Agent Decisions" Conflicts; do

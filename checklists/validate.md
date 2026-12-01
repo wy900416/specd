@@ -114,7 +114,7 @@ Apply `SPEC.md` §13; this section records categories, not the pattern lists.
 ## 10. Freshness and validation record
 
 - [ ] If `validated` or `approved`, the recorded hash matches the canonical hash
-      (`SPEC.md` §9), and that hash covers the `## Validation` block: a record
+      (`SPEC.md` §8), and that hash covers the `## Validation` block: a record
       edited after validation is a mismatch, not a pass. **block**
 - [ ] A validation block is wrapped by `<!-- BEGIN/END VALIDATION -->`; the END
       marker is the last line; the record contains no requirements, assumptions,

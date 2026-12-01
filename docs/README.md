@@ -45,6 +45,9 @@ manual index: pick a reading path, or jump to a document.
 - [`../AGENTS.md`](../AGENTS.md) — agent entry point and hard rules.
 - [`../checklists/validate.md`](../checklists/validate.md) — bootstrap validation gate.
 
+When they disagree: `SPEC.md` > `mature/SPEC.md` (mature rules) > checklists >
+agent briefs > `README.md` and `docs/`. The list is at the top of `../SPEC.md`.
+
 ## Keeping this useful
 
 - Keep a document to one job. If it starts covering two, split it and add a row

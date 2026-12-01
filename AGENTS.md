@@ -107,10 +107,15 @@ Mature: `.agents/skills/spec-review`.
 
 ## Hard rules
 
+- **Precedence.** `SPEC.md` wins on core rules; `mature/SPEC.md` wins on
+  mature-specific rules; checklists, then agent briefs, then `README.md` and
+  `docs/` follow. A lower tier that contradicts a higher one is a bug in the
+  lower one. The full order is at the top of `SPEC.md`.
 - **No approval in the POC.** Only `spec-validator` sets `validated`; a human
   change returns the spec to `draft`. POC specs carry no version.
-- **Validated is read-only until reopened.** A semantic edit sets `draft` and
-  clears `validated_sha`; the validator's own update is the exception.
+- **Validated is read-only until reopened.** A semantic edit (defined in SPEC §8:
+  any byte outside the two recorded-hash lines) sets `draft` and clears
+  `validated_sha`; the validator's own update is the exception.
 - **Infer, label, ask once.** Every requirement has a `Source`; every guess is in
   `## Assumptions` or `## Agent Decisions` with basis, risk, and revisit. Ask one
   batched question only for a thin description, a reserved fact, or a conflict.
