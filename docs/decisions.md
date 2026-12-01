@@ -20,10 +20,10 @@ stops paying for itself, this table is where the argument starts.
 | One active CHG per target | Concurrent proposals collide on the same base | Changes to one baseline serialize |
 | One `system` spec first | Boundaries are hypotheses at POC stage | Split later on evidence |
 | Separate validator | The author cannot grade its own work | One more run |
-| Optional Python checker | Mechanical rules become deterministic without making Python mandatory | A second implementation and dependency |
+| Optional shell linter | A mechanical subset becomes deterministic with no runtime dependency | It cannot parse YAML/links; the manual skill covers the rest |
 | Global skills read-only | Preferences inform the stack; they are not requirements | Fewer personal details copied |
 | No index until scale | A second list drifts | Agents read all specs while small |
-| Plain Markdown | Portable, diffable, no required runtime | The optional checker is not the format |
+| Plain Markdown | Portable, diffable, no required runtime | The optional linter is not the format |
 
 ## Related reading
 

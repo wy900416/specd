@@ -1,7 +1,7 @@
 # specd
 
 This repository is a **specd seed**: Markdown specs. Authoring needs no runtime or
-build step; an optional Python checker lives in `tools/`.
+build step; an optional shell linter lives in `tools/`.
 
 Read [`AGENTS.md`](../AGENTS.md) for routing and hard rules, and
 [`SPEC.md`](../SPEC.md) for the normative format. This file only points there; it

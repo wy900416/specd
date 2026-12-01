@@ -1,15 +1,15 @@
 ---
 name: spec-validate-manual
-description: "Validate a specd spec without Python or the specd CLI: run the same mechanical checks by hand, compute the canonical hash with a shell when available, and write the marker-delimited Validation block."
-whenToUse: "The specd CLI/Python is unavailable, a sandbox has no Python, or the user asks for a manual or fresh-chat validation."
+description: "Validate a specd spec without the shell linter: run the mechanical and semantic checks by hand, compute the canonical hash when a shell is available, and write the marker-delimited Validation block."
+whenToUse: "The shell linter is unavailable, the environment is a pure chat, or the user asks for a manual or fresh-chat validation."
 ---
 
 # Manual validation
 
-Use this skill only when `python3 tools/specd.py check ...` cannot run. It is a
+Use this skill only when `bash tools/check.sh check --root .` cannot run. It is a
 fallback, not a second source of truth: `SPEC.md` and `checklists/validate.md`
-remain canonical. The CLI is preferred because it is deterministic; this
-procedure is the LLM's best effort under a missing runtime.
+remain canonical. The shell linter is preferred for the mechanical subset; this
+procedure adds the checks it deliberately leaves out.
 
 This is the fallback procedure for `agents/spec-validator.md`; read that brief
 and `checklists/validate.md` when they are available.
@@ -34,16 +34,17 @@ and `checklists/validate.md` when they are available.
 If the repository files are not available, use the compact checklist below and
 say what you could not read. Do not claim a pass for a check you could not run.
 
-## 0. Try the checker first
+## 0. Try the linter first
 
 From the repository root:
 
 ```bash
-python3 tools/specd.py check --root . --json
+bash tools/check.sh check --root .
 ```
 
-If it runs, use its findings and stop here. If Python or PyYAML is missing, use
-the rest of this skill.
+If it runs, use its findings and continue with the checks it does not cover
+(links, tables, plans, changes, semantics). If the linter or a hash shell is
+missing, use the rest of this skill.
 
 ## 1. Frontmatter and stage
 
@@ -127,7 +128,7 @@ Apply `SPEC.md` §13. Check the whole file:
 - [ ] No UTF-8 BOM; no CRLF (the canonical hash is LF-only).
 - [ ] Pipe-to-shell commands (`curl ... | sh`) are a warning, not a block.
 
-There is no Python sanitizer here. Report the pattern you matched and the line;
+There is no sanitizer here. Report the pattern you matched and the line;
 do not claim an exhaustive security audit.
 
 ## 5. Canonical hash
@@ -154,7 +155,7 @@ awk '
   and leave the status `draft`.
 - If the file has a BOM or CRLF, block; do not "fix" it silently.
 
-## 6. Semantic checks the CLI cannot do
+## 6. Semantic checks the linter cannot do
 
 - Is the `Then` observable as a status, event, record, metric, or user-visible
   result? If not, block.
@@ -220,5 +221,5 @@ allowed warnings under `### Warnings`. Never reproduce the whole checklist table
 This fallback can find mechanical and semantic problems, but it cannot make the
 validation record tamper-evident: the canonical hash excludes the validation
 block by design. A later edit inside the block is invisible to the hash. That is
-issue #1 in `TODO.md`; until it is fixed, use the Python checker/CI when audit
+issue #1 in `TODO.md`; until it is fixed, use the shell linter/CI when audit
 evidence matters, and never treat this manual record as a cryptographic proof.

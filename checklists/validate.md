@@ -1,9 +1,9 @@
 # Validation checklist
 
 The `spec-validator` agent applies this checklist before setting
-`status: validated`. The optional checker in `tools/` can verify the mechanical
-rules, but it is not required; read the files, open the evidence, and
-record findings. A finding without a file and line is not a finding.
+`status: validated`. The optional shell linter in `tools/` can verify a
+mechanical subset, but it is not required; read the files, open the evidence,
+and record findings. A finding without a file and line is not a finding.
 
 Mark every item `pass`, `warning`, or `block`.
 

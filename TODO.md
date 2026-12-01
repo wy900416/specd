@@ -13,6 +13,11 @@
 > A fix is done only when its **Done when** line is true and reproducible — not
 > when the prose is rewritten.
 
+> **2026-12-01 decision: option C.** The Python checker was replaced by
+> [`tools/check.sh`](tools/check.sh), a shell linter for the canonical hash plus a
+> small structural subset. The full YAML/link/plan/CHG gate is not implemented;
+> use the `spec-validate-manual` skill for the rest. Issue #5 remains open.
+
 ## How to work this list
 
 1. Do T-001 through T-005 first: the tamper-evident record, the validator

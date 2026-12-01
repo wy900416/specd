@@ -5,7 +5,7 @@
 > target; release readiness is `mature/checklists/change.md` plus the recorded review and
 > the approval tier.
 >
-> If Python or the specd CLI is unavailable, use
+> If the shell linter or a hash shell is unavailable, use
 > `.agents/skills/spec-validate-manual/SKILL.md`. It is the fallback procedure and
 > cannot make the record hash-bound without a shell.
 
@@ -31,9 +31,9 @@ path and checklist. A manual switch in the author's chat is not independent.
 
 ## Workflow
 
-0. **Run the checker when available.** From the repository root:
-   `python3 tools/specd.py check --root . --json`. Use its findings as mechanical
-   evidence, not as the semantic verdict. If it cannot run, use the manual skill.
+0. **Run the linter when available.** From the repository root:
+   `bash tools/check.sh check --root .`. Use its findings as mechanical evidence,
+   not as the semantic verdict. If it cannot run, use the manual skill.
 1. **Read the spec.** Front-matter, source, profile, requirements, assumptions,
    decisions, conflicts.
 2. **Verify the evidence.** Open every `repo:<path>:<line>` citation. A missing

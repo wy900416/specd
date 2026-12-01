@@ -4,10 +4,6 @@
 
 # tool caches
 .npm-cache/
-__pycache__/
-*.py[cod]
-.venv/
-.pytest_cache/
 
 # OS / editor
 .DS_Store
