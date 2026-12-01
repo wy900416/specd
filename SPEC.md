@@ -550,8 +550,20 @@ every reference.
 
 ### Mature stage
 
-Semver, release versioning, and `id@version#REQ-ID` references are defined in
-[`mature/SPEC.md`](mature/SPEC.md) §6.
+A spec reaches a baseline through one state machine; no document describes a
+different one:
+
+| State | `stage` / `status` | `version` | Entered by |
+|---|---|---|---|
+| POC | `poc` / `draft` or `validated` | absent | author, then validator |
+| Promotion candidate | `mature` / `draft` | `0.1.0` | user accepts; `validated_sha` cleared, block removed |
+| Approved baseline | `mature` / `approved` | `1.0.0` | human approval: `approved_by`, `approved_at`, `approved_sha` |
+| Released change | `mature` / `approved` | bumped by the `CHG` `bump` | a human releases a `CHG` in `changes/` |
+
+A mature draft is always `0.x`; an approved baseline is never `0.x`. After the
+first approval, only a release changes `version`. The bump rules, semver, and
+`id@version#REQ-ID` references are defined in [`mature/SPEC.md`](mature/SPEC.md)
+§6.
 
 ## 11. Index
 

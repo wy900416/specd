@@ -174,4 +174,89 @@ sed -i '/^validated_sha:/d' "$SPEC"
 sed -i 's/^- Result: pass/- Result: blocked/' "$SPEC"
 bash "$CHECK" check --root "$ROOT" >/dev/null
 
+# T-008: one version state machine: mature drafts are 0.x, approved is >= 1.0.0.
+MAT="$ROOT/specs/system/mature-demo.md"
+cat > "$MAT" <<'EOF'
+---
+id: mature-demo
+kind: system
+title: "Mature Demo"
+summary: "A promotion candidate."
+status: draft
+stage: mature
+version: 0.1.0
+owner: "tony"
+updated: 2026-11-26
+links: []
+---
+
+# Mature Demo
+
+## Source
+
+> Backfill request. 2026-11-26
+
+## Context
+
+A service that already exists.
+
+## Acceptance
+
+| Goal | Signal | Scenario | Expected result | Maps to |
+|---|---|---|---|---|
+| `GOAL-001` | a call resolves | Call it | It answers | `REQ-MAT-001` |
+
+## Requirements
+
+### REQ-MAT-001: Answer a call
+
+- **Priority:** must
+- **Source:** repo:svc/main.go:1
+- **Given:** a request
+- **When:** it arrives
+- **Then:** the service answers
+
+## Assumptions
+
+| # | Assumption | Basis | Risk | Confirmed | Revisit |
+|---|---|---|---|---|---|
+| | | | | | |
+
+## Agent Decisions
+
+| # | Question | Chosen | Why | Alternatives | Reversible | Revisit after |
+|---|---|---|---|---|---|---|
+| | | | | | | |
+
+## Conflicts
+
+| # | Other spec | Conflict | Options | Resolution |
+|---|---|---|---|---|
+| | | | | | |
+EOF
+bash "$CHECK" check --root "$ROOT" >/dev/null
+
+sed -i 's/^version: 0.1.0$/version: 1.0.0/' "$MAT"
+if bash "$CHECK" check --root "$ROOT" >"$ROOT/out" 2>&1; then
+  echo "expected a 1.0.0 mature draft to fail" >&2
+  exit 1
+fi
+grep -q "0.x candidate" "$ROOT/out"
+sed -i 's/^version: 1.0.0$/version: 0.1.0/' "$MAT"
+
+sed -i 's/^status: draft$/status: approved/' "$MAT"
+sed -i 's/^links: \[\]$/links: []\napproved_by: "tony"\napproved_at: 2026-11-26/' "$MAT"
+mat_sha=$(bash "$CHECK" hash "$MAT")
+sed -i "/^approved_at: 2026-11-26$/a approved_sha: \"$mat_sha\"" "$MAT"
+if bash "$CHECK" check --root "$ROOT" >"$ROOT/out" 2>&1; then
+  echo "expected an approved 0.1.0 baseline to fail" >&2
+  exit 1
+fi
+grep -q "at least 1.0.0" "$ROOT/out"
+
+sed -i 's/^version: 0.1.0$/version: 1.0.0/' "$MAT"
+mat_sha=$(bash "$CHECK" hash "$MAT")
+sed -i "s/^approved_sha: \".*\"$/approved_sha: \"$mat_sha\"/" "$MAT"
+bash "$CHECK" check --root "$ROOT" >/dev/null
+
 echo "shell linter tests passed"

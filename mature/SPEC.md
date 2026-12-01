@@ -20,11 +20,16 @@ Promotion steps:
 
 1. Confirm every high-risk assumption and every agent decision with the user.
 2. Resolve conflicts and `needs-human` assumptions.
-3. Set `stage: mature`, `status: approved`, `approved_by`, `approved_at`, and
-   `version: 1.0.0`; clear `validated_sha`, and remove the validation block.
+3. Create the candidate: set `stage: mature`, `status: draft`, `version: 0.1.0`;
+   clear `validated_sha`, and remove the validation block. A mature draft is a
+   `0.x` candidate; `1.0.0` is only ever an approved baseline.
 4. Add the links the kind requires.
-5. Compute `approved_sha` from the resulting file (`SPEC.md` §8) and write it.
-6. Keep the `id` and `REQ-` ids stable.
+5. Review the candidate with `checklists/review.md`. The POC validation no longer
+   applies once the file is mature.
+6. On human approval: set `status: approved`, `approved_by`, `approved_at`, and
+   `version: 1.0.0`; compute `approved_sha` from the resulting file
+   (`SPEC.md` §8) and write it.
+7. Keep the `id` and `REQ-` ids stable.
 
 From that point:
 

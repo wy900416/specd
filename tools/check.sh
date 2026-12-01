@@ -75,6 +75,12 @@ check_spec() {
     case "$status" in draft|validated|approved|deprecated) ;; *) fail "$rel" 1 "status '$status' not allowed in mature" fm-status ;; esac
     [ -n "$version" ] || fail "$rel" 1 "mature requires a version" fm-version
     printf '%s' "$version" | grep -qE '^[0-9]+\.[0-9]+\.[0-9]+' || fail "$rel" 1 "version is not semver" fm-version
+    case "$status" in
+      draft|validated)
+        printf '%s' "$version" | grep -qE '^0\.' || fail "$rel" 1 "mature $status is a 0.x candidate; 1.0.0 comes on approval" fm-version-candidate ;;
+      approved)
+        printf '%s' "$version" | grep -qE '^[1-9][0-9]*\.' || fail "$rel" 1 "approved baseline must be at least 1.0.0" fm-version-approved ;;
+    esac
   fi
   # A demotion that leaves the recorded hash behind is a semantic edit that did
   # not clear its record (SPEC §9, "Semantic edit").

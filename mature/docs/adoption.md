@@ -19,10 +19,11 @@ Use it when the behaviour is discoverable from the repository.
 3. It marks every inferred requirement with evidence (`repo:<path>:<line>`) and
    every uncertainty in `## Assumptions`.
 4. Select `spec-validator` in a fresh chat. Fix mechanical findings.
-5. A human reviews and approves the baseline: `stage: mature`, `status: approved`,
-   `approved_by`, `approved_at`, `version: 1.0.0`; clear `validated_sha`, remove
-   the validation block, and write `approved_sha`.
-6. Repeat for the next boundary, highest churn first.
+5. Review the draft baseline with [`../checklists/review.md`](../checklists/review.md).
+6. A human approves it: `status: approved`, `approved_by`, `approved_at`,
+   `version: 1.0.0`; clear `validated_sha`, remove the validation block, and write
+   `approved_sha`.
+7. Repeat for the next boundary, highest churn first.
 
 The backfiller never approves. A backfilled spec is a hypothesis about the
 current system; a human makes it the baseline.

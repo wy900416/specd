@@ -143,8 +143,11 @@ conformance suite prove the code matches the spec; they do not prove the user
 accepts the result.
 
 If the user accepts and the boundary is durable, promote it: confirm high-risk
-facts and agent decisions, resolve conflicts, then set `stage: mature`,
-`status: approved`, `version: 1.0.0`, and `approved_sha`. Mature rules live in
+facts and agent decisions, resolve conflicts, then create the mature candidate —
+`stage: mature`, `status: draft`, `version: 0.1.0`, with `validated_sha` cleared
+and the validation block removed. Review it with
+[`../mature/checklists/review.md`](../mature/checklists/review.md); a human then
+approves it as `1.0.0` with `approved_sha`. Mature rules live in
 [`../mature/SPEC.md`](../mature/SPEC.md).
 
 ## Changing a draft

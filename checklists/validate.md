@@ -18,7 +18,8 @@ Mark every item `pass`, `warning`, or `block`.
 - [ ] `id` is lower-kebab-case and matches the filename; `kind` is in the enum;
       `stage` is absent, `poc`, or `mature`. **block**
 - [ ] POC: no `version`; status `draft`, `validated`, or `deprecated`. Mature:
-      semver; status `draft`, `validated`, `approved`, or `deprecated`; an
+      semver; status `draft`, `validated`, `approved`, or `deprecated`; a
+      `draft`/`validated` candidate is `0.x` (promotion starts at `0.1.0`) and an
       approved baseline is at least `1.0.0`. **block**
 - [ ] `approved` has `approved_by`, `approved_at`, `approved_sha`, no
       `validated_sha`, and no validation block. `draft`/`validated` have no

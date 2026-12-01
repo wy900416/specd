@@ -115,12 +115,12 @@
     block stays excluded, outside that block). List examples and non-examples.
   - Done when: the definition is in SPEC and `specd check` can flag a semantic
     edit that left `validated_sha` in place.
-  - Done: 2026-12-01 — SPEC §9 has a "Semantic edit" subsection with examples
+  - Done: 2026-12-01 — SPEC §8 has a "Semantic edit" subsection with examples
     and non-examples; `tools/check.sh` blocks a non-empty `validated_sha` on a
     spec that is not `validated` (`fm-dangling-sha`), and a validated spec whose
     content changed is already a hash mismatch. Both are covered by tests.
 
-- [ ] **T-008 — Resolve the promotion-version contradiction.**
+- [x] **T-008 — Resolve the promotion-version contradiction.**
   - Evidence: [SPEC.md:94](SPEC.md#L94) says a promoted baseline starts at
     `0.1.0` as a draft and becomes `1.0.0` on approval;
     [mature/SPEC.md:24](mature/SPEC.md#L24) and
@@ -129,6 +129,12 @@
   - Fix: choose one state machine and update every reference; no doc should say
     both.
   - Done when: a single transition table covers POC -> promotion -> release.
+  - Done: 2026-12-01 — kept the two-step model, which the backfiller, the
+    review checklist, adoption Path B, and SPEC already used. SPEC §10 now holds
+    the transition table; mature/SPEC §1, docs/bootstrap §6, and adoption Path A
+    create a `0.1.0` candidate first and approve `1.0.0` after the review.
+    `check.sh` enforces both version states (`fm-version-candidate`,
+    `fm-version-approved`).
 
 - [ ] **T-009 — Make `none` bump consistent and unambiguous.**
   - Evidence: [mature/SPEC.md:154](mature/SPEC.md#L154) defines `none`;
