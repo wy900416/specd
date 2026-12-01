@@ -60,8 +60,9 @@ after implementation and is not a precondition for release.
 
 ## 5. Version and risk
 
-- [ ] `bump` matches the semantic change:
-      `patch` = clarification, `minor` = additive, `major` = breaking. **block**
+- [ ] `bump` is `patch`, `minor`, or `major`: `patch` = editorial or
+      clarification, `minor` = additive, `major` = breaking. There is no `none`
+      release. **block**
 - [ ] `risk` is `low`, `medium`, or `high`, with the reason in `## Impact`.
       **block**
 - [ ] A breaking change is `major` and `compatibility: breaking`. **block**
@@ -70,7 +71,7 @@ after implementation and is not a precondition for release.
 
 ## 6. Approval tier
 
-- [ ] `patch` / `none` + low risk: owner approval recorded. **block**
+- [ ] `patch` + low risk: owner approval recorded. **block**
 - [ ] `minor`: owner approval, and affected consumers notified. **block**
 - [ ] `major`: owner + affected consumers sign-off. **block**
 - [ ] High risk: security/data owner sign-off. **block**

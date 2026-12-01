@@ -117,7 +117,7 @@ A change whose `proposal_sha` does not match the body is not reviewable.
 
 | Bump | Risk | Required approval |
 |---|---|---|
-| `patch` / `none` | low | owner |
+| `patch` | low | owner |
 | `minor` | low / medium | owner, affected consumers notified |
 | `major` | any | owner + affected consumers; migration and rollback required |
 | any | high (security, privacy, data ownership, payments) | owner + security/data owner |
@@ -156,12 +156,13 @@ Semver `MAJOR.MINOR.PATCH`:
 
 | Bump | When |
 |---|---|
-| `none` | editorial only; no semantic change |
-| `patch` | clarification that does not change behaviour |
+| `patch` | editorial or clarification that does not change behaviour |
 | `minor` | additive behaviour or contract field |
 | `major` | breaking contract or behaviour change |
 
-Only a release changes `version`. References use `id@version#REQ-ID`, for example
+Only a release changes `version`, and every release bumps it: there is no `none`
+release, because `id@version` must name exactly one baseline. An editorial change
+is a `patch`. References use `id@version#REQ-ID`, for example
 `orders@1.2.0#REQ-ORD-001`.
 
 ## 7. Retirement and split

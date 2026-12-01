@@ -114,7 +114,8 @@ When the task is a `CHG`:
 
 - At: <ISO-8601>
 - Result: pass | blocked
-- Checklist: checklists/validate.md (<n>/11 checks, <n> blocks, <n> warnings)
+- Checklist: checklists/validate.md @ <12-hex sha256>
+- Checks: §1 pass, §2 pass, §3 pass, §4 pass, §5 pass, §6 pass, §7 pass, §8 pass, §9 pass, §10 pass, §11 n/a
 
 ### Blocking
 
@@ -125,6 +126,14 @@ When the task is a `CHG`:
 - `<file>:<line>` — `<fenced high-risk fact>`; confirm before production
 <!-- END VALIDATION -->
 ```
+
+`Checks` has one entry per section of the checklist you applied. A section is
+`pass` only when every item passed; any warning makes it `pass (<n> warnings)`,
+any block makes it `block (<n>)`, and `n/a` covers a section that does not apply.
+Never report a total pass when a warning exists. `Checklist` carries the first 12
+hex characters of the checklist file's SHA-256, so the record names the version it
+was applied to. For a mature change the same fields go into `## Proposal
+validation`, with `mature/checklists/validate-proposal.md` as the `Checklist`.
 
 Omit `### Blocking` on pass and `### POC risks` when there are none. Other allowed
 warnings go under `### Warnings`. For a mature change, the record is written into

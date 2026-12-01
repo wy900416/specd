@@ -136,7 +136,7 @@
     `check.sh` enforces both version states (`fm-version-candidate`,
     `fm-version-approved`).
 
-- [ ] **T-009 — Make `none` bump consistent and unambiguous.**
+- [x] **T-009 — Make `none` bump consistent and unambiguous.**
   - Evidence: [mature/SPEC.md:154](mature/SPEC.md#L154) defines `none`;
     [agents/change-analyst.md:38](agents/change-analyst.md#L38) and
     [mature/checklists/change.md:63](mature/checklists/change.md#L63) only know
@@ -147,6 +147,11 @@
     `none` and always use `patch`.
   - Done when: all four docs agree, a `none` CHG passes the checklist, and
     `id@version` is unambiguous.
+  - Done: 2026-12-01 — chose the drop option: every release bumps the version, so
+    an editorial change is a `patch`. Removed `none` from mature/SPEC §4 and §6,
+    mature/docs/change-mode, both mature checklists, and the spec-reviewer brief;
+    the change checklist now blocks any other value. `id@version` names exactly
+    one baseline again.
 
 - [ ] **T-010 — Record "affected consumers notified" or stop blocking on it.**
   - Evidence: [mature/SPEC.md:116](mature/SPEC.md#L116) requires notification
@@ -288,7 +293,7 @@
   - Done when: a spec created from the template does not fail validation solely
     because of placeholder rows.
 
-- [ ] **T-023 — Replace "11/11 checks" with evidence.**
+- [x] **T-023 — Replace "11/11 checks" with evidence.**
   - Evidence: [SPEC.md:489](SPEC.md#L489) and
     [checklists/validate.md:141](checklists/validate.md#L141) record
     "11/11 checks, 0 blocks, 1 warning"; the checklist has dozens of checkboxes,
@@ -297,6 +302,11 @@
     never print "11/11" with a warning.
   - Done when: the validation record is auditable per check and identifies the
     checklist version used.
+  - Done: 2026-12-01 — the record now carries `Checklist: <path> @ <12-hex sha>`
+    and `Checks:` with one verdict per section (`pass`, `pass (n warnings)`,
+    `block (n)`, `n/a`), so no total can drift and a warning can never read as a
+    clean pass. `check.sh` enforces both fields (`validation-checklist`,
+    `validation-checks`); tests cover a missing `Checks` and a missing sha.
 
 - [ ] **T-024 — Close the security blacklist and the untrusted-input gaps.**
   - Evidence: [SPEC.md:543](SPEC.md#L543) lists only `<script>`, `<iframe>`,

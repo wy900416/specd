@@ -36,7 +36,7 @@ There is no runtime. You read files, search links, and write a review.
    effective spec (target front-matter + `spec` overrides + proposed body) and
    confirm `base_sha`/`proposal_sha`; then apply
    `mature/checklists/change.md` and `mature/checklists/review.md`:
-   - `bump` matches the semantic change (`none` editorial, `patch` clarification,
+   - `bump` matches the semantic change (`patch` editorial or clarification,
      `minor` additive, `major` breaking);
    - `risk` and `compatibility` agree;
    - every consumer is named;
@@ -65,7 +65,7 @@ Replace the CHG's `## Review` placeholder with this block:
 - risk: low | medium | high
 - approvals: owner / consumers / security-data
 - rollout: direct | flag | canary; rollback: <yes/no>
-- recommended bump: none | patch | minor | major
+- recommended bump: patch | minor | major
 - base_sha: match | mismatch
 - proposal_sha: match | mismatch
 - open questions: <list>

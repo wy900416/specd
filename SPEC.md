@@ -497,6 +497,9 @@ in `changes/`.
 - **Output.** Replace any existing validation block with one new marker-delimited
   `## Validation` block at the end of the spec (the template ships no placeholder;
   the END marker stays the last line) and update `validated_sha` only on pass.
+  Record `At`, `Result`, `Checklist` (path and 12-hex SHA-256), and `Checks`
+  (one verdict per section, with warning or block counts). List only the blocking
+  and warning findings with `file:line`.
   Re-validation never appends a second block. For a mature change, write
   `## Proposal validation` into the CHG and never edit the target. Do not edit
   requirements, assumptions, or decisions.
@@ -528,13 +531,21 @@ A `## Validation` section looks like this:
 
 - At: 2026-11-25T09:00:00+08:00
 - Result: pass
-- Checklist: checklists/validate.md (11/11 checks, 0 blocks, 1 warning)
+- Checklist: checklists/validate.md @ 3b1f0c9d2a7e
+- Checks: §1 pass, §2 pass, §3 pass, §4 pass, §5 pass, §6 pass, §7 pass, §8 pass, §9 pass, §10 pass, §11 n/a
 
 ### POC risks
 
 - `specs/system/url-shortener.md:62` — auth assumed as company SSO; fenced; confirm before production
 <!-- END VALIDATION -->
 ```
+
+`Checks` has one entry per section, in order: `pass` only when every item passed,
+`pass (<n> warnings)` when some warned, `block (<n>)` when some blocked, `n/a`
+when the section does not apply. `Result: pass` requires no `block` entry. A
+warning is never summarised as a total pass. `Checklist` records the first 12 hex
+characters of the checklist file's SHA-256, so the record names the version it was
+applied to.
 
 On a block, keep `Result: blocked` and write `### Blocking` with one `file:line` per
 finding; do not reproduce the checklist table. Other allowed warnings go under
@@ -561,8 +572,9 @@ different one:
 | Released change | `mature` / `approved` | bumped by the `CHG` `bump` | a human releases a `CHG` in `changes/` |
 
 A mature draft is always `0.x`; an approved baseline is never `0.x`. After the
-first approval, only a release changes `version`. The bump rules, semver, and
-`id@version#REQ-ID` references are defined in [`mature/SPEC.md`](mature/SPEC.md)
+first approval, only a release changes `version`, and every release bumps it
+(`patch`, `minor`, or `major` — there is no no-op release). The bump rules, semver,
+and `id@version#REQ-ID` references are defined in [`mature/SPEC.md`](mature/SPEC.md)
 §6.
 
 ## 11. Index

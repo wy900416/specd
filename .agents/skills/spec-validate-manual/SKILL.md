@@ -177,7 +177,8 @@ On pass, edit only the validation block, `status`, and `validated_sha`:
 
 - At: <ISO-8601>
 - Result: pass
-- Checklist: spec-validate-manual (<n>/8 steps, <n> blocks, <n> warnings)
+- Checklist: spec-validate-manual @ <12-hex sha256 of SKILL.md>
+- Checks: §1 pass, §2 pass, §3 pass, §4 pass, §5 pass, §6 pass, §8 pass
 
 ### POC risks
 
@@ -193,7 +194,8 @@ On a block, keep `status: draft`, clear `validated_sha`, and write:
 
 - At: <ISO-8601>
 - Result: blocked
-- Checklist: spec-validate-manual (<n>/8 steps, <n> blocks, <n> warnings)
+- Checklist: spec-validate-manual @ <12-hex sha256 of SKILL.md>
+- Checks: §1 pass, §2 pass, §3 pass, §4 pass, §5 pass, §6 pass, §8 pass
 
 ### Blocking
 
@@ -201,8 +203,11 @@ On a block, keep `status: draft`, clear `validated_sha`, and write:
 <!-- END VALIDATION -->
 ```
 
-`END` is the last line. Omit `### POC risks` when there are none; put other
-allowed warnings under `### Warnings`. Never reproduce the whole checklist table.
+`END` is the last line. `Checks` carries one verdict per check section (§1-§6 and
+§8); a section with warnings is `pass (<n> warnings)`. `Checklist` names the skill
+file and its 12-hex SHA-256. Never claim every section passed when a warning
+exists. Omit `### POC risks` when there are none; put other allowed warnings under
+`### Warnings`. Never reproduce the whole checklist table.
 
 ## 8. Stop conditions
 

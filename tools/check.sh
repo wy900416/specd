@@ -125,7 +125,8 @@ check_spec() {
       [ "$end" -eq "$total" ] || fail "$rel" "$((end + 1))" "content follows END marker" validation-tail
       sed -n "${begin},${end}p" "$f" | grep -qE '^- Result:[[:space:]]*pass[[:space:]]*$' || fail "$rel" "$begin" "Result is not pass" validation-result
       sed -n "${begin},${end}p" "$f" | grep -qE '^- At:[[:space:]]*.+' || fail "$rel" "$begin" "missing At" validation-at
-      sed -n "${begin},${end}p" "$f" | grep -qE '^- Checklist:[[:space:]]*.+' || fail "$rel" "$begin" "missing Checklist" validation-checklist
+      sed -n "${begin},${end}p" "$f" | grep -qE '^- Checklist:[[:space:]]+[^[:space:]]+[[:space:]]+@[[:space:]]+[0-9a-f]{8,64}[[:space:]]*$' || fail "$rel" "$begin" "Checklist must name the file and its sha (path @ sha)" validation-checklist
+      sed -n "${begin},${end}p" "$f" | grep -qE '^- Checks:[[:space:]]+.+' || fail "$rel" "$begin" "missing Checks (one verdict per section)" validation-checks
     fi
     expected=$(fm_value "$f" validated_sha); actual=$(canonical_hash "$f")
     { [ -n "$expected" ] && [ "$expected" = "$actual" ]; } || fail "$rel" 1 "validated_sha does not match the file" validation-hash

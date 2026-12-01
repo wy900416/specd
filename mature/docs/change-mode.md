@@ -98,7 +98,7 @@ The approval tier is in [`../SPEC.md`](../SPEC.md) §4:
 
 | Bump | Risk | Required approval |
 |---|---|---|
-| `patch` / `none` | low | owner |
+| `patch` | low | owner |
 | `minor` | low / medium | owner, affected consumers notified |
 | `major` | any | owner + affected consumers; migration and rollback required |
 | any | high | owner + security/data owner |

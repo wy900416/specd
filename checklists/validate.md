@@ -120,9 +120,10 @@ Apply `SPEC.md` §13; this section records categories, not the pattern lists.
 - [ ] A validation block is wrapped by `<!-- BEGIN/END VALIDATION -->`; the END
       marker is the last line; the record contains no requirements, assumptions,
       or source text. **block**
-- [ ] `At`, `Result`, and `Checklist` are present; `At` is later than or equal to
-      `updated` when `updated` exists; `Result` agrees with the status; only
-      findings carry `file:line`. **block**
+- [ ] `At`, `Result`, `Checklist`, and `Checks` are present; `Checklist` names the
+      file and its 12-hex SHA-256; `Checks` has one verdict per section; `At` is
+      later than or equal to `updated`; `Result` agrees with the status and the
+      section verdicts; only findings carry `file:line`. **block**
 - [ ] Exactly one validation block exists; a second block means the record was
       appended instead of replaced. **block**
 - [ ] A `blocked` or stale record leaves the spec `draft` with `validated_sha`
@@ -145,7 +146,8 @@ Write this into the spec:
 
 - At: <ISO-8601>
 - Result: pass | blocked
-- Checklist: checklists/validate.md (<n>/11 checks, <n> blocks, <n> warnings)
+- Checklist: checklists/validate.md @ <12-hex sha256>
+- Checks: §1 pass, §2 pass, §3 pass, §4 pass, §5 pass, §6 pass, §7 pass, §8 pass, §9 pass, §10 pass (1 warning), §11 n/a
 
 ### Blocking
 
@@ -156,6 +158,13 @@ Write this into the spec:
 - specs/system/url-shortener.md:62 — auth assumed as company SSO; fenced; confirm before production
 <!-- END VALIDATION -->
 ```
+
+`Checks` has one entry per section, in order. A section is `pass` only when every
+item passed; any warning makes it `pass (<n> warnings)`, any block makes it
+`block (<n>)`. Use `n/a` when the section's condition does not apply (§11 without
+an index). `Result: pass` requires no `block` entry. `Checklist` records the first
+12 hex characters of `sha256sum checklists/validate.md`, so the record names the
+checklist version it was applied to.
 
 On pass, omit `### Blocking`; on block, include one `file:line` per finding. Omit
 `### POC risks` when there are none. Other warnings go under `### Warnings`.

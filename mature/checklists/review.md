@@ -39,7 +39,7 @@ pinned standard, or bump the wrong version.
 
 | Change | Bump | Example |
 |---|---|---|
-| Typo, formatting, clarification that does not change behaviour | `none` or `patch` | Rewording a sentence |
+| Typo, formatting, clarification that does not change behaviour | `patch` | Rewording a sentence |
 | New optional field, new endpoint, additive behaviour | `minor` | Adding `metadata` to a response |
 | Removing a field, changing a type, new required field, changed state machine | `major` | Renaming `order_id` to `id` |
 | New spec, first release | `0.1.0` draft, then `1.0.0` on approval | A new service spec |
@@ -94,7 +94,7 @@ does not satisfy the change checklist.
 - risk: low | medium | high
 - approvals: owner / consumers / security-data
 - rollout: direct | flag | canary; rollback: <yes/no>
-- recommended bump: none | patch | minor | major
+- recommended bump: patch | minor | major
 - agent decisions: <count, high-risk ones, accepted or overridden>
 - open questions: <list>
 - recommendation: ready to release | revise | reject

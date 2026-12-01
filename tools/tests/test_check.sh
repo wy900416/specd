@@ -73,13 +73,40 @@ A small team needs short links.
 
 - At: 2026-11-25T09:00:00+08:00
 - Result: pass
-- Checklist: checklists/validate.md (11/11 checks, 0 blocks, 0 warnings)
+- Checklist: checklists/validate.md @ 0123456789ab
+- Checks: §1 pass, §2 pass, §3 pass, §4 pass, §5 pass, §6 pass, §7 pass, §8 pass, §9 pass, §10 pass, §11 n/a
 <!-- END VALIDATION -->
 EOF
 
 hash=$(bash "$CHECK" hash "$SPEC")
 [ ${#hash} -eq 64 ]
 sed -i "s/0000000000000000000000000000000000000000000000000000000000000000/$hash/" "$SPEC"
+bash "$CHECK" check --root "$ROOT" >/dev/null
+
+# T-023: the record names the checklist sha and carries per-section verdicts.
+rehash() {
+  local h
+  h=$(bash "$CHECK" hash "$SPEC")
+  sed -i "s/^validated_sha: \".*\"$/validated_sha: \"$h\"/" "$SPEC"
+}
+CHECKS='- Checks: §1 pass, §2 pass, §3 pass, §4 pass, §5 pass, §6 pass, §7 pass, §8 pass, §9 pass, §10 pass, §11 n/a'
+
+sed -i '/^- Checks:/d' "$SPEC"; rehash
+if bash "$CHECK" check --root "$ROOT" >"$ROOT/out" 2>&1; then
+  echo "expected a record without Checks to fail" >&2
+  exit 1
+fi
+grep -q "missing Checks" "$ROOT/out"
+sed -i "/^- Checklist:/a $CHECKS" "$SPEC"; rehash
+bash "$CHECK" check --root "$ROOT" >/dev/null
+
+sed -i 's/ @ 0123456789ab$//' "$SPEC"; rehash
+if bash "$CHECK" check --root "$ROOT" >"$ROOT/out" 2>&1; then
+  echo "expected a Checklist without a sha to fail" >&2
+  exit 1
+fi
+grep -q "Checklist must name the file" "$ROOT/out"
+sed -i 's|^- Checklist: checklists/validate.md$|- Checklist: checklists/validate.md @ 0123456789ab|' "$SPEC"; rehash
 bash "$CHECK" check --root "$ROOT" >/dev/null
 
 # T-001: the validation record is bound to the canonical hash, so a rewritten
@@ -128,7 +155,8 @@ cat >> "$SPEC" <<'EOF'
 
 - At: 2026-11-26T10:00:00+08:00
 - Result: pass
-- Checklist: checklists/validate.md (1/1 checks, 0 blocks, 0 warnings)
+- Checklist: checklists/validate.md @ 0123456789ab
+- Checks: §1 pass
 <!-- END VALIDATION -->
 EOF
 if bash "$CHECK" check --root "$ROOT" >"$ROOT/out" 2>&1; then
