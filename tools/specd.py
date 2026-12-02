@@ -265,6 +265,15 @@ def check_spec(recs, rel="<spec>", proposal=False):
     h = one(recs, "hash") or {}
     if proposal:
         return errors, warnings, computed
+    approvals = [r for r in recs if r["t"] == "approval"]
+    if status != "approved" and approvals:
+        errors.append(f"{rel}: approval records on a spec that is not approved")
+    if status == "approved" and any(r["t"] == "val" for r in recs):
+        errors.append(f"{rel}: approved spec must not carry a val record")
+    if status == "validated" and h.get("approved"):
+        errors.append(f"{rel}: validated spec must not carry hash.approved")
+    if status == "approved" and h.get("validated"):
+        errors.append(f"{rel}: approved spec must not carry hash.validated")
     if status == "validated":
         val = one(recs, "val")
         if not val:

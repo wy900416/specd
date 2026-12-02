@@ -133,6 +133,14 @@ proposal_sha: "{phash}"
         assert "missing `schema`" in result.stderr, result.stderr
         demo.write_text(text)
 
+        # Approval records on a non-approved spec block.
+        text = demo.read_text()
+        demo.write_text(text.replace("hash|", "approval|owner|tony|2026-12-02|release|sha256:0123456789ab\n" + "hash|", 1))
+        result = run("check", "--root", str(root))
+        assert result.returncode == 1
+        assert "approval records on a spec that is not approved" in result.stderr, result.stderr
+        demo.write_text(text)
+
         # A missing link target blocks.
         text = demo.read_text()
         demo.write_text(text.replace("hash|", "link|depends-on|missing-spec\n" + "hash|", 1))
