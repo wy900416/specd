@@ -123,8 +123,8 @@ Apply `SPEC.md` §13 to every field; this section records categories.
 
 Only when `specs/index.jsonl` exists:
 
-- [ ] `generated_at` and `spec_count` are present; `spec_count` matches the spec
-      files; every row has a matching spec. **warning**
+- [ ] A header line has `generated_at` and `spec_count`; `spec_count` matches the
+      spec files; every row has a matching spec. **warning**
 
 ## Output
 

@@ -1,7 +1,7 @@
 ---
 plan: "plan-url-shortener"
 spec: "url-shortener"
-spec_sha: "d894b0ca3f8f50fdae6775e2565e21180a0c969d5f5c7541007747b7a722b18d"
+spec_sha: "39dd12290543cc2e2158b94e608d0d8334bcf2858a6db2289f6a58fc1b0fa2fd"
 change: ""
 status: draft
 updated: 2026-12-02

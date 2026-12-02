@@ -65,7 +65,7 @@ Mark every item `pass`, `warning`, or `block`.
 
 ## 7. Risks and fences
 
-- [ ] Every `Risk: high` assumption from the spec appears. **block**
+- [ ] Every `asm` with `risk: high` from the spec appears. **block**
 - [ ] The fake boundary is stated (data, provider, auth, money, PII). **block**
 - [ ] No plan step touches real users, money, or PII for a fenced fact. **block**
 - [ ] An irreversible step is named and waits for the user's confirmation.

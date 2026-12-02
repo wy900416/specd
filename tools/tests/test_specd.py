@@ -63,7 +63,7 @@ def main():
 
         plan = root / "plans/demo.md"
         plan.write_text(f"---\nplan: \"plan-demo\"\nspec: \"demo\"\nspec_sha: \"{demo_hash}\"\n"
-                        f"status: ready\n---\n# Plan\n")
+                        f"status: ready\nupdated: 2026-12-02\n---\n# Plan\n")
 
         proposal = (f"schema|specd/1\n"
                     f"spec|orders|system|mature|draft|1.0.1|team|2026-12-02|Orders|Orders.\n"
@@ -89,6 +89,9 @@ compatibility: backward
 result_status: approved
 status: proposed
 owner: "team"
+consumers: []
+approvals: []
+notified: []
 proposal_sha: "{phash}"
 ---
 <!-- BEGIN PROPOSED BODY -->
@@ -155,9 +158,32 @@ proposal_sha: "{phash}"
         result = run("ctx", str(demo), "--req", "REQ-DEMO-001", "--format", "card")
         assert "req REQ-DEMO-001" in result.stdout
 
-        # Index has one line per spec.
+        # Index has one header and one line per spec.
         result = run("index", str(root))
-        assert '"demo"' in result.stdout and '"orders"' in result.stdout
+        assert '"spec_count": 2' in result.stdout and '"demo"' in result.stdout
+
+        # Duplicate spec ids and self-links block.
+        dup = root / "specs/system/dup.slf"
+        dup.write_text(demo.read_text())
+        result = run("check", "--root", str(root))
+        assert result.returncode == 1
+        assert "duplicate spec id 'demo'" in result.stderr, result.stderr
+        dup.unlink()
+
+        text = demo.read_text()
+        demo.write_text(text.replace("hash|", "link|relates-to|demo\n" + "hash|", 1))
+        result = run("check", "--root", str(root))
+        assert result.returncode == 1
+        assert "spec links to itself" in result.stderr, result.stderr
+        demo.write_text(text)
+
+        # A mature candidate must be 0.x.
+        text = demo.read_text()
+        demo.write_text(text.replace("|system|poc|validated||", "|system|mature|draft|5.0.0|"))
+        result = run("check", "--root", str(root))
+        assert result.returncode == 1
+        assert "a mature candidate is 0.x" in result.stderr, result.stderr
+        demo.write_text(text)
 
     print("specd tests passed")
 

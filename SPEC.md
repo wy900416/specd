@@ -12,7 +12,7 @@ the user echoes the exact hash (§7).
 
 **Precedence.** `SPEC.md` > `mature/SPEC.md` (mature rules only) > checklists >
 agent briefs > `README.md` and `docs/`. A lower tier that contradicts a higher one
-is a bug in the lower one. A real conflict goes into `## Conflicts` and to the
+is a bug in the lower one. A real conflict goes into a `conf` record and to the
 user, never settled by guessing.
 
 This file is the constitution: it is exempt from the docs' one-job rule.
@@ -84,9 +84,10 @@ req|REQ-URL-SHORTENER-001|Create a short code|must|user|an absolute http or http
 | `approval` | `role, name, at, scope, echo` |
 | `notif` | `consumer, name, at, channel` |
 
-A spec has exactly one `spec`, one `src`, one `ctx`, one `val` when validated,
-one `hash` when validated or approved, and at least one `goal` and one `req` for
-`kind: system`. `asm`, `dec`, `conf`, `link`, `approval`, and `notif` are optional
+A spec has exactly one `spec`, one `ctx`, one `val` when validated, and one
+`hash` when validated or approved, at least one `goal` and one `req` for
+`kind: system`, and one or more `src` records. `src` is append-only: a new
+source entry adds a dated record; it never rewrites an earlier one. `asm`, `dec`, `conf`, `link`, `approval`, and `notif` are optional
 and repeatable. Empty record values are allowed; a missing required record blocks.
 
 Rules:
@@ -262,8 +263,8 @@ The `spec-validator` applies `checklists/validate.md` and, on pass, adds one `va
 record and sets `hash.validated`, `status: validated`. The builder and verifier may
 rely on it. It is read-only until a semantic edit reopens it as a draft.
 
-The hash is **canonical**: sort every record except `hash` by `(type, id)`,
-serialize each with the SLF escaping above, join with `\n`, and SHA-256. Reordering
+The hash is **canonical**: sort every record except `hash` by `(type, id)`, then by its
+serialized line, join with `\n`, and SHA-256. Reordering
 records, blank lines, or the position of the hash record never changes it. Compute
 it with:
 

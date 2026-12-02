@@ -42,8 +42,8 @@ content changed, so the recorded `hash|...` no longer matches.
 The spec was validated in a separate context against `checklists/validate.md`;
 the `val` record names the checklist hash and the `hash` record binds the result
 to the canonical SLF hash. The authorization guess ("any team member may create a
-short link") is a fenced high-risk fact (`risk|high`, `conf|agent (POC)`) and must
-be confirmed before production.
+short link") is a fenced high-risk fact: its `asm` record has `high` risk and
+`conf: agent (POC)`, and must be confirmed before production.
 
 This example is a format walkthrough, not a production system. The POC code and
 acceptance run are not included yet.

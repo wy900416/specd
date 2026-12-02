@@ -25,7 +25,9 @@ one block, `2` usage or parse error.
   unique ids; `goal.maps` targets and coverage;
 - `asm` basis/risk/conf/revisit; high-risk fences; open `conf`; `link` rel/target;
 - `val` fields and the hash on `validated`; one `approval` and the hash on
-  `approved`; orphaned `val`/`hash` on a non-validated spec;
+  `approved`; orphaned `val`/`hash` on a non-validated spec; approval records on
+  a non-approved spec; a mature `1.0.0` baseline vs a `0.x` candidate;
+- duplicate spec ids across files, self-links, and missing link targets;
 - plans: required front-matter, target exists and is validated/approved, and a
   `ready`/`done` plan's `spec_sha` matches the spec's canonical hash;
 - changes: the id, enum fields, `base_version`/`base_sha`, exactly one proposal

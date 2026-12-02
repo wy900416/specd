@@ -25,7 +25,7 @@ You never approve or release.
    - **Work tracks:** disjoint files, dependencies, and "done when".
    - **Test strategy:** every in-scope `REQ-` and every acceptance criterion
      mapped to a test file and level.
-   - **Risks and fences:** every `Risk: high` assumption, the fake boundary, and
+   - **Risks and fences:** every high-risk `asm` (`risk: high`), the fake boundary, and
      any step that waits for the user.
 3. Set `spec_sha` to the spec's canonical hash (`hash.validated` or `hash.approved`) and
    `status: draft`. Apply `checklists/plan.md`; set `ready` only on a clean pass.

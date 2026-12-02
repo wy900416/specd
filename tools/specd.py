@@ -20,6 +20,7 @@ Exit codes: 0 no blocks, 1 at least one block, 2 usage/parse error.
 """
 
 import argparse
+from datetime import datetime, timezone
 import hashlib
 import json
 import re
@@ -130,15 +131,16 @@ def dump(recs):
     return "\n".join(lines) + "\n"
 
 
+def rec_line(r):
+    return "|".join([r["t"]] + [
+        (";".join(esc(x) for x in r.get(n, "")) if n in LISTS else esc(r.get(n, "")))
+        for n in SCHEMA[r["t"]]])
+
+
 def canon(recs):
     body = [r for r in recs if r["t"] != "hash"]
-    body.sort(key=lambda r: (r["t"], str(r.get("id", ""))))
-    return "".join(
-        "|".join([r["t"]] + [
-            (";".join(esc(x) for x in r.get(n, "")) if n in LISTS else esc(r.get(n, "")))
-            for n in SCHEMA[r["t"]]]) + "\n"
-        for r in body
-    )
+    body.sort(key=lambda r: (r["t"], str(r.get("id", "")), rec_line(r)))
+    return "\n".join(rec_line(r) for r in body)
 
 
 def digest(recs):
@@ -164,6 +166,8 @@ def check_spec(recs, rel="<spec>", proposal=False):
         if r["t"] not in SCHEMA:
             err(r, f"unknown record type {r['t']!r}")
     schema = one(recs, "schema")
+    if recs and recs[0]["t"] != "schema":
+        errors.append(f"{rel}: the first record must be `schema`")
     if schema is None:
         errors.append(f"{rel}: missing `schema` record")
     elif schema.get("v") != "specd/1":
@@ -235,6 +239,8 @@ def check_spec(recs, rel="<spec>", proposal=False):
 
     for r in recs:
         if r["t"] == "asm":
+            if not r.get("basis"):
+                err(r, "missing basis")
             if r.get("risk") not in {"low", "medium", "high"}:
                 err(r, "risk must be low, medium, or high")
             if not CONFIRMED.fullmatch(str(r.get("conf", ""))):
@@ -270,10 +276,20 @@ def check_spec(recs, rel="<spec>", proposal=False):
         errors.append(f"{rel}: approval records on a spec that is not approved")
     if status == "approved" and any(r["t"] == "val" for r in recs):
         errors.append(f"{rel}: approved spec must not carry a val record")
-    if status == "validated" and h.get("approved"):
-        errors.append(f"{rel}: validated spec must not carry hash.approved")
-    if status == "approved" and h.get("validated"):
-        errors.append(f"{rel}: approved spec must not carry hash.validated")
+    if status != "approved" and h.get("approved"):
+        errors.append(f"{rel}: hash.approved on a spec that is not approved")
+    if status != "validated" and h.get("validated"):
+        errors.append(f"{rel}: hash.validated on a spec that is not validated")
+    if status not in {"validated", "approved"} and any(r["t"] == "val" for r in recs):
+        errors.append(f"{rel}: val record on a spec that is not validated")
+    if stage == "mature" and version:
+        major = str(version).split(".")[0]
+        if status == "approved" and not major.isdigit():
+            err(spec, "approved version must be at least 1.0.0")
+        if status == "approved" and major == "0":
+            err(spec, "approved version must be at least 1.0.0")
+        if status in {"draft", "validated"} and not str(version).startswith("0."):
+            err(spec, "a mature candidate is 0.x")
     if status == "validated":
         val = one(recs, "val")
         if not val:
@@ -291,14 +307,18 @@ def check_spec(recs, rel="<spec>", proposal=False):
 
 
 def scan_specs(root):
-    found = {}
+    found, dups = {}, []
     for path in sorted(Path(root).glob("specs/**/*.slf")):
         recs = load(path)
         spec = one(recs, "spec")
         if spec:
-            found[spec.get("id")] = {"path": path, "recs": recs,
-                                     "hash": digest(recs), "spec": spec}
-    return found
+            sid = spec.get("id")
+            if sid in found:
+                dups.append((sid, path))
+            else:
+                found[sid] = {"path": path, "recs": recs,
+                              "hash": digest(recs), "spec": spec}
+    return found, dups
 
 
 def front_matter(path):
@@ -321,7 +341,7 @@ def check_plan(path, specs):
     rel = str(path)
     meta, _ = front_matter(path)
     errors = []
-    for key in ("plan", "spec", "spec_sha", "status"):
+    for key in ("plan", "spec", "spec_sha", "status", "updated"):
         if not meta.get(key):
             errors.append(f"{rel}: missing `{key}`")
     if meta.get("status") not in {"draft", "ready", "done", "stale"}:
@@ -350,12 +370,24 @@ def check_chg(path, specs):
     rel = str(path)
     meta, _ = front_matter(path)
     errors = []
-    for key in ("id", "kind", "target", "base_version", "base_sha", "bump",
-                "risk", "compatibility", "result_status", "status", "proposal_sha"):
-        if not meta.get(key):
+    for key in ("id", "kind", "title", "target", "base_version", "base_sha",
+                "bump", "risk", "compatibility", "result_status", "status",
+                "owner", "consumers", "approvals", "notified", "proposal_sha"):
+        if meta.get(key) is None or meta.get(key) == "":
             errors.append(f"{rel}: missing `{key}`")
     if meta.get("kind") != "change":
         errors.append(f"{rel}: kind must be change")
+    if meta.get("bump") not in {"patch", "minor", "major"}:
+        errors.append(f"{rel}: bump must be patch, minor, or major")
+    if meta.get("risk") not in {"low", "medium", "high"}:
+        errors.append(f"{rel}: risk must be low, medium, or high")
+    if meta.get("compatibility") not in {"backward", "additive", "breaking"}:
+        errors.append(f"{rel}: compatibility must be backward, additive, or breaking")
+    if meta.get("result_status") not in {"approved", "deprecated"}:
+        errors.append(f"{rel}: result_status must be approved or deprecated")
+    text = Path(path).read_text(encoding="utf-8")
+    if text.count("<!-- BEGIN PROPOSED BODY -->") != 1 or text.count("<!-- END PROPOSED BODY -->") != 1:
+        errors.append(f"{rel}: need exactly one proposed-body marker pair")
     if not re.fullmatch(r"CHG-\d{8}-[0-9a-f]{8}-.+", meta.get("id", "")):
         errors.append(f"{rel}: id must be CHG-<YYYYMMDD>-<8hex>-<target>")
     if meta.get("status") not in {"proposed", "released"}:
@@ -391,14 +423,18 @@ def check_chg(path, specs):
 
 
 def check_root(root):
-    specs = scan_specs(root)
+    specs, dups = scan_specs(root)
     errors, warnings = [], []
+    for sid, path in dups:
+        errors.append(f"{path}: duplicate spec id {sid!r}")
     for sid, info in specs.items():
         e, w, _ = check_spec(info["recs"], str(info["path"]))
         errors += e; warnings += w
         for r in info["recs"]:
             if r["t"] == "link" and not str(r.get("target", "")).startswith(("http://", "https://")):
-                if r.get("target") not in specs:
+                if r.get("target") == sid:
+                    errors.append(f"{info['path']}:{r['_line']}: spec links to itself")
+                elif r.get("target") not in specs:
                     errors.append(f"{info['path']}:{r['_line']}: link target {r.get('target')!r} does not exist")
 
     plans = list(Path(root).glob("plans/*.md"))
@@ -497,18 +533,23 @@ def render(recs):
 
 
 def index(directory):
+    rows = []
     for path in sorted(Path(directory).glob("specs/**/*.slf")):
         recs = load(path)
         spec = one(recs, "spec")
         if not spec:
             continue
-        print(json.dumps({
+        rows.append({
             "id": spec.get("id"), "stage": spec.get("stage"),
             "status": spec.get("status"), "owner": spec.get("owner"),
             "reqs": sum(1 for r in recs if r["t"] == "req"),
             "open_conflicts": sum(1 for r in recs if r["t"] == "conf" and r.get("resolution") == "open"),
             "hash": digest(recs)[:12],
-        }, sort_keys=True, ensure_ascii=False))
+        })
+    print(json.dumps({"generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+                      "spec_count": len(rows)}, sort_keys=True))
+    for row in rows:
+        print(json.dumps(row, sort_keys=True, ensure_ascii=False))
 
 
 def main():

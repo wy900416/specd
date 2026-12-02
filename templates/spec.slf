@@ -4,5 +4,5 @@ src|<YYYY-MM-DD>|<the user's description, verbatim>
 ctx|<the problem, the user, and the boundary>|<non-goal 1>;<non-goal 2>
 goal|GOAL-001|<observable signal>|<what the user does>|<what they see>|REQ-<ID>-001
 req|REQ-<ID>-001|<testable statement>|must|user|<precondition>|<action>|<observable outcome>|
-asm|ASM-001|<assumption>|<basis>|<low|medium|high>|<agent (POC)|user, YYYY-MM-DD|needs-human|no>|<revisit>
+asm|ASM-001|<assumption>|<basis>|<low, medium, or high>|<agent (POC), user DATE, needs-human, or no>|<revisit>
 dec|DEC-001|<question>|<chosen>|<why>|<alternative>|true|<revisit>
