@@ -387,6 +387,11 @@ def check_root(root):
     for sid, info in specs.items():
         e, w, _ = check_spec(info["recs"], str(info["path"]))
         errors += e; warnings += w
+        for r in info["recs"]:
+            if r["t"] == "link" and not str(r.get("target", "")).startswith(("http://", "https://")):
+                if r.get("target") not in specs:
+                    errors.append(f"{info['path']}:{r['_line']}: link target {r.get('target')!r} does not exist")
+
     plans = list(Path(root).glob("plans/*.md"))
     for path in plans:
         errors += check_plan(path, specs)

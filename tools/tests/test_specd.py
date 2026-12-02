@@ -133,6 +133,14 @@ proposal_sha: "{phash}"
         assert "missing `schema`" in result.stderr, result.stderr
         demo.write_text(text)
 
+        # A missing link target blocks.
+        text = demo.read_text()
+        demo.write_text(text.replace("hash|", "link|depends-on|missing-spec\n" + "hash|", 1))
+        result = run("check", "--root", str(root))
+        assert result.returncode == 1
+        assert "link target 'missing-spec' does not exist" in result.stderr, result.stderr
+        demo.write_text(text)
+
         # ctx selects one requirement; the card form is labelled.
         result = run("ctx", str(demo), "--req", "REQ-DEMO-001")
         assert "REQ-DEMO-001" in result.stdout and "GOAL-001" in result.stdout
