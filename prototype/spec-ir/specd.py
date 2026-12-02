@@ -73,7 +73,7 @@ def err(errors, rec, msg):
     errors.append(f"{rec.get('t', '?')}:{rec.get('_line', '?')}: {msg}")
 
 
-def check(recs):
+def check(recs, computed=None):
     errors, warnings = [], []
     for r in recs:
         if r.get("t") not in TYPES:
@@ -159,7 +159,7 @@ def check(recs):
             if not r.get("target"):
                 err(errors, r, "missing target")
 
-    computed = digest(recs)
+    computed = computed or digest(recs)
     h = one(recs, "hash") or {}
     if status == "validated":
         val = one(recs, "val")

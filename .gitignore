@@ -8,3 +8,7 @@
 # OS / editor
 .DS_Store
 *.swp
+
+# Python caches
+__pycache__/
+*.pyc
