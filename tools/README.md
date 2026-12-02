@@ -1,95 +1,60 @@
-# specd shell linter
+# specd checker
 
-A small, optional Bash linter for the mechanical subset of `SPEC.md`. Markdown
-is still the source of truth: it reads specs, plans, and change records and never
-rewrites one, approves a baseline, or judges product truth. It needs only Bash,
-`awk`, and a SHA-256 tool.
+[`specd.py`](specd.py) is the required checker and context tool. It reads SLF
+records (`specs/system/<id>.slf`), plan front-matter, and change envelopes; it
+never rewrites a spec, approves a baseline, or judges product truth.
 
 ```bash
-# Canonical hash (the same filter as SPEC.md §8)
-bash tools/check.sh hash specs/system/url-shortener.md
-
-# Hash the proposed body in a CHG
-bash tools/check.sh hash changes/CHG-20261130-a1b2c3d4-orders.md --proposal
-
-# Check all specs, plans, and changes under <root>
-bash tools/check.sh check --root .
+python3 tools/specd.py check --root .              # specs, plans, changes
+python3 tools/specd.py check specs/system/x.slf    # one spec
+python3 tools/specd.py hash specs/system/x.slf     # canonical hash
+python3 tools/specd.py ctx <spec> --req REQ-...    # one requirement + context
+python3 tools/specd.py ctx <spec> --format card    # labelled lines
+python3 tools/specd.py render <spec>               # Markdown for audit
+python3 tools/specd.py index .                     # one line per spec
 ```
 
-Exit codes: `0` no blocks, `1` at least one block, `2` usage or missing
-`sha256sum`/`shasum`.
+It needs Python 3.10+ and no packages. Exit codes: `0` no blocks, `1` at least
+one block, `2` usage or parse error.
 
 ## What it checks
 
-- frontmatter: closed block, `id`/filename, lower-kebab id, kind, status/stage,
-  version rules;
-- required sections: `Source`, `Context`, `Requirements`,
-  `Assumptions`, `Agent Decisions`, `Conflicts`; `Acceptance` for `system`;
-  `Validation` for `validated`;
-- `### REQ-` headings whose prefix is the spec `id` uppercased, with no duplicate
-  ids within or across specs;
-- duplicate spec ids across `specs/` (unique ids are what make the REQ prefix
-  collision-free);
-- links: `rel` is known, the target exists (or is an absolute URL), no self-link,
-  and no duplicate `(spec, rel, target)` triple;
-- plans: `plan`, `spec`, `spec_sha`, and `status` are present; the target exists
-  and is validated/approved; a `ready` or `done` plan's `spec_sha` matches the
-  target's canonical hash;
-- changes: CHG id format and filename, `kind: change`, enum fields, a `notified`
-  array, one proposed-body marker pair, `proposal_sha` matches the body, and a
-  `proposed` CHG's target is an approved baseline with matching `base_version`
-  and `base_sha`;
-- validation markers, `END` last, `Result: pass`, `At`, `Checklist`, and the
-  canonical hash against `validated_sha` / `approved_sha`, with the validation
-  block inside the hashed content;
-- approved specs must not carry a validation block, and must record `approved_by`
-  and `approved_at`;
-- a released CHG contains an approval echo (`sha256:<12hex>`); the agent writes
-  it after the user echoes the hash (`SPEC.md` §7). This is a presence check: the
-  value is not matched to a spec or to `approved_sha`.
+- the `schema|specd/1` line, the record types, and the field count per type;
+- one `spec` record; `kind: system`; `stage`/`status`/`version` rules;
+- `src`, `ctx`, at least one `goal` and one `req`; `REQ-<ID>-NNN` prefixes and
+  unique ids; `goal.maps` targets and coverage;
+- `asm` basis/risk/conf/revisit; high-risk fences; open `conf`; `link` rel/target;
+- `val` fields and the hash on `validated`; one `approval` and the hash on
+  `approved`; orphaned `val`/`hash` on a non-validated spec;
+- plans: required front-matter, target exists and is validated/approved, and a
+  `ready`/`done` plan's `spec_sha` matches the spec's canonical hash;
+- changes: the id, enum fields, `base_version`/`base_sha`, exactly one proposal
+  block, `proposal_sha`, the proposal parsed and checked as a spec, and the
+  target of a proposed CHG.
 
 ## What it does not check
 
-- full YAML/tables: `approvals`/`notified` entry contents, `spec` overrides,
-  assumption/decision/conflict cells;
-- link direction policy, or edges beyond the one `system` kind;
-- plan file maps, work tracks, DAG, disjoint files, or test-strategy coverage;
-- CHG impact, compatibility, migration, rollback, or the evidence behind a
-  notification;
-- acceptance `Maps to` completeness;
-- `## Source` dates, `repo:`/`global-skill:` evidence, placeholders, BOM/CRLF,
-  security patterns;
-- the per-section verdicts in `Checks` are hashed but not verified: a record can
-  claim `§1 pass` and still match its own hash. Only an edit made after the hash
-  was written is caught;
+- whether a requirement is right, whether a `th` is observable in the real
+  system, or whether the user accepts the result;
+- prose in the CHG envelope (impact, rollout, review) beyond the required
+  front-matter and the proposal block;
 - whether an approval echo came from a real user, which approval it belongs to,
-  or that it matches the target's `approved_sha`: any `sha256:<12hex>` in a
-  released CHG satisfies the check, and the chat is invisible.
-- semantics: whether a requirement is right, whether a `Then` is observable,
-  whether the user accepts the result.
-
-The linter targets Linux/GNU coreutils; it uses `sort -z` so multi-spec output is
-stable. On BSD/macOS `sort`, switch to newline-separated `find | sort` (and quote
-the paths accordingly).
-
-It is a linter, not a gate. The output says this on every run so nobody mistakes
-green for a full validation.
+  or that it equals `hash.approved`; the checker sees the recorded
+  `sha256:<12hex>`;
+- record semantics beyond the schema: a `checks` verdict is accepted as written;
+- whether `specs/index.jsonl` is fresh (regenerate it with `index`).
 
 ## Tests and CI
 
 ```bash
-bash tools/tests/test_check.sh
+python3 tools/tests/test_specd.py
 ```
 
-The test builds a valid spec, a broken spec (missing owner, duplicate `REQ-`), a
-bad link, a stale plan, and a CHG with a tampered proposed body, then asserts the
-linter passes the good fixtures and blocks each bad one. The test also covers the
-id, hash, and validation-record rules. [`.github/workflows/specd.yml`](../.github/workflows/specd.yml)
-runs the test, the repository check, and `check --root examples/url-shortener` on
-push and pull request.
+The test builds a valid spec, an approved baseline, a plan, and a CHG, then
+mutates a `req` id, the plan hash, and the proposal. CI runs the test, the
+repository check, and the worked example on push and pull request.
 
-## No shell?
+## No Python?
 
-Apply `checklists/validate.md` by hand. If no canonical hash can be computed,
-write a blocked record instead of claiming a pass; the validator never reports a
-hash it did not verify.
+Apply `checklists/validate.md` by hand and write a blocked record; never claim a
+hash you did not compute.

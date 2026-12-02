@@ -12,9 +12,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Run shell linter tests
-        run: bash tools/tests/test_check.sh
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run checker tests
+        run: python3 tools/tests/test_specd.py
       - name: Check the repository
-        run: bash tools/check.sh check --root .
+        run: python3 tools/specd.py check --root .
       - name: Check the worked example
-        run: bash tools/check.sh check --root examples/url-shortener
+        run: python3 tools/specd.py check --root examples/url-shortener

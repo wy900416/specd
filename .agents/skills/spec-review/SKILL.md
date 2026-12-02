@@ -5,6 +5,6 @@ whenToUse: "A spec is being promoted to mature stage, a contract change needs cr
 ---
 Read `agents/spec-validator.md` § "Mature review" for the procedure.
 Read `mature/checklists/change.md` §5 for the gate.
-Read `mature/SPEC.md` for the rules.
+Read `mature/SPEC.md` for the rules; the proposal is an SLF record set.
 Write `## Review` into the CHG, or `reviews/<id>.review.md` for a promotion.
 Do not approve or release; the user approves by echoing the hash.

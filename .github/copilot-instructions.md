@@ -1,17 +1,17 @@
 # specd
 
-This repository is a **specd seed**: Markdown specs. Authoring needs no runtime or
-build step; an optional shell linter lives in `tools/`.
+This repository is a **specd seed**: specs are SLF record files (`specs/system/
+<id>.slf`), one record per line. The checker and context tool is
+`tools/specd.py`; Markdown is generated only for audit.
 
 Read [`AGENTS.md`](../AGENTS.md) for routing and hard rules, and
-[`SPEC.md`](../SPEC.md) for the normative format. This file only points there; it
-does not repeat them. If the two disagree, `SPEC.md` wins.
+[`SPEC.md`](../SPEC.md) §3 for the record schema. This file only points there.
 
 - **Quick feedback or a demo:** use the `spike` agent (or `/spike`).
 - **New spec:** use the `specd` agent. It delegates spec-author -> validator.
 - **Mature target** (`stage: mature`, `status: approved`): read `mature/SPEC.md`;
   the `spec-author` agent handles the change or the backfill. Never edit the
-  approved target. The agent writes `approved_sha` only after the user echoes the
+  approved target. The agent writes `hash.approved` only after the user echoes the
   exact hash; an agent never approves its own change.
 - **Implement:** require `status: validated`, then `builder` + `verifier`.
 

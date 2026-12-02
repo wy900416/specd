@@ -11,9 +11,10 @@ paths that create one: promotion, backfill, or the first manual baseline.
 
 ## Promotion
 
-A validated POC spec becomes a candidate (`0.1.0`, `stage: mature`), is reviewed
+A validated SLF spec becomes a candidate (`0.1.0`, `stage: mature`), is reviewed
 into `reviews/<id>.review.md`, and is approved as `1.0.0` after the user echoes the
-exact hash. The agent writes the baseline. See [`SPEC.md`](SPEC.md) §1.
+exact hash. The agent writes `hash.approved` and the `approval` records. See
+[`SPEC.md`](SPEC.md) §1.
 
 ## Adoption paths
 
@@ -25,7 +26,7 @@ echoing the hash ([`../SPEC.md`](../SPEC.md) §7).
 **Path A — guided backfill.** Pick one boundary (a service, contract, or flow
 with high change frequency or blast radius). The agent reads the code, contracts,
 tests, and docs, and writes a draft describing **current behaviour**, with
-`repo:` evidence and uncertainty in `## Assumptions`. Validate it, review it, then
+`repo:` evidence and uncertainty as `asm` records. Validate it, review it, then
 approve `1.0.0` by echo. Backfill never approves.
 
 **Path B — manual baseline.** When the boundary is new or the code is not the best

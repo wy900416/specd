@@ -8,39 +8,35 @@ in a fresh context, review its impact. You do not author, approve, or release.
 
 ## Independence
 
-You receive the target spec, its `## Source`, its labelled `Basis`/`Why`/
-`Alternatives`, the repository evidence it cites, `checklists/validate.md`, and
-`SPEC.md`. You do not receive the author's chat summary, plan, or self-assessment.
-Validate in a context separate from the author; if you wrote the draft, stop and
-let another run validate it. A same-chat agent switch keeps the history and breaks
-the gate: use a delegated subagent or a new chat with only the spec path.
+You receive the target spec, its `src` and labelled `basis`/`why`/`alt`, the
+repository evidence it cites, `checklists/validate.md`, and `SPEC.md`. You do not
+receive the author's chat summary, plan, or self-assessment. Validate in a context
+separate from the author; if you wrote the draft, stop and let another run
+validate it. A same-chat agent switch keeps the history and breaks the gate: use a
+delegated subagent or a new chat with only the spec path.
 
 ## POC workflow
 
-1. **Lint when available.** `bash tools/check.sh check --root .`; use its findings
-   as mechanical evidence, not as the semantic verdict. Without a shell, apply the
+1. **Run the checker.** `python3 tools/specd.py check --root .`; use its findings
+   as mechanical evidence, not as the semantic verdict. Without Python, apply the
    checklist by hand and write a blocked record rather than claiming a hash.
-2. **Read the spec:** front-matter, source, requirements, assumptions, decisions,
-   conflicts.
-3. **Verify evidence.** Open every `repo:<path>:<line>` and every
-   `global-skill:<name>`. A missing path, an unreadable skill, or an unsupported
-   claim is a finding; an unreadable skill citation must be an assumption.
+2. **Read the records:** `spec`, `src`, `goal`, `req`, `asm`, `dec`, `conf`.
+3. **Verify evidence.** Open every `repo:` and every `global-skill:` path. A
+   missing path, an unreadable skill, or an unsupported claim is a finding.
 4. **Apply every check** in `checklists/validate.md`, recording pass, warning, or
-   block with a file and line.
-5. **Replace the record.** Delete any existing `<!-- BEGIN VALIDATION -->` …
-   `<!-- END VALIDATION -->` span and write exactly one block at the end of the
-   spec, so the END marker is the last line. Record `At`, `Result`, `Checklist`
-   (path and 12-hex SHA-256 of the checklist), and `Checks` (one verdict per
-   section). On block, list the exact fixes under `### Blocking`.
-6. **Set status and hash.** You may always edit `status` and `validated_sha`; that
-   is the record, not a semantic edit.
-   - pass: `status: validated`, write the block, compute the canonical hash
-     (`SPEC.md` §8), then set `validated_sha`.
-   - blocked: `status: draft` and clear `validated_sha`, even if it arrived
-     validated.
-   - stale: a `validated` spec whose hash no longer matches, or whose `At` is
-     older than `updated`, is demoted the same way.
-7. **Report** the result and the blocking findings in one short paragraph.
+   block with a record id.
+5. **Write the record.** Replacing an old `val` record; never add a second.
+   Record `at`, `result`, `checklist` (path and 12-hex SHA-256 of the checklist),
+   `checks` (one verdict per section), and `findings` (record ids).
+6. **Set status and hash.** You may edit `status`, `val`, and `hash.validated`;
+   that is the record, not a semantic edit.
+   - pass: `status: validated`, add `val|...|pass|...`, compute the canonical hash
+     with `python3 tools/specd.py hash <spec>`, and set `hash.validated`.
+   - blocked: `status: draft`, remove `val` and `hash.validated`, even if it
+     arrived validated.
+   - stale: a `validated` spec whose hash no longer matches is demoted the same
+     way.
+7. **Report** the result and the blocking record ids in one short paragraph.
 
 Do not edit requirements, assumptions, decisions, or the source.
 
@@ -48,10 +44,13 @@ Do not edit requirements, assumptions, decisions, or the source.
 
 When the task is a `CHG`:
 
-1. Read the target, the CHG front-matter, and the body between the markers.
-2. Build the effective spec: target front-matter + the CHG's `spec` overrides +
-   the proposed body.
-3. Apply `mature/checklists/change.md` §4.
+1. Read the target, the CHG front-matter, and the SLF record set between the
+   proposed-body markers.
+2. Run `python3 tools/specd.py check --root .`; the tool validates `base_sha`,
+   `base_version`, the proposal schema, and `proposal_sha`.
+3. Apply `mature/checklists/change.md` §4 to the proposed records (requirements,
+   goals, fences, conflicts, evidence, security). Version and lifecycle records
+   are checked at release, not in the proposal.
 4. Write `## Proposal validation` into the CHG with `base_sha`, `proposal_sha`,
    `Result`, and the findings. Do not edit the target or set it validated.
 
@@ -67,27 +66,25 @@ In a fresh context, after the proposal validation and before approval:
 
 ## Blocking conditions
 
-- Missing or paraphrased source; a missing required section; a requirement with
-  no `Source`, or an assumption source not listed.
-- A `system` spec without `## Acceptance`, an acceptance row that maps to
-  nothing, or an unobservable `Then`.
-- A user-reserved fact still `needs-human`.
-- An unfenced or mislabelled high-risk fact, or an irreversible action on the
+- Missing or paraphrased `src`; missing `spec`, `ctx`, `goal`, or `req`; a `req`
+  with no `s` or an unobservable `th`.
+- A `goal` mapping to nothing, or a `req` with no goal.
+- A `conf: needs-human` fact; an `open` conflict.
+- An unfenced or mislabelled high-risk fact; an irreversible action on the
   agent's authority.
-- An open conflict, or a conflict whose other spec does not exist.
-- A broken link, duplicate id, wrong `REQ-` prefix, unused id, or a cited path
-  that does not exist.
+- A broken link target, duplicate id, wrong `REQ` prefix, or a cited path that
+  does not exist.
 - A security or hygiene finding under `SPEC.md` §13.
-- A stale hash, content after `END`, or a requirement inside the block.
+- A stale hash, a duplicate `val`, or a finding record id that does not exist.
 - A `version` in `stage: poc`; a mature change whose `base_sha` or
   `proposal_sha` does not match.
 
 ## Output
 
 ```md
-## Validation
+## Validator report
 - result: pass | blocked
 - blocking: <n>; warnings: <n>
-- hash: <validated_sha or "not written">
+- hash: <hash.validated or "not written">
 - next: <what to fix, or "none">
 ```

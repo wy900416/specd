@@ -5,14 +5,10 @@ change template lives in [`../mature/templates/change.md`](../mature/templates/c
 
 | Template | Use |
 |---|---|
-| `system.md` | The bootstrap default. One per product; boundary, actors, requirements, acceptance. |
+| `spec.slf` | The bootstrap default: records for one system boundary. |
 | `spike.md` | Timeboxed demo log: hypothesis, demo contract, feedback, decision. |
 | `plan.md` | Implementation plan from the builder: architecture, file map, tracks, test strategy. |
 
-Every spec template carries `## Source`, `## Context`, `## Assumptions`,
-`## Agent Decisions`, and `## Conflicts`; a `system` also carries
-`## Requirements` and `## Acceptance`. The validator adds the marker-delimited
-`## Validation` block on first validation; templates ship no placeholder block.
-
-See [`../SPEC.md`](../SPEC.md) for the required sections and
-[`../mature/README.md`](../mature/README.md) for the baseline and promotion rules.
+`spec.slf` is a skeleton: replace every `<...>` placeholder. The validator adds the
+`val` and `hash` records on first validation; templates ship no hash. See
+[`../SPEC.md`](../SPEC.md) §3 for the record schema.

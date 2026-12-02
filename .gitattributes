@@ -1,2 +1,5 @@
-# Markdown specs are hashed as text. Keep LF so validated_sha is portable.
+# Spec records are hashed as bytes. Keep LF so the canonical hash is portable.
+*.slf text eol=lf
+
+# Docs and plans are Markdown; also LF-normalized.
 *.md text eol=lf

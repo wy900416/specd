@@ -15,7 +15,7 @@ owner: "agent:builder"
 
 ## Scope
 
-- Spec: `{{spec_id}}` (validated | approved)
+- Spec: `specs/system/{{spec_id}}.slf` (validated | approved)
 - In scope: `REQ-...`
 - Out of scope: <explicit non-goals for this implementation>
 
@@ -66,7 +66,7 @@ Acceptance:
 | `GOAL-...` / <criterion> | `tests/...` | black-box | verifier |
 
 - Conformance gate: the verifier owns the black-box tests written from the spec.
-- Acceptance gate: the verifier owns the tests for `## Acceptance`; the user accepts.
+- Acceptance gate: the verifier owns the tests for the `goal` records; the user accepts.
 - Developer tests: the builder owns unit/integration tests.
 - The verifier receives this table, not the architecture notes.
 

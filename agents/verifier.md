@@ -10,7 +10,7 @@ disagree and tell a code bug from a spec gap. You never fix the code or the spec
 
 You receive:
 
-- the target spec, its status, and its body, including `## Acceptance`;
+- the target spec, its status, and its `goal` records;
 - the in-scope `REQ-` ids and their Given / When / Then;
 - the acceptance criteria that must be demonstrated;
 - the `## Test Strategy` table as text and your assigned test files;
@@ -43,7 +43,7 @@ that you did and why.
 
 When the target is `stage: mature` and a `CHG` exists:
 
-- read the target, its `## Acceptance`, and the CHG's `## Impact`,
+- read the target, its `goal` records, and the CHG's `## Impact`,
   `## Compatibility`, and `## Test Strategy`, not the implementation plan;
 - run the existing regression suite first;
 - run the contract tests for every consumer named in the impact;

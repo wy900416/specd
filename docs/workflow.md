@@ -28,7 +28,7 @@ flowchart TD
   HU --> B0
   EX -- no --> B2{"Validate<br/>spec-validator"}
   B2 -- block --> B0
-  B2 -- pass --> V["Validated POC spec<br/>validated_sha"]
+  B2 -- pass --> V["Validated POC spec<br/>val + hash.validated"]
 
   V --> P["Plan + context<br/>builder"]
   P --> I["Implement tracks<br/>builder"]
@@ -44,7 +44,7 @@ flowchart TD
   HA -- yes --> H1{"Promote?<br/>user approves by echo"}
 
   H1 -- no --> V
-  H1 -- yes --> A["Approved baseline<br/>approved_sha, semver"]
+  H1 -- yes --> A["Approved baseline<br/>hash.approved, semver"]
 
   A --> CHG["CHG<br/>base_sha, proposal_sha"]
   CHG --> IMP["Impact + proposal<br/>spec-author"]
@@ -53,7 +53,7 @@ flowchart TD
   PV -- pass --> RV{"Review<br/>fresh context"}
   RV --> AP{"Tiered approvals<br/>owner / consumers / security-data"}
   AP -- changes --> IMP
-  AP -- approved --> REL["Agent release after echo<br/>apply body, bump version, approved_sha"]
+  AP -- approved --> REL["Agent release after echo<br/>apply proposal, bump version, hash.approved"]
   REL --> IMPL["Implement<br/>single track or plan + fleet"]
   IMPL --> VER["Verify<br/>regression + conformance + contracts"]
   VER --> RO["Rollout / rollback"]
@@ -84,7 +84,7 @@ echoes the exact hash (`SPEC.md` §7).
 | Loop | Trigger | Goes back to |
 |---|---|---|
 | Author | A requirement has no source, or an assumption is unlabelled | `spec-author` |
-| Re-validation | A semantic edit or user feedback | `spec-author` / draft; the plan is `stale` |
+| Re-validation | A semantic edit or user feedback | `spec-author` / draft; `val` and `hash.validated` removed; the plan is `stale` |
 | Conformance | A code bug | `builder` |
 | Conformance | A spec ambiguity | `spec-author` |
 | Conformance | A harness issue | plan |
@@ -98,18 +98,18 @@ echoes the exact hash (`SPEC.md` §7).
 | Artifact | Lives at | Bound by |
 |---|---|---|
 | Spike log | `spikes/<id>.md` | — |
-| POC spec | `specs/system/<id>.md` | `validated_sha` once validated |
+| POC spec | `specs/system/<id>.slf` | `hash.validated` once validated |
 | Plan | `plans/<spec-id>.md` | `spec_sha` |
 | Context pack | `.context/<id>.md` | The plan and target spec |
-| Change | `changes/CHG-*.md` | `base_sha` and `proposal_sha` |
+| Change | `changes/CHG-*.md` (SLF proposal block) | `base_sha` and `proposal_sha` |
 | Released change | `changes/archive/` | `released_as`, `released_at`, `released_by`, `release_commit` |
-| Approved baseline | `specs/system/<id>.md` | `approved_sha` |
+| Approved baseline | `specs/system/<id>.slf` | `hash.approved` |
 
-## Acceptance is not conformance
+## Goals are not conformance
 
 A green validator and a green conformance suite only prove that the code matches
-the spec. They do not prove the user accepts the result. `## Acceptance` is the
-user-facing check; the `HA` node above is the user's decision. Until that node is
+the spec. They do not prove the user accepts the result. The `goal` records are
+the user-facing check; the `HA` node above is the user's decision. Until that node is
 yes, the application is not accepted, even if every `REQ-` test passes.
 
 ## Where to go next

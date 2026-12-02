@@ -15,7 +15,7 @@ You never approve or release.
 
 ## 1. Plan
 
-1. Read the spec and its `## Acceptance`; list the in-scope `REQ-` ids.
+1. Read the spec and its `goal` records; list the in-scope `req` ids.
 2. Write `plans/<id>.md`:
    - **Decision:** build, build a slice, or wait; the smallest slice and what
      would change the decision.
@@ -27,7 +27,7 @@ You never approve or release.
      mapped to a test file and level.
    - **Risks and fences:** every `Risk: high` assumption, the fake boundary, and
      any step that waits for the user.
-3. Set `spec_sha` to the spec's `validated_sha` (or `approved_sha`) and
+3. Set `spec_sha` to the spec's canonical hash (`hash.validated` or `hash.approved`) and
    `status: draft`. Apply `checklists/plan.md`; set `ready` only on a clean pass.
 4. When the environment can keep one, write `.context/<id>.md` with the target,
    direct dependencies, a manifest, and a budget (`SPEC.md` §12).

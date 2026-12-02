@@ -4,11 +4,11 @@ kind: change
 title: "Change to <target>"
 target: "<target-id>"
 base_version: "<current-version>"
-base_sha: "<target approved_sha>"
+base_sha: "<target hash.approved>"
 bump: patch
 risk: low
 compatibility: backward
-# approved | deprecated (use deprecated for a retirement)
+# approved | deprecated
 result_status: approved
 status: proposed
 owner: "<owner>"
@@ -17,14 +17,13 @@ consumers: []
 # The agent writes an entry only after the user echoes sha256:<12hex>.
 approvals: []
 # Notifications for a minor release. Each entry: consumer, name, date, channel.
-# The user notifies; the agent records the report. A notification is not an approval.
+# The user notifies; the agent records the report.
 notified: []
-proposal_sha: "<hash of the proposed body>"
+proposal_sha: "<hash of the proposed SLF records>"
 released_as: ""
 released_at: ""
 released_by: ""
 release_commit: ""
-spec: {}
 ---
 
 # CHG-YYYYMMDD-<8hex>-<target>: <title>
@@ -53,7 +52,7 @@ What problem does this change solve, and what outcome proves it worked?
 ### Tests
 
 - Existing: <suite/path>
-- New/changed `REQ-` coverage: <path>
+- New/changed `req` coverage: <path>
 
 ### Docs
 
@@ -80,9 +79,9 @@ Conformance:
 
 Acceptance:
 
-| GOAL / criterion | Test file | Level | Owner |
+| Goal | Test file | Level | Owner |
 |---|---|---|---|
-| `GOAL-...` / <criterion> | `tests/...` | black-box | verifier |
+| `GOAL-...` | `tests/...` | black-box | verifier |
 
 ## Compatibility
 
@@ -105,28 +104,31 @@ For breaking changes only: consumer migration steps and the deprecation window.
 
 ## Proposal validation
 
-<!-- The spec-validator writes this block after applying
-     mature/checklists/change.md. Keep it outside the proposed-body markers.
-     It records base_sha, proposal_sha, Result, and one row per section. -->
+<!-- The spec-validator writes this block after checking the proposal against
+     mature/checklists/change.md §4. Keep it outside the proposed-body markers.
+     It records base_sha, proposal_sha, Result, and the findings. -->
 
 ## Review
 
-<!-- The validator writes the review packet here, including the
-     recommendation: ready to release / revise / reject. The agent records the
-     user's approval in the front-matter `approvals` after the echo. -->
+<!-- The validator writes the review packet here, including the recommendation:
+     ready to release / revise / reject. The agent records approvals in the
+     front-matter `approvals` after the echo. -->
 
 ## Notes
 
-<!-- Anything the validator needs that is not in the target body. -->
+<!-- Anything the validator needs that is not in the target records. -->
 
 <!-- BEGIN PROPOSED BODY -->
-<Copy the full body of the target spec here, then edit it. Remove the validation
-block: an approved baseline does not carry a current bootstrap validation. Release
-applies only this section. Put front-matter overrides in `spec:` above; leave it
-`{}` when only the body changes.>
+schema|specd/1
+spec|<target-id>|system|mature|draft|<new-version>|<owner>|<date>|<title>|<summary>
+src|<date>|<the existing source, copied>
+ctx|<the existing context, copied>|<existing non-goals>
+goal|<existing GOAL-...>|<...>|<...>|<...>|<REQ-...>
+req|<existing REQ-...>|<...>|<...>|<...>|<...>|<...>|<...>|
+<!-- Copy every target record, apply only the intended change, keep ids stable.
+     Release applies this block as the new spec record set. -->
 <!-- END PROPOSED BODY -->
 
 ## Verification
 
-<!-- Post-release evidence: regression, conformance, and consumer contract tests.
-     This section is not applied by release. -->
+<!-- Post-release evidence: regression, conformance, and consumer contract tests. -->

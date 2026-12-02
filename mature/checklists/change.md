@@ -7,10 +7,11 @@ release and is not a precondition.
 
 ## 1. Preconditions
 
-- [ ] The target is `stage: mature`, `status: approved`. **block**
-- [ ] `base_version` equals the target's current `version`. **block**
-- [ ] `base_sha` equals the target's `approved_sha`. **block**
-- [ ] The target has no validation block. **block**
+- [ ] The target is `stage: mature`, `status: approved`, `specs/system/<id>.slf`.
+      **block**
+- [ ] `base_version` equals the target's `spec.version`. **block**
+- [ ] `base_sha` equals the target's `hash.approved`. **block**
+- [ ] The target has no `val` record. **block**
 - [ ] The change has `id`, `kind: change`, `title`, `target`, `base_version`,
       `base_sha`, `bump`, `risk`, `compatibility`, `result_status`,
       `status: proposed`, `owner`, `consumers`, `approvals`, `notified`, and
@@ -32,30 +33,31 @@ release and is not a precondition.
 
 ## 3. Proposal
 
-- [ ] The body is the full replacement between the proposed-body markers, with
-      only the intended change. **block**
-- [ ] `REQ-` ids are stable; new ids follow the spec id prefix. **block**
-- [ ] The old validation block is removed from the proposed body. **block**
-- [ ] `proposal_sha` matches the body; `spec` holds only front-matter overrides.
+- [ ] The proposal is a full SLF record set between the markers, starting with
+      `schema|specd/1`. **block**
+- [ ] Only the `spec` record's `stage`, `status`, and `version` differ for the
+      promotion/release mechanics; the intent is the changed records. **warning**
+- [ ] `req` ids are stable; new ids follow the spec id prefix. **block**
+- [ ] No `val`, `hash`, or `approval` records are invented in the proposal.
       **block**
+- [ ] `proposal_sha` matches the proposal's canonical hash. **block**
 
 ## 4. Proposal validation
 
-Apply to the effective spec (target front-matter + `spec` overrides + proposed
-body). Write `## Proposal validation` into the CHG; do not edit the target.
+Apply to the proposed records. Write `## Proposal validation` into the CHG; do not
+edit the target.
 
-- [ ] Front-matter stays valid; `version` is not bumped in the proposal; status is
-      not `validated` or `approved` in the proposal. **block**
-- [ ] Every requirement has a `Source` and Given/When/Then; ids are unique and
-      prefixed correctly. **block**
-- [ ] `## Acceptance` still covers every goal and maps to existing `REQ-` ids.
+- [ ] `python3 tools/specd.py check --root .` reports no block for the proposal.
       **block**
-- [ ] No `needs-human` fact, open conflict, unfenced high-risk fact, or
+- [ ] `spec.kind` is `system`; the schema line is present; field positions are
+      intact. **block**
+- [ ] Every `req` has `p`, `s`, `g`, `w`, `th`; every `goal` maps to an existing
+      `req`; no requirement is silently dropped. **block**
+- [ ] No `needs-human` fact, open `conf`, unfenced high-risk fact, or
       irreversible action on the agent's authority. **block**
 - [ ] Every cited `repo:` and `global-skill:` path opens and supports the claim.
       **block**
 - [ ] No security or hygiene finding under `SPEC.md` §13. **block**
-- [ ] `base_sha` and `proposal_sha` are recorded; `Result` is `pass` for release.
 
 ## 5. Review
 
@@ -83,8 +85,8 @@ In a fresh context, before approval:
 - [ ] High risk: security/data owner sign-off. **block**
 - [ ] Every approval is an `approvals` entry with `role`, `name`, `date`,
       `scope`, and `echo` (`sha256:<12hex>`). **block**
-- [ ] Each `echo` is a prefix of the `approved_sha` release will write, and the
-      user echoed it against the current hash; a stale echo blocks. **block**
+- [ ] Each `echo` is a prefix of `hash.approved`, and the user echoed it against
+      the current target hash; a stale echo blocks. **block**
 - [ ] No approval exists without a user decision; no agent approved on its own.
       **block**
 
@@ -96,14 +98,14 @@ In a fresh context, before approval:
 - [ ] The impact names the regression and consumer contract tests to run after
       implementation. **block**
 - [ ] The target's `version` changes only on release, and the agent writes
-      `approved_sha` only after the user's echoed approval. **block**
+      `hash.approved` only after the user's echoed approval. **block**
 - [ ] The change will be archived with `released_as`, `released_at`,
       `released_by`, and `release_commit`, keeping the reviews, approvals, and
       notifications. **block**
 
 ## 8. After release
 
-- [ ] Regression and conformance for changed `REQ-` ids pass. **block**
+- [ ] Regression and conformance for changed `req` ids pass. **block**
 - [ ] Every consumer's contract test passes. **block**
 - [ ] The rollout flag and rollback were exercised when the change is stateful.
       **block**
@@ -123,7 +125,7 @@ In a fresh context, before approval:
 - implementation: verified | pending | failed
 
 ### Blocking
-- <file>:<line> — <finding>
+- <record id> — <finding>
 ```
 
 Do not approve or release on your own. The user approves by echoing the exact
