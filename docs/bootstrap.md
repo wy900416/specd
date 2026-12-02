@@ -127,11 +127,11 @@ and use its findings as mechanical evidence. If it is unavailable, use the
 `spec-validate-manual` skill; it applies the checks by hand and blocks when no
 canonical hash can be computed.
 
-A validated spec is read-only until a semantic edit demotes it to `draft` and
-clears `validated_sha`. Re-run the validator after the edit. The canonical hash
-covers the whole spec including the validation record, excluding only the
-`validated_sha` / `approved_sha` lines, so a rewritten result is a mismatch:
-write the record, then the hash.
+A validated spec is read-only until a semantic edit by the agent demotes it to
+`draft` and clears `validated_sha`. Re-run the validator after the edit. The
+canonical hash covers the whole spec including the validation record, excluding
+only the `validated_sha` / `approved_sha` lines, so a rewritten result is a
+mismatch: write the record, then the hash.
 
 Validation is not user acceptance. It means no unresolved conflict, reserved fact,
 or mechanical gap was found by the checklist.
@@ -153,17 +153,24 @@ facts and agent decisions, resolve conflicts, then create the mature candidate โ
 `stage: mature`, `status: draft`, `version: 0.1.0`, with `validated_sha` cleared
 and the validation block removed. Review it with
 [`../mature/checklists/review.md`](../mature/checklists/review.md) and commit the
-packet as `reviews/<id>.review.md`; a human then approves it as `1.0.0` with
-`approved_sha`, only after that packet recommends `ready to release`. Mature rules
-live in [`../mature/SPEC.md`](../mature/SPEC.md).
+packet as `reviews/<id>.review.md`; the user then approves it as `1.0.0` by
+echoing the exact hash, and the agent writes `approved_sha` and appends
+`## Approval` to the packet, only after that packet recommends
+`ready to release`. Mature rules live in
+[`../mature/SPEC.md`](../mature/SPEC.md).
 
 ## Changing a draft
 
-1. Edit the spec.
-2. Set `status: draft`.
-3. Clear `validated_sha`.
-4. Re-run the validator in a fresh context.
-5. If a plan exists, it is now `stale`; re-run the architect before more code.
+Ask the agent for the change; the agent:
+
+1. applies the change to the spec;
+2. sets `status: draft`;
+3. clears `validated_sha`;
+4. re-runs the validator in a fresh context;
+5. if a plan exists, marks it `stale`; re-run the architect before more code.
+
+Do not edit the file yourself: a hand edit is out of band (`SPEC.md` ยง8), and the
+agent stops to reconcile it.
 
 ## One system spec first
 

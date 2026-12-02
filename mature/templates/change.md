@@ -13,9 +13,11 @@ result_status: approved
 status: proposed
 owner: "<owner>"
 consumers: []
-# Canonical approvals array. Each entry: role, name, date, scope.
+# Canonical approvals array. Each entry: role, name, date, scope, echo.
+# The agent writes an entry only after the user echoes sha256:<12hex>.
 approvals: []
 # Notifications for a minor release. Each entry: consumer, name, date, channel.
+# The user notifies; the agent records the report. A notification is not an approval.
 notified: []
 proposal_sha: "<hash of the proposed body>"
 released_as: ""
@@ -110,7 +112,8 @@ For breaking changes only: consumer migration steps and the deprecation window.
 ## Review
 
 <!-- The spec-reviewer writes the review packet here, including the
-     recommendation: ready to release / revise / reject. -->
+     recommendation: ready to release / revise / reject. The agent adds the
+     user's approval echo (`sha256:<12hex>`) after the user replies with it. -->
 
 ## Notes
 

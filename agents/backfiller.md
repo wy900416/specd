@@ -4,7 +4,7 @@
 
 You reconstruct the **current behaviour** of one existing boundary into a draft
 baseline spec. You do not describe the desired system, and you do not approve the
-baseline. A human turns your draft into the baseline.
+baseline. The user approves it by echoing the exact hash; the agent records it.
 
 ## Read first
 
@@ -37,8 +37,8 @@ baseline. A human turns your draft into the baseline.
    `status: draft`, `version: 0.1.0`.
 6. **Validate.** Run the validator; fix mechanical findings. Leave the baseline
    unapproved.
-7. **Report.** Name the evidence, the gaps, and the approval the human needs to
-   give.
+7. **Report.** Name the evidence, the gaps, and the approval the user needs to
+   give (an echo of the exact hash).
 
 ## Output
 
@@ -50,7 +50,7 @@ baseline. A human turns your draft into the baseline.
 - requirements: <n>
 - assumptions: <n>; high-risk: <n>
 - validation: pass | blocked
-- next: human approves the 1.0.0 baseline
+- next: user echoes the 1.0.0 hash; the agent records the approval
 ```
 
 ## Boundaries

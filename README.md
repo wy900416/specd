@@ -9,6 +9,9 @@ Specs are plain Markdown. Authoring needs no runtime, build step, or parser; an
 optional shell linter enforces a mechanical subset. The seed works with VS
 Code Copilot and GitHub Copilot CLI.
 
+You describe, decide, and accept. The agent writes every spec, plan, change, test,
+and line of code; you never edit a file by hand.
+
 New here? Jump to the [quick start](#quick-start) or the
 [manual index](docs/README.md). The
 [worked example](examples/url-shortener/README.md) shows a validated spec and the
@@ -32,6 +35,10 @@ The end-to-end loop, including gates and artifacts: [`docs/workflow.md`](docs/wo
 
 - **Describe, don't interview.** One paragraph in, one draft spec out. The first
   useful answers come from a running product, not a questionnaire.
+- **One writer.** The agent writes every spec, plan, change, test, and source
+  file; you never edit one by hand. If a hand edit appears, the agent stops and
+  reconciles it (SPEC §8). An approval is your decision, and the agent records it
+  only after you echo the exact hash (SPEC §7).
 - **Infer, but label.** The agent chooses the stack, structure, and defaults, and
   records each guess with a basis, a risk, and a revisit trigger.
 - **Fence the risky facts; ask about irreversible actions.** Facts about
@@ -70,14 +77,15 @@ Most of the flow is agent-run. A human is in the loop at exactly these points:
 
 | Point | What the human does | Why here |
 |---|---|---|
-| POC spec | Nothing. `spec-validator` applies the checklist; the optional shell linter verifies the content hash. | The draft is a cheap hypothesis; speed beats approval. |
-| POC exceptions | Resolves an open conflict, answers a `Confirmed: needs-human` fact, or confirms a high-risk fence before promotion. | The agent cannot make a value or fact decision for the user. |
+| POC spec | Nothing. The agent drafts, validates, and writes the file. | The draft is a cheap hypothesis; speed beats approval. |
+| POC exceptions | Resolves an open conflict, answers a `Confirmed: needs-human` fact, or confirms a high-risk fence before promotion. The agent records the answer. | The agent cannot make a value or fact decision for the user. |
 | Implementation | The verifier is the gate. A human steps in only for an ambiguous requirement or an irreversible rollout. | Tests decide conformance; approval is not a substitute for them. |
-| First baseline | Accepts the outcome and approves a promotion or a backfill as the `1.0.0` baseline. | This is where a hypothesis becomes a contract. |
-| Mature change | Approves and releases after tiered approval: owner for patch/minor, consumers for major, security/data for high risk. Accepts the changed outcome at rollout. | Consumers, contracts, data, and irreversible operations are now involved. |
+| First baseline | Accepts the outcome and approves a promotion or a backfill by echoing the hash; the agent writes the `1.0.0` baseline. | This is where a hypothesis becomes a contract. |
+| Mature change | Approves by echoing the hash after tiered approval: owner for patch/minor, consumers for major, security/data for high risk. The agent records the approvals and releases; the user accepts the changed outcome at rollout. | Consumers, contracts, data, and irreversible operations are now involved. |
 
 The point is not "no humans". It is that the human is asked for the things an
-agent cannot decide, and only when the cost of being wrong is real.
+agent cannot decide, and only when the cost of being wrong is real. The agent
+writes every file; the human's input is a decision, never an edit.
 
 ## Quick start
 
@@ -134,9 +142,9 @@ with the target and the change:
 
 > Change `specs/service/orders.md`: add idempotent order creation.
 
-Review the impact, compatibility, rollout, rollback, and the approvals needed. A
-human releases; a small change goes straight to the implementer, a multi-track
-change uses the architect plan and fleet.
+Review the impact, compatibility, rollout, rollback, and the approvals needed. You
+approve by echoing the hash; the agent releases. A small change goes straight to
+the implementer, a multi-track change uses the architect plan and fleet.
 
 Full walkthrough: [`docs/bootstrap.md`](docs/bootstrap.md).
 
@@ -195,3 +203,5 @@ agent briefs > this file and `docs/`. The full order is at the top of `SPEC.md`.
   changes, impact, release, rollout.
 - Not a delivery pipeline for a POC. Use the spike lane to learn; use bootstrap to
   establish the baseline; use evolution to change it.
+- Not a hand-edited repository. You never edit a spec, plan, or source file; the
+  agent does. A hand edit is out of band, and the agent stops to reconcile it.

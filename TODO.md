@@ -19,6 +19,13 @@
 > `check.sh`; YAML tables and semantics still need the `spec-validate-manual`
 > skill. T-005 is closed; close GitHub issue #5 separately.
 
+> **2026-12-02 goal change: fully agentic spec coding.** The user describes,
+> decides, and accepts; the agent writes every spec, plan, change, test, and source
+> file. `approved_sha`, `notified`, `approvals`, and the release are no longer
+> human write points: the user approves by echoing
+> `approve <id>@<version> sha256:<12hex>`, and the agent records it. A hand edit is
+> out of band: the agent stops and reconciles it. See T-031.
+
 ## How to work this list
 
 1. Do T-001 through T-005 first: the tamper-evident record, the validator
@@ -177,8 +184,8 @@
     alone.
   - Done: 2026-12-02 — a CHG carries `notified`, an array of
     `{consumer, name, date, channel}` entries. A `minor` is ready only with one
-    entry per affected consumer; a human records it after notifying, and the
-    reviewer compares `notified` with `consumers` from the CHG alone. A
+    entry per affected consumer; the user notifies, the agent records the report,
+    and the reviewer compares `notified` with `consumers` from the CHG alone. A
     notification is not an approval, and a `major` still needs sign-off.
     Updated mature SPEC §2/§4, the template, the change checklist, change-mode,
     and the analyst/reviewer briefs.
@@ -256,6 +263,28 @@
     requires the packet and a `ready to release` recommendation before human
     approval, and the review checklist, reviewer brief, adoption paths,
     bootstrap, and change-mode all point at the same path.
+
+- [x] **T-031 — Make the agent the only writer and the user a decider.**
+  - Goal change (2026-12-02): the seed is used for **fully spec-driven coding**.
+    The user describes, decides, and accepts, and never hand-edits a spec or a
+    source file. Four human write points remained: `approved_sha`, `notified`,
+    `approvals`, and the release.
+  - Fix: one writer (SPEC §1, §7); the user approves by echoing
+    `approve <id>@<version> sha256:<12hex>`, and the agent records it and writes
+    every file; a hand edit is out of band (SPEC §8), so the agent stops and
+    reconciles it instead of fixing a hash. `check.sh` requires
+    `approved_by`/`approved_at` on an approved spec and an approval echo on a
+    released CHG.
+  - Done when: no normative document says a human writes a file, and a released
+    change without the echo blocks.
+  - Done: 2026-12-02 — updated SPEC §1/§3/§7/§8/§10/§14, AGENTS, mature SPEC,
+    mature docs and checklists, agent briefs, Copilot instructions, README,
+    workflow, bootstrap, implementation, adoption, change-mode, troubleshooting,
+    decisions, the CHG template, and the example note. A promotion records the
+    approval as `## Approval` in `reviews/<id>.review.md`; a CHG records it in
+    `approvals[].echo`.
+    `tools/tests/test_check.sh` covers a released CHG without the echo; both the
+    suite and the repository check pass.
 
 ## P1 — adoption and consistency
 
@@ -369,6 +398,18 @@
   - Done when: a fixture with `<svg onload=...>` is blocked, and every input the
     author reads is classified as trusted or untrusted.
 
+- [ ] **T-032 — Verify the echo prefix against `approved_sha`.**
+  `check.sh` sees a `sha256:<12hex>` in a released CHG but cannot relate it to the
+  target's `approved_sha`. At release time (before archiving), parse the inline
+  `approvals` entries and require each `echo` to be a prefix of the `approved_sha`
+  being written; do not re-check an archived CHG against a later baseline.
+
+- [ ] **T-033 — Detect code writes outside the plan.**
+  The out-of-band rule covers specs mechanically (hash mismatch) but code only
+  procedurally (the plan's file map plus `git`). Define a check (for example
+  `check.sh --since <commit> --plan <plan>`) or drop the claim, and cover a
+  fixture either way.
+
 ## P2 — polish and smaller inconsistencies
 
 - [ ] **T-025 — Plan template hardcodes "(validated)."**
@@ -404,5 +445,6 @@
 
 The shortest credible version: a ~5k-word core, four roles (author, validator,
 builder, verifier), one `system` kind in the POC, a ~200-line `specd check` in
-CI, one worked example, a LICENSE, and a framework version. If an item does not
-serve that, cut it.
+CI, one worked example, a LICENSE, and a framework version — with **one writer**:
+the agent writes every file, the user describes and decides, and every approval
+echoes the exact hash. If an item does not serve that, cut it.

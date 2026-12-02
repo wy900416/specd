@@ -27,19 +27,22 @@ Promotion steps:
 5. Review the candidate with `checklists/review.md` and commit the packet as
    `reviews/<id>.review.md`. A review that exists only in chat or `.context/` is
    not durable. The POC validation no longer applies once the file is mature.
-6. On human approval, only when that packet recommends `ready to release`: set
-   `status: approved`, `approved_by`, `approved_at`, and `version: 1.0.0`;
-   compute `approved_sha` from the resulting file (`SPEC.md` §8) and write it.
+6. On the user's echoed approval, only when that packet recommends
+   `ready to release`: the agent sets `status: approved`, `approved_by`,
+   `approved_at`, and `version: 1.0.0`; computes and writes `approved_sha`; and
+   appends `## Approval` (name, date, echoed hash) to
+   `reviews/<id>.review.md` (`SPEC.md` §7, §8). `approved_by` is that name. The
+   echo is the approval; the user does not edit the file.
 7. Keep the `id` and `REQ-` ids stable.
 
 From that point:
 
-- the approved spec is read-only for agents;
+- the approved spec is read-only for everyone: a change is a `CHG`, never an edit;
 - `version` is semver and only a release changes it;
 - references use `id@version#REQ-ID`;
 - a change is a `CHG` in `changes/` with `base_version`, `bump`, `risk`,
   `compatibility`, impact, rollout, rollback, and approvals;
-- release is a human action.
+- release is a user decision executed by the agent after the echo.
 
 ## 2. Change record
 
@@ -60,11 +63,13 @@ A `CHG` has `id`, `kind: change`, `title`, `target`, `base_version`, `base_sha`,
 - `proposal_sha` binds the proposed body.
 - `result_status` is `approved` (default) or `deprecated`.
 - `status` is `proposed` or `released`.
-- `approvals` is an array of `{role, name, date, scope}` entries; only a human
-  writes an approval.
+- `approvals` is an array of `{role, name, date, scope, echo}` entries; the agent
+  writes each entry only after the user echoes the exact hash (`SPEC.md` §7).
+  `echo` is `sha256:<12hex>`, a prefix of the `approved_sha` it authorised.
 - `notified` is an array of `{consumer, name, date, channel}` entries for a
   `minor` release, one per affected consumer. It records who was told, when, and
-  where; a human writes it after notifying. A notification is not an approval.
+  where; the user notifies, and the agent records the report. A notification is not
+  an approval and carries no echo.
 - `spec` holds front-matter overrides (title, summary, owner, links, `applies_to`,
   `pinned`); leave it `{}` when only the body changes.
 - Keep one active proposed CHG per `target` and `base_version`.
@@ -82,8 +87,9 @@ A `CHG` has `id`, `kind: change`, `title`, `target`, `base_version`, `base_sha`,
    effective spec (target front-matter + `spec` overrides + proposed body) and
    records `## Proposal validation` in the CHG. The `spec-reviewer` records
    `## Review`. Then the tiered approval below applies.
-5. **Release.** A human verifies `base_sha` and `proposal_sha`, applies the body,
-   bumps the version, sets `approved_sha`, approves, and archives the change.
+5. **Release.** The agent verifies `base_sha` and `proposal_sha`, applies the body,
+   bumps the version, sets `approved_sha`, and archives the change — only after the
+   user's echoed approval (`SPEC.md` §7).
 6. **Implement.** A single-track change goes straight to the implementer; a
    multi-track change uses an architect plan and the fleet.
 7. **Verify.** Regression, conformance for changed `REQ-` ids, and contract
@@ -130,11 +136,14 @@ A change whose `proposal_sha` does not match the body is not reviewable.
 | `major` | any | owner + affected consumers; migration and rollback required |
 | any | high (security, privacy, data ownership, payments) | owner + security/data owner |
 
-Agents prepare the request, impact, proposal, and checklist. They never approve or
-release. Approvals are recorded in the front-matter `approvals` array; each entry
-has `role`, `name`, `date`, and `scope`. The change body has no separate approvals
-table, and only a human writes an approval entry. The release records a human
-`released_by` and, when available, a `release_commit`; that commit or PR is the
+Agents prepare the request, impact, proposal, and checklist. They never approve on
+their own: a human approves by echoing the exact hash, and the agent records each
+`approvals` entry with its `echo` (`SPEC.md` §7). When a tier has more than one
+approver, each echoes the same frozen hash. The agent performs the release only
+after every required approval is recorded. Each entry has `role`, `name`, `date`,
+`scope`, and `echo`. The change body has no separate approvals table, and an
+approval without a user echo is invalid. The release records `released_by` (the
+executing agent) and, when available, a `release_commit`; that commit or PR is the
 external evidence the framework itself cannot verify.
 
 A `minor` change is ready only when `notified` has one entry per affected
@@ -148,14 +157,18 @@ block with `Result: pass` and a `## Review` block whose recommendation is
 
 ## 5. Release
 
+The agent executes the release only after every required approval is recorded with
+its echo (`SPEC.md` §7) and the target hash is still the one the user approved.
+
 1. Verify `base_version` equals the target's current `version`, and `base_sha`
    equals the target's `approved_sha`.
 2. Verify `proposal_sha` matches the proposed body between the markers.
 3. Apply the proposed body and the `spec` overrides.
 4. Set the new `version` according to `bump`.
 5. Set `status: result_status` (default `approved`; `deprecated` for a retirement),
-   `approved_by`, `approved_at`, `updated`; clear `validated_sha`, and remove the
-   validation block.
+   `approved_by` (the owner named in `approvals`), `approved_at`, `updated`;
+   clear `validated_sha`, and remove the validation block. Reuse the `approved_at`
+   and `updated` values that were frozen for the echo; do not restamp them.
 6. Compute `approved_sha` from the resulting target file (`SPEC.md` §8) and write
    it.
 7. Move the change to `changes/archive/` with `status: released`,
@@ -190,5 +203,6 @@ the manual-baseline path, then one `CHG` on the old target sets
 
 A mature project usually starts without specs. Backfill a baseline from code,
 contracts, and tests, then use this mode. A backfilled baseline is a draft; backfill
-never approves it. A human approves the `1.0.0` baseline. See
+never approves it. The user approves the `1.0.0` baseline by echoing the exact
+hash; the agent records it and writes the baseline. See
 [`docs/adoption.md`](docs/adoption.md) and [`docs/change-mode.md`](docs/change-mode.md).

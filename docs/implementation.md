@@ -120,6 +120,9 @@ Do not parallelize:
 - two change-analysts preparing a CHG for the same `target` and `base_version`;
 - two architects re-planning the same spec in place.
 
+A file outside the plan's file map is an out-of-band edit: stop and reconcile it
+([`../SPEC.md`](../SPEC.md) §8), do not fold it into the current track.
+
 ## 5. Read the result
 
 The verifier reports one row per in-scope `REQ-` and one row per acceptance

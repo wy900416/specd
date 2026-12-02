@@ -33,7 +33,7 @@ bootstrap:       orchestrator -> spec-author -> validator
                                                           |
                                                           v
                                         architect -> implementer + verifier (fleet)
-evolution:       change-analyst -> validator + spec-reviewer -> human release
+evolution:       change-analyst -> validator + spec-reviewer -> agent release after echo
                                                           |
                                                           v
                                         implementer / architect+fleet -> verifier
@@ -45,8 +45,8 @@ evolution:       change-analyst -> validator + spec-reviewer -> human release
   plans before implementing.
 - **change-analyst** prepares a mature change: impact, compatibility, rollout,
   rollback, approvals, proposed body.
-- **backfiller** reconstructs one existing boundary into a draft baseline; a human
-  approves it.
+- **backfiller** reconstructs one existing boundary into a draft baseline; the user
+  approves it by echo, and the agent records the approval.
 - **spec-author** captures the description, writes the traceable draft, then
   reads the repo and the user's global skills to infer, label, and surface
   conflicts.

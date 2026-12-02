@@ -148,6 +148,8 @@ check_spec() {
     expected=$(fm_value "$f" validated_sha); actual=$(canonical_hash "$f")
     { [ -n "$expected" ] && [ "$expected" = "$actual" ]; } || fail "$rel" 1 "validated_sha does not match the file" validation-hash
   elif [ "$status" = approved ]; then
+    [ -n "$(fm_value "$f" approved_by)" ] || fail "$rel" 1 "approved spec needs approved_by" fm-approved-by
+    [ -n "$(fm_value "$f" approved_at)" ] || fail "$rel" 1 "approved spec needs approved_at" fm-approved-at
     { [ -z "$begin" ] && [ -z "$end" ]; } || fail "$rel" 1 "approved spec has a validation block" validation-forbidden
     expected=$(fm_value "$f" approved_sha); actual=$(canonical_hash "$f")
     { [ -n "$expected" ] && [ "$expected" = "$actual" ]; } || fail "$rel" 1 "approved_sha does not match the file" validation-hash
@@ -289,6 +291,9 @@ check_changes() {
       [ "$base_sha" = "$target_sha" ] || fail "$rel" 1 "base_sha does not match the target's approved_sha" chg-base-sha
       [ "$base_version" = "$(spec_field "$target" 5)" ] || fail "$rel" 1 "base_version does not match the target's version" chg-base-version
     fi
+    if [ "$status" = released ]; then
+      grep -qE 'sha256:[0-9a-f]{12}' "$f" || fail "$rel" 1 "released change has no approval echo (sha256:<12hex>)" chg-echo
+    fi
   done < <(find "$ROOT/changes" -type f -name '*.md' -print0 | sort -z)
 }
 
@@ -311,7 +316,7 @@ check_all() {
   check_plans
   check_changes
   echo "checked $specs spec(s): $blocks block(s), $warnings warning(s)"
-  echo "note: tables, approvals, and proposal semantics are not checked; use the manual skill."
+  echo "note: tables, approval contents beyond the presence of an echo, and proposal semantics are not checked; use the manual skill."
   [ "$blocks" -eq 0 ]
 }
 

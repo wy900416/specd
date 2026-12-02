@@ -21,9 +21,10 @@ second rule. Two documents at the same tier cover different jobs; a real conflic
 between them goes into `## Conflicts` and to the user, never settled by guessing.
 
 The default flow is **describe -> draft -> infer -> validate**. The user spends
-time describing the product, not answering a questionnaire. An agent fills the
-gaps; a different agent validates the result. Human approval is a **mature-stage**
-action, not a POC step.
+time describing the product and making decisions, not editing files or answering
+a questionnaire. The agent writes every spec, plan, test, and source file, and a
+different agent validates the result. Human approval is a **mature-stage** action,
+not a POC step; the agent records it after the user's echo (§7).
 
 ## 1. Principles
 
@@ -35,6 +36,8 @@ action, not a POC step.
 5. Inference is visible: source, basis, risk, and revisit trigger.
 6. Version is a mature-stage decision; POC specs carry no version.
 7. Front-matter, headings, and links are the tooling interface.
+8. One writer: the agent writes every file; the user describes, decides, and
+   accepts. A hand edit is out of band (§7, §8).
 
 ## 2. Layout
 
@@ -92,7 +95,7 @@ links: []
 | `tags` | optional | list |
 | `validated_sha` | when `validated` | canonical content hash (see §8) |
 | `links` | optional | typed edges |
-| `approved_by`, `approved_at` | when `approved` | human approval |
+| `approved_by`, `approved_at` | when `approved` | the user's approval, recorded by the agent (§7) |
 | `approved_sha` | when `approved` | canonical content hash of the approved baseline (see §8) |
 
 Kind-specific fields:
@@ -403,6 +406,45 @@ The user resolves it; the agent does not pick a winner.
 
 `Resolution: open` blocks validation. Record the chosen option and the date.
 
+### Decisions: the agent writes, the user echoes
+
+The agent is the only writer. The user does not edit a spec, plan, change, test,
+or source file; a hand edit is out of band (§8). The user describes intent and
+makes the decisions: resolve a conflict, answer a reserved fact, accept the
+outcome, or approve a baseline or a release. The agent writes every resulting
+file and records the decision with its date.
+
+A plain decision is recorded from the user's message. An **approval** — a
+promotion, a release, or any tiered sign-off including a `patch` owner — is
+recorded only after an echo:
+
+1. The agent freezes the exact content that will be approved: for a promotion or
+   a release, the resulting file with every field set except `approved_sha`. It
+   shows that content, or its diff from the current baseline, together with the
+   line below.
+2. It computes that file's canonical hash (§8) and prints one line:
+   `approve <id>@<version> sha256:<12hex>`, the first 12 hex characters.
+3. The user replies with the same line in chat.
+4. The agent re-computes the hash. If it is not the echoed one, nothing is
+   recorded: the content changed after the question, so the approval is stale and
+   the agent asks again. On a match, the agent writes `approved_sha` (the full
+   hash) and records the approval: `echo: "sha256:<12hex>"` in a CHG's
+   `approvals`, or a `## Approval` section appended to
+   `reviews/<id>.review.md` for a promotion.
+
+The echo names the content, not the person: the agent records who approved, in
+which role, from the chat. When a tier has several approvers, each echoes the same
+line.
+
+The echo binds a decision to exact bytes and catches a stale approval. It is a
+challenge-response, not a signature; the agent's write stays visible in git, and
+the user can always ask what changed. Do not require an echo for a plain
+decision.
+
+Approval is still the user's, not the agent's. An agent never approves its own
+change, never invents an echo, and never treats a missing echo as permission to
+proceed.
+
 ## 8. Lifecycle
 
 ```text
@@ -413,9 +455,10 @@ describe -> draft + infer -> validate -> validated
 
 ### Draft
 
-A new spec starts as `status: draft`, `stage: poc`, with no `version`. It is
-editable by a human or an agent without a proposal. A draft is buildable: it is
-the current best hypothesis, not a promise.
+A new spec starts as `status: draft`, `stage: poc`, with no `version`. It is the
+agent's working draft: the agent edits it without a proposal. The user does not
+hand-edit it; the user states the intent in chat and the agent applies it (§7). A
+draft is buildable: it is the current best hypothesis, not a promise.
 
 ### Validated
 
@@ -483,22 +526,47 @@ changing `updated`, editing `## Assumptions` or `## Agent Decisions`, and any ed
 inside the `## Validation` block.
 
 Not semantic: writing `validated_sha` on a pass, clearing it on a block or a
-demotion, and writing or replacing `approved_sha` on approval. These are the
-validator's and the approver's own updates. `specd check` flags the leftover case:
-a non-empty `validated_sha` on a spec that is not `validated` is a block, and a
-validated spec whose content changed is a hash mismatch.
+demotion, and writing or replacing `approved_sha` when the agent records an echoed
+approval. These are the validator's and the recording agent's own updates.
+`specd check` flags the leftover case: a non-empty `validated_sha` on a spec that
+is not `validated` is a block, and a validated spec whose content changed is a
+hash mismatch.
 
-A validated spec is never edited in place: the author sets `status: draft` and
-clears `validated_sha` in the same edit, then the validator runs again.
+A validated spec is never edited in place: the agent sets `status: draft` and
+clears `validated_sha` in the same edit, then the validator runs again. A hand
+edit changes the same bytes, so it would be a semantic edit too; it is not an
+authoring path, and the agent treats it as out of band (§8, "Out-of-band edit").
+
+### Out-of-band edit
+
+Every write goes through the agent. A hand edit to a spec, plan, change, test, or
+source file is out of band, whatever its size.
+
+Two signals catch it. A spec whose content no longer matches `validated_sha` or
+`approved_sha` is flagged by `specd check`. A file that changed without the
+agent's write is visible in `git status` and in the plan's file map.
+
+On either signal, the agent stops. It does not update the hash to match edited
+bytes, and it does not build on them. It re-reads the file, asks the user what the
+edit was meant to achieve, and re-enters the flow:
+
+- draft: record the intent as an author edit and re-validate;
+- validated: demote to `draft` (clear `validated_sha`), then re-validate;
+- approved baseline: restore it from the commit that wrote `approved_sha`, and
+  make the intent a `CHG`;
+- code: put the intent in the spec or plan, then re-implement through the normal
+  lane.
+
+If the intent cannot be named, revert the edit. An unexplained edit is never
+merged, and a hash is never "fixed" to match it.
 
 ### Re-validation
 
-Any semantic edit by the spec-author or a human MUST demote the spec to `draft`
-and clear `validated_sha`. The validator's own update — `status`, the validation
-block, and `validated_sha` — is the exception; demoting a blocked or stale spec
-to `draft` is part of that update, not a second edit. Run the validator again
-after the edit. The validator checks the canonical hash, so a stale validation
-cannot hide.
+Any semantic edit by the spec-author MUST demote the spec to `draft` and clear
+`validated_sha`. The validator's own update — `status`, the validation block, and
+`validated_sha` — is the exception; demoting a blocked or stale spec to `draft` is
+part of that update, not a second edit. Run the validator again after the edit.
+The validator checks the canonical hash, so a stale validation cannot hide.
 
 ### Implementation plan
 
@@ -605,9 +673,9 @@ different one:
 | State | `stage` / `status` | `version` | Entered by |
 |---|---|---|---|
 | POC | `poc` / `draft` or `validated` | absent | author, then validator |
-| Promotion candidate | `mature` / `draft` | `0.1.0` | user accepts; `validated_sha` cleared, block removed |
-| Approved baseline | `mature` / `approved` | `1.0.0` | human approval: `approved_by`, `approved_at`, `approved_sha` |
-| Released change | `mature` / `approved` | bumped by the `CHG` `bump` | a human releases a `CHG` in `changes/` |
+| Promotion candidate | `mature` / `draft` | `0.1.0` | the user accepts; the agent clears `validated_sha` and removes the block |
+| Approved baseline | `mature` / `approved` | `1.0.0` | the agent records the user's echoed approval: `approved_by`, `approved_at`, `approved_sha` |
+| Released change | `mature` / `approved` | bumped by the `CHG` `bump` | the agent releases a `CHG` after the user's echoed approval |
 
 A mature draft is always `0.x`; an approved baseline is never `0.x`. After the
 first approval, only a release changes `version`, and every release bumps it
@@ -622,10 +690,10 @@ There is no index until scale makes one cheaper than reading the specs. Create
 a full read no longer fits (~100k tokens); conflict detection missed a real conflict
 twice; a deterministic CI or search step needs one entry point.
 
-The index is derived, never the source of truth: generate it by hand or with an
-agent; include `id`, `kind`, `stage`, `status`, `owner`, `summary`, and outgoing
-links; stamp `generated_at` and `spec_count`; the validator checks staleness only
-when it exists; deleting it must not lose information.
+The index is derived, never the source of truth: the agent generates it; include
+`id`, `kind`, `stage`, `status`, `owner`, `summary`, and outgoing links; stamp
+`generated_at` and `spec_count`; the validator checks staleness only when it
+exists; deleting it must not lose information.
 
 ## 12. Context
 
@@ -681,3 +749,6 @@ second list.
   the product is right.
 - Not an interview. The user describes once; the agent infers until a
   user-reserved fact or a conflict forces a question.
+- Not a hand-edited repository. The agent writes every spec, plan, change, test,
+  and source file; the user describes, decides, and accepts. A hand edit is out of
+  band: the agent stops and reconciles it (§8).

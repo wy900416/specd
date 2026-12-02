@@ -86,4 +86,4 @@ Write this into the CHG, outside the proposed-body markers:
 
 A pass here is not approval and not a release. The `spec-reviewer` records
 `## Review` for a change, or `reviews/<id>.review.md` for a promotion; the
-approval tier and a human release still apply.
+approval tier and the agent's release after the user's echo still apply.

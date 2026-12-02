@@ -42,7 +42,11 @@ Exit codes: `0` no blocks, `1` at least one block, `2` usage or missing
 - validation markers, `END` last, `Result: pass`, `At`, `Checklist`, and the
   canonical hash against `validated_sha` / `approved_sha`, with the validation
   block inside the hashed content;
-- approved specs must not carry a validation block.
+- approved specs must not carry a validation block, and must record `approved_by`
+  and `approved_at`;
+- a released CHG contains an approval echo (`sha256:<12hex>`); the agent writes
+  it after the user echoes the hash (`SPEC.md` §7). This is a presence check: the
+  value is not matched to a spec or to `approved_sha`.
 
 ## What it does not check
 
@@ -59,6 +63,9 @@ Exit codes: `0` no blocks, `1` at least one block, `2` usage or missing
 - the per-section verdicts in `Checks` are hashed but not verified: a record can
   claim `§1 pass` and still match its own hash. Only an edit made after the hash
   was written is caught;
+- whether an approval echo came from a real user, which approval it belongs to,
+  or that it matches the target's `approved_sha`: any `sha256:<12hex>` in a
+  released CHG satisfies the check, and the chat is invisible.
 - semantics: whether a requirement is right, whether a `Then` is observable,
   whether the user accepts the result.
 

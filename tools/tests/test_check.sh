@@ -426,6 +426,17 @@ mat_sha=$(bash "$CHECK" hash "$MAT")
 sed -i "s/^approved_sha: \".*\"$/approved_sha: \"$mat_sha\"/" "$MAT"
 bash "$CHECK" check --root "$ROOT" >/dev/null
 
+# T-031: an approved spec records who approved it.
+cp "$MAT" "$ROOT/mat.bak"
+sed -i '/^approved_by:/d' "$MAT"
+if bash "$CHECK" check --root "$ROOT" >"$ROOT/out" 2>&1; then
+  echo "expected an approved spec without approved_by to fail" >&2
+  exit 1
+fi
+grep -q "approved_by" "$ROOT/out"
+mv "$ROOT/mat.bak" "$MAT"
+bash "$CHECK" check --root "$ROOT" >/dev/null
+
 # T-005: a proposed CHG must match its target and its own proposal hash.
 mkdir -p "$ROOT/changes"
 CHG="$ROOT/changes/CHG-20261202-a1b2c3d4-mature-demo.md"
@@ -478,6 +489,18 @@ if bash "$CHECK" check --root "$ROOT" >"$ROOT/out" 2>&1; then
 fi
 grep -q "base_sha does not match" "$ROOT/out"
 sed -i "s/^base_sha: .*/base_sha: \"$mat_sha\"/" "$CHG"
+bash "$CHECK" check --root "$ROOT" >/dev/null
+
+# T-031: a released CHG must record the user's approval echo.
+sed -i 's/^status: proposed$/status: released/' "$CHG"
+sed -i 's/^released_by: ""$/released_by: "specd"/' "$CHG"
+sed -i 's/^released_at: ""$/released_at: "2026-12-02T09:00:00+08:00"/' "$CHG"
+if bash "$CHECK" check --root "$ROOT" >"$ROOT/out" 2>&1; then
+  echo "expected a released CHG without an approval echo to fail" >&2
+  exit 1
+fi
+grep -q "approval echo" "$ROOT/out"
+printf '\n- approval echo: mature-demo@1.0.0 sha256:%s\n' "${mat_sha:0:12}" >> "$CHG"
 bash "$CHECK" check --root "$ROOT" >/dev/null
 
 echo "shell linter tests passed"

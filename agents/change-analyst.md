@@ -17,7 +17,7 @@ for an approved target spec. You do not approve or release.
 ## Preconditions
 
 - The target is `stage: mature`, `status: approved`. If it is a bootstrap spec,
-  stop; the user should edit the draft or promote it first.
+  stop; the agent edits the draft (the user asks in chat) or promotes it first.
 - `base_version` equals the target's current `version`, and `base_sha` equals its
   `approved_sha`.
 - The request has a concrete motivation; without it, ask one question.
@@ -55,8 +55,9 @@ for an approved target spec. You do not approve or release.
    `## Proposal validation` and `## Review` for the validator and reviewer, and
    report the blocking findings.
 8. **Hand off.** The validator checks the effective spec and writes
-   `## Proposal validation`; the reviewer writes `## Review`; the human approves
-   and releases. Do not ask for approval.
+   `## Proposal validation`; the reviewer writes `## Review`; the user approves by
+   echo and the agent records the approvals and releases. Do not ask for approval.
+   Do not edit the target or hand the user a file to edit.
 
 ## Output
 

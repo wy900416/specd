@@ -21,9 +21,11 @@ bash tools/check.sh check --root examples/url-shortener
 
 CI runs the same command on every push and pull request.
 
-## Watch the gate block
+## Watch it catch an out-of-band edit
 
-Copy the example, break one requirement id, and run the checker again:
+In real use the agent makes every edit. The mutation below simulates a hand edit
+so you can see the detector: copy the example, change one requirement id, and run
+the checker again.
 
 ```bash
 tmp=$(mktemp -d)

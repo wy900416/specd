@@ -1,10 +1,11 @@
 # Change checklist
 
 The `change-analyst` prepares this checklist; the `spec-validator` and
-`spec-reviewer` verify it; a human approves and releases. Sections 1-5 are the
-change analyst's preparation gate. Sections 6-7 are completed by the human,
-validator, and reviewer; the analyst reports what remains. Section 8 is verified
-after implementation and is not a precondition for release.
+`spec-reviewer` verify it; the user approves by echoing the hash, and the agent
+records the approval and releases. Sections 1-5 are the change analyst's
+preparation gate. Sections 6-7 are completed from the user's decisions, the
+validator, and the reviewer; the analyst reports what remains. Section 8 is
+verified after implementation and is not a precondition for release.
 
 ## 1. Preconditions
 
@@ -79,11 +80,13 @@ after implementation and is not a precondition for release.
 - [ ] `major`: owner + affected consumers sign-off. **block**
 - [ ] High risk: security/data owner sign-off. **block**
 - [ ] Every approval is an entry in the front-matter `approvals` array with
-      `role`, `name`, `date`, and `scope`. **block**
+      `role`, `name`, `date`, `scope`, and `echo` (`sha256:<12hex>`). **block**
+- [ ] Each `echo` is a prefix of the `approved_sha` that release will write, and
+      the user echoed it against the current hash; a stale echo blocks. **block**
 - [ ] There is no separate body approvals table; the front-matter array is
       canonical. **block**
-- [ ] No agent approved or released the change; every approval names a human
-      and a scope. **block**
+- [ ] No approval exists without a user decision; every entry names a human and a
+      scope, and no agent approved on its own. **block**
 
 ## 7. Spec release readiness
 
@@ -99,8 +102,8 @@ after implementation and is not a precondition for release.
       implementation. **block**
 - [ ] A rollback plan exists; no irreversible step runs without a human.
       **block**
-- [ ] The target's `version` changes only on release, and a human release writes
-      `approved_sha`. **block**
+- [ ] The target's `version` changes only on release, and the agent writes
+      `approved_sha` only after the user's echoed approval. **block**
 - [ ] The change will be archived with `released_as`, `released_at`,
       `released_by`, `release_commit`, and the recorded reviews, approvals, and
       notifications preserved. **block**
@@ -140,4 +143,6 @@ Apply this section after the release, not before it.
 - <file>:<line> — <finding>
 ```
 
-Do not set `status: approved` or release. A human does that.
+Do not approve or release on your own. The user approves by echoing the exact
+hash; the agent records it, and the release runs only after every gate above
+passes.

@@ -44,7 +44,7 @@ a consumer, miss a pinned standard, or bump the wrong version.
 | Removing a field, changing a type, new required field, changed state machine | `major` | Renaming `order_id` to `id` |
 | New spec, first release | `0.1.0` draft, then `1.0.0` on approval | A new service spec |
 
-If the diff and the suggested bump disagree, report both and ask the human to
+If the diff and the suggested bump disagree, report both and ask the user to
 choose. Do not silently change the bump.
 
 ## 4. Consistency checks that lint cannot do
@@ -78,8 +78,8 @@ choose. Do not silently change the bump.
       or a breaking public contract without human sign-off.
 - [ ] Each has a revisit trigger; a POC decision without one is a hidden
       requirement.
-- [ ] The human accepting the draft explicitly accepts or overrides the agent
-      decisions.
+- [ ] The user accepting the draft explicitly accepts or overrides the agent
+      decisions, and the agent records it.
 
 ## 6. Review packet
 
@@ -114,6 +114,10 @@ chat or `.context/` does not satisfy the checklist.
 
 Every finding cites a file and line or `id@version#REQ-ID`. Do not restate the
 whole spec.
+
+The reviewer does not approve. After the user echoes the hash, the agent appends
+`## Approval` (name, date, echo) to a promotion packet, or records the
+`approvals` entry in a CHG; the reviewer never writes that record.
 
 ## 7. What a passing checklist does not prove
 

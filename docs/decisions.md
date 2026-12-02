@@ -8,6 +8,7 @@ stops paying for itself, this table is where the argument starts.
 | Spike before spec | A POC needs feedback before precision | Spike code is throwaway |
 | Describe, don't interview | The first useful answers come from a running product | The draft may be thin; labels expose it |
 | Agent validation + tiered human approval | Speed in bootstrap, safety in evolution | More approval steps for major changes |
+| One writer + echoed approval | The user decides; the agent writes every file. The echoed hash binds a decision to exact bytes without a hand edit | Every approval repeats the hash, and a stale echo must be re-asked |
 | Mature changes are proposals | An approved baseline is read-only; consumers need impact | A change record to write |
 | Backfill before evolution | A mature project needs a baseline before changes | Time to reconstruct current behaviour |
 | Small changes skip fleet | A one-file change does not need a plan or coordination | Large changes still need one |

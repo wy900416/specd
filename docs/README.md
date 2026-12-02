@@ -12,6 +12,7 @@ manual index: pick a reading path, or jump to a document.
 | **bootstrap** | The lane that writes the first spec and the first implementation. |
 | **evolution** | The lane for changing an approved (`stage: mature`) baseline. |
 | **mature** | An approved baseline with consumers, a version, and tiered approvals. |
+| **one writer** | The agent writes every file; the user describes, decides, accepts, and never hand-edits. A hand edit is out of band (SPEC §8). |
 | **acceptance** | The user-facing criteria in `## Acceptance`; a green conformance test is not acceptance. |
 
 ## Reading paths

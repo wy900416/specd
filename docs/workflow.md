@@ -24,7 +24,7 @@ flowchart TD
   SD -- graduate --> B0
 
   B0["Draft + infer<br/>spec-author"] --> EX{"Open conflict or<br/>needs-human fact?"}
-  EX -- yes --> HU["Human resolves or answers"]
+  EX -- yes --> HU["User resolves or answers<br/>agent records"]
   HU --> B0
   EX -- no --> B2{"Validate<br/>spec-validator"}
   B2 -- block --> B0
@@ -39,9 +39,9 @@ flowchart TD
   C -- spec ambiguity --> B0
   C -- harness issue --> P
   C -- pass --> R["Use / react"]
-  R --> HA{"Human accepts<br/>the outcome?"}
+  R --> HA{"User accepts<br/>the outcome?"}
   HA -- no --> B0
-  HA -- yes --> H1{"Promote?<br/>human approves baseline"}
+  HA -- yes --> H1{"Promote?<br/>user approves by echo"}
 
   H1 -- no --> V
   H1 -- yes --> A["Approved baseline<br/>approved_sha, semver"]
@@ -53,7 +53,7 @@ flowchart TD
   PV -- pass --> RV{"Review<br/>spec-reviewer"}
   RV --> AP{"Tiered approvals<br/>owner / consumers / security-data"}
   AP -- changes --> IMP
-  AP -- approved --> REL["Human release<br/>apply body, bump version, approved_sha"]
+  AP -- approved --> REL["Agent release after echo<br/>apply body, bump version, approved_sha"]
   REL --> IMPL["Implement<br/>single track or plan + fleet"]
   IMPL --> VER["Verify<br/>regression + conformance + contracts"]
   VER --> RO["Rollout / rollback"]
@@ -63,14 +63,23 @@ flowchart TD
   classDef human fill:#fff3cd,stroke:#b7791f,color:#000
   classDef gate fill:#e8f5e9,stroke:#2f855a
   classDef artifact fill:#eef2ff,stroke:#4c51bf
-  class HU,HA,H1,AP,REL human
-  class Q,EX,B2,PV,RV,C gate
+  class HU,HA,H1,AP human
+  class Q,EX,B2,PV,RV,C,REL gate
   class V,A,CHG artifact
 ```
 
 **Amber** is a human decision. **Green** is an agent gate. **Blue** is an artifact.
 The POC human inputs are `EX` (a conflict or reserved fact), `HA` (acceptance),
 and `H1` (promotion). Everything else is the validator or the implementation loop.
+
+## One writer
+
+Every write in this diagram goes through an agent: the specs, plans, changes,
+tests, and code. The user describes intent and decides, and never edits a file. A
+hand edit is out of band: the agent stops, asks what it was meant to achieve, and
+reconciles it ([`../SPEC.md`](../SPEC.md) §8). An approval is the user's decision,
+but the agent records it only after the user echoes the exact hash
+([`../SPEC.md`](../SPEC.md) §7).
 
 ## Loops
 
@@ -108,9 +117,10 @@ yes, the application is not accepted, even if every `REQ-` test passes.
 ## Human guard
 
 The full map is in [`../README.md#where-the-human-guard-is`](../README.md#where-the-human-guard-is).
-In one line: no approval in the POC; a human resolves conflicts and reserved
-facts, approves the first baseline, and releases mature changes after tiered
-approval.
+In one line: no approval in the POC; the user resolves conflicts and reserved
+facts, accepts and approves the first baseline, and approves mature changes after
+tiered approval. Every approval echoes the exact hash, and the agent writes every
+file.
 
 ## Where to go next
 

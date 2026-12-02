@@ -11,8 +11,8 @@ does not repeat them. If the two disagree, `SPEC.md` wins.
 - **New spec:** use the `specd` agent. It delegates spec-author -> validator.
 - **Mature target** (`stage: mature`, `status: approved`): read `mature/SPEC.md`;
   use `change-analyst` for a change or `backfiller` for a missing baseline. Never
-  edit the approved target. A human approves and releases; an agent never writes
-  `approved_sha`.
+  edit the approved target. The agent writes `approved_sha` only after the user
+  echoes the exact hash; an agent never approves its own change.
 - **Implement:** require `status: validated`, then `architect` -> `implementer` +
   `verifier`.
 

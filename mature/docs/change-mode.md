@@ -34,8 +34,10 @@ CHG-...          target, base_version, bump, risk, motivation
 
 ## Baseline
 
-An approved spec is read-only for agents. Promotion rules, including `approved_sha`
-and the `1.0.0` baseline, are in [`../SPEC.md`](../SPEC.md) §1.
+An approved spec is read-only: a change is a `CHG`, never an edit. Promotion rules,
+including `approved_sha` and the `1.0.0` baseline, are in [`../SPEC.md`](../SPEC.md)
+§1. The agent writes every file and records every decision; the user decides in
+chat and approves by echoing the exact hash ([`../../SPEC.md`](../../SPEC.md) §7).
 
 ## Change record
 
@@ -96,8 +98,10 @@ The validator applies `../checklists/validate-proposal.md` to the effective spec
 (target front-matter + `spec` overrides + proposed body) and writes
 `## Proposal validation` in the CHG. The `spec-reviewer` writes `## Review`.
 Neither sets `status: validated` on the target. A promotion has no CHG: the same
-reviewer commits the packet as `reviews/<id>.review.md` before the human approval
-in [`../SPEC.md`](../SPEC.md) §1.
+reviewer commits the packet as `reviews/<id>.review.md` before the user's echoed
+approval in [`../SPEC.md`](../SPEC.md) §1. After the echo, the agent appends
+`## Approval` (name, date, echo) to that packet; the echo lives there, because
+the promotion has no `approvals` array.
 
 The approval tier is in [`../SPEC.md`](../SPEC.md) §4:
 
@@ -108,16 +112,20 @@ The approval tier is in [`../SPEC.md`](../SPEC.md) §4:
 | `major` | any | owner + affected consumers; migration and rollback required |
 | any | high | owner + security/data owner |
 
-Agents prepare; humans approve and release. Approvals live in the front-matter
-`approvals` array, one `{role, name, date, scope}` entry each. Notifications for a
+Agents prepare; the user approves by echoing the exact hash, and the agent records
+each entry and releases. Approvals live in the front-matter `approvals` array, one
+`{role, name, date, scope, echo}` entry each. An approval without the user's echo
+is invalid, and an agent never approves its own change. Notifications for a
 `minor` live in `notified`, one `{consumer, name, date, channel}` entry per
-affected consumer; a human records it after notifying, and it is not an approval.
+affected consumer; the user notifies, the agent records the report, and it is not
+an approval.
 
 ## Release
 
-A human releases only after `## Proposal validation` is `pass` and `## Review`
-recommends `ready to release`. The release steps, including `approved_sha` and the
-archive, are in [`../SPEC.md`](../SPEC.md) §5.
+The agent releases only after `## Proposal validation` is `pass`, `## Review`
+recommends `ready to release`, every required approval carries its echo, and the
+current hash still matches the echoed one. The release steps, including
+`approved_sha` and the archive, are in [`../SPEC.md`](../SPEC.md) §5.
 
 ## Implementation and verification
 
@@ -129,7 +137,7 @@ archive, are in [`../SPEC.md`](../SPEC.md) §5.
 
 Verify the existing regression suite, conformance for changed and new `REQ-` ids,
 acceptance criteria, and contract compatibility for every consumer. Exercise the
-rollout flag and rollback when the change is stateful. The human accepts the
+rollout flag and rollback when the change is stateful. The user accepts the
 outcome at rollout.
 
 ## Retirement and split
@@ -141,10 +149,11 @@ outgoing links.
 
 ## Anti-patterns
 
+- An agent approving or releasing without the user's echoed hash.
+- A hand-edited target or a hash "fixed" to match an edit.
 - Editing an approved spec directly.
 - A `major` bump with no consumer sign-off or migration.
 - Bumping `version` on every edit instead of on release.
 - An impact section that lists only the target file.
 - A proposal that includes unrelated edits.
-- An agent approving or releasing its own change.
 - Running a fleet on a one-file change.

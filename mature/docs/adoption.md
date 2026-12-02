@@ -4,7 +4,9 @@ A mature project usually has code, contracts, tests, and docs — but no spec
 baseline. Bootstrap a baseline first, then every change goes through
 [`change-mode.md`](change-mode.md).
 
-There are two paths. They can be combined.
+There are two paths. They can be combined. In both, the agent writes every file
+and records the approval; the user decides in chat and approves by echoing the
+hash ([`../../SPEC.md`](../../SPEC.md) §7).
 
 ## Path A: guided backfill (the `backfiller` agent)
 
@@ -21,13 +23,15 @@ Use it when the behaviour is discoverable from the repository.
 4. Select `spec-validator` in a fresh chat. Fix mechanical findings.
 5. Review the draft baseline with [`../checklists/review.md`](../checklists/review.md)
    and commit the packet as `reviews/<id>.review.md`.
-6. A human approves it: `status: approved`, `approved_by`, `approved_at`,
-   `version: 1.0.0`; clear `validated_sha`, remove the validation block, and write
-   `approved_sha`, only after that packet recommends `ready to release`.
+6. The agent records the approval after the user echoes the exact hash:
+   `status: approved`, `approved_by`, `approved_at`, `version: 1.0.0`; clear
+   `validated_sha`, remove the validation block, and write `approved_sha`, only
+   after that packet recommends `ready to release` ([`../../SPEC.md`](../../SPEC.md) §7).
 7. Repeat for the next boundary, highest churn first.
 
 The backfiller never approves. A backfilled spec is a hypothesis about the
-current system; a human makes it the baseline.
+current system; the user makes it the baseline by echoing the hash, and the agent
+records it.
 
 ## Path B: manual baseline
 
@@ -40,9 +44,10 @@ source of truth.
 4. Validate it.
 5. Review it with [`../checklists/review.md`](../checklists/review.md) and commit
    the packet as `reviews/<id>.review.md`.
-6. A human approves: `status: approved`, `approved_by`, `approved_at`,
-   `approved_sha`, `version: 1.0.0`; clear `validated_sha` and remove the
-   validation block, only after that packet recommends `ready to release`.
+6. The agent records the approval after the user echoes the exact hash:
+   `status: approved`, `approved_by`, `approved_at`, `approved_sha`,
+   `version: 1.0.0`; clear `validated_sha` and remove the validation block, only
+   after that packet recommends `ready to release`.
 7. Treat it as the baseline; changes go through `changes/`.
 
 Manual is slower but better when the team knows the intended behaviour and the
@@ -71,7 +76,7 @@ spec.
 ## Anti-patterns
 
 - Backfilling a whole system before any change.
-- Marking a backfilled spec `approved` without a human review.
+- Marking a backfilled spec `approved` without the user's echoed approval.
 - Describing the desired system instead of the current one.
 - Backfilling without evidence; every requirement needs a source.
 - Skipping the baseline and calling direct edits "changes".
