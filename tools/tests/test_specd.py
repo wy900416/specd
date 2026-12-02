@@ -124,6 +124,15 @@ proposal_sha: "{phash}"
         assert "proposal_sha does not match" in result.stderr, result.stderr
         chg_file.write_text(chg_text)
 
+        # Missing schema line blocks.
+        text = demo.read_text()
+        demo.write_text("\n".join(l for l in text.splitlines()
+                                   if not l.startswith("schema|")) + "\n")
+        result = run("check", "--root", str(root))
+        assert result.returncode == 1
+        assert "missing `schema`" in result.stderr, result.stderr
+        demo.write_text(text)
+
         # ctx selects one requirement; the card form is labelled.
         result = run("ctx", str(demo), "--req", "REQ-DEMO-001")
         assert "REQ-DEMO-001" in result.stdout and "GOAL-001" in result.stdout

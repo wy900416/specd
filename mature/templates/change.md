@@ -118,6 +118,9 @@ For breaking changes only: consumer migration steps and the deprecation window.
 
 <!-- Anything the validator needs that is not in the target records. -->
 
+<!-- Copy every target record, apply only the intended change, keep ids stable.
+     Release applies the block below as the new spec record set. No comments
+     inside the markers. -->
 <!-- BEGIN PROPOSED BODY -->
 schema|specd/1
 spec|<target-id>|system|mature|draft|<new-version>|<owner>|<date>|<title>|<summary>
@@ -125,8 +128,6 @@ src|<date>|<the existing source, copied>
 ctx|<the existing context, copied>|<existing non-goals>
 goal|<existing GOAL-...>|<...>|<...>|<...>|<REQ-...>
 req|<existing REQ-...>|<...>|<...>|<...>|<...>|<...>|<...>|
-<!-- Copy every target record, apply only the intended change, keep ids stable.
-     Release applies this block as the new spec record set. -->
 <!-- END PROPOSED BODY -->
 
 ## Verification

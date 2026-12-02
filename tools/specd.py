@@ -163,6 +163,14 @@ def check_spec(recs, rel="<spec>", proposal=False):
     for r in recs:
         if r["t"] not in SCHEMA:
             err(r, f"unknown record type {r['t']!r}")
+    schema = one(recs, "schema")
+    if schema is None:
+        errors.append(f"{rel}: missing `schema` record")
+    elif schema.get("v") != "specd/1":
+        err(schema, "schema version must be specd/1")
+    for t in ("spec", "src", "ctx", "val", "hash"):
+        if sum(1 for r in recs if r["t"] == t) > 1:
+            errors.append(f"{rel}: more than one `{t}` record")
     spec = one(recs, "spec")
     if spec is None:
         return [f"{rel}: missing `spec` record"], warnings, ""
@@ -366,8 +374,10 @@ def check_chg(path, specs):
             errors.append(f"{rel}: base_sha does not match the target's hash")
         if meta.get("base_version") != str(target["spec"].get("version")):
             errors.append(f"{rel}: base_version does not match the target's version")
-    if meta.get("status") == "released" and not re.search(r"sha256:[0-9a-f]{12}", body + rel):
-        errors.append(f"{rel}: released change has no approval echo")
+    if meta.get("status") == "released":
+        text = Path(path).read_text(encoding="utf-8")
+        if not re.search(r"sha256:[0-9a-f]{12}", text):
+            errors.append(f"{rel}: released change has no approval echo")
     return errors
 
 
