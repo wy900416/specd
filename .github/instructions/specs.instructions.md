@@ -2,19 +2,19 @@
 applyTo: 'specs/**/*.md'
 ---
 
-# Editing a spec
+# Writing a spec
 
-- Keep the YAML front-matter closed and valid. Required: `id`, `kind`, `title`,
-  `status`, `owner`; `version` only in `stage: mature`.
+- Keep the YAML front-matter closed and valid. Required: `id`, `kind`
+  (`system`), `title`, `status`, `owner`; `version` only in `stage: mature`.
 - In `stage: poc`, do not add a `version` field.
 - The agent is the only writer. Never ask the user to edit a file; ask for the
   intent instead. A hand edit is out of band: stop and reconcile it (`SPEC.md`
   §8), and never change a hash to match edited bytes.
-- Never write `status: validated` or `validated_sha` by hand. Only the
-  `spec-validator` agent sets them, and only on a passing run.
-- Never write `status: approved`, `approved_by`, `approved_at`, or `approved_sha`
-  by hand. Only the agent writes them, and only after the user echoes the exact
-  hash (`SPEC.md` §7); an approval without that echo is invalid.
+- Only the `spec-validator` sets `status: validated` and `validated_sha`, and
+  only on a passing run.
+- Only the agent writes `status: approved`, `approved_by`, `approved_at`, and
+  `approved_sha`, and only after the user echoes the exact hash (`SPEC.md` §7);
+  an approval without that echo is invalid.
 - Any semantic edit by the spec-author MUST set `status: draft` and clear
   `validated_sha`. The validator's own validation update is the exception.
 - Every requirement keeps its stable `REQ-<PREFIX>-<NNN>` id, where the prefix is

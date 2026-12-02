@@ -1,11 +1,11 @@
 ---
 plan: "plan-url-shortener"
 spec: "url-shortener"
-spec_sha: "0afe74050ff329223f5a6f391e4b845f1a7a4358ec689dfc22dd2423e43d1969"
+spec_sha: "ce85b06bd44d022b6300d07e3698879afda90b4fe41f5bb7e6929f23f1e1e04a"
 change: ""
 status: draft
 updated: 2026-12-02
-owner: "agent:architect"
+owner: "agent:builder"
 ---
 
 # Implementation plan: URL Shortener
@@ -48,7 +48,7 @@ owner: "agent:architect"
 
 | Track | Agent | Files | Depends on | Done when |
 |---|---|---|---|---|
-| T1 | implementer | `src/app.py` | | both requirements work in a local run |
+| T1 | builder | `src/app.py` | | both requirements work in a local run |
 | V1 | verifier | `tests/test_shorten.py` | T1 | every in-scope REQ has a passing test |
 
 ## Test Strategy

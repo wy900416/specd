@@ -77,7 +77,7 @@ check_spec() {
       "$id" "$rel" "$status" "$stage" "$version" \
       "$(fm_value "$f" validated_sha)" "$(fm_value "$f" approved_sha)" >> "$SPEC_MAP"
   fi
-  case "$kind" in system|domain|service|contract|flow|nfr|adr|standard|"") ;; *) fail "$rel" 1 "unknown kind '$kind'" fm-kind ;; esac
+  case "$kind" in system|"") ;; *) fail "$rel" 1 "unknown kind '$kind' (POC uses system)" fm-kind ;; esac
   case "$stage" in poc|mature) ;; *) fail "$rel" 1 "unknown stage '$stage'" fm-stage ;; esac
   if [ "$stage" = poc ]; then
     case "$status" in draft|validated|deprecated) ;; *) fail "$rel" 1 "status '$status' not allowed in poc" fm-status ;; esac
@@ -98,15 +98,19 @@ check_spec() {
   if [ "$status" != validated ] && [ -n "$(fm_value "$f" validated_sha)" ]; then
     fail "$rel" 1 "validated_sha on a spec that is not validated" fm-dangling-sha
   fi
+  # Approved fields belong only to an approved baseline (SPEC §3).
+  if [ "$status" != approved ]; then
+    [ -z "$(fm_value "$f" approved_by)" ] || fail "$rel" 1 "approved_by on a spec that is not approved" fm-dangling-approved
+    [ -z "$(fm_value "$f" approved_at)" ] || fail "$rel" 1 "approved_at on a spec that is not approved" fm-dangling-approved
+    [ -z "$(fm_value "$f" approved_sha)" ] || fail "$rel" 1 "approved_sha on a spec that is not approved" fm-dangling-approved
+  fi
 
   [ "$kind" = system ] && ! has_section "$f" Acceptance && fail "$rel" 1 "system spec needs ## Acceptance" section-missing
   for section in Source Context Assumptions "Agent Decisions" Conflicts; do
     has_section "$f" "$section" || fail "$rel" 1 "missing ## $section" section-missing
   done
-  if [ "$kind" != adr ]; then
-    has_section "$f" Requirements || fail "$rel" 1 "missing ## Requirements" section-missing
-    grep -qE '^###[[:space:]]+REQ-' "$f" || fail "$rel" 1 "no ### REQ- requirement found" req-missing
-  fi
+  has_section "$f" Requirements || fail "$rel" 1 "missing ## Requirements" section-missing
+  grep -qE '^###[[:space:]]+REQ-' "$f" || fail "$rel" 1 "no ### REQ- requirement found" req-missing
   if [ "$status" = validated ] && ! has_section "$f" Validation; then
     fail "$rel" 1 "validated spec needs ## Validation" section-missing
   fi
@@ -214,7 +218,7 @@ check_links() {
   while IFS=$'\t' read -r id lrel ltarget rel; do
     [ -n "$id" ] || continue
     case "$lrel" in
-      implements|part-of|depends-on|exposes|publishes|consumes|constrained-by|decided-by|supersedes|superseded-by|documents|relates-to|owned-by) ;;
+      depends-on|relates-to|supersedes|superseded-by) ;;
       *) fail "$rel" 1 "unknown link rel '$lrel'" link-rel; continue ;;
     esac
     [ -n "$ltarget" ] || { fail "$rel" 1 "link has no target" link-target; continue; }
@@ -316,7 +320,7 @@ check_all() {
   check_plans
   check_changes
   echo "checked $specs spec(s): $blocks block(s), $warnings warning(s)"
-  echo "note: tables, approval contents beyond the presence of an echo, and proposal semantics are not checked; use the manual skill."
+  echo "note: tables, approval contents beyond the presence of an echo, and proposal semantics are not checked; apply the checklist by hand."
   [ "$blocks" -eq 0 ]
 }
 

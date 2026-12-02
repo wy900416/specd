@@ -76,7 +76,7 @@ Conformance:
 
 | REQ | Test file | Level | Owner |
 |---|---|---|---|
-| `REQ-...` | `tests/...` | unit / integration / black-box | implementer or verifier |
+| `REQ-...` | `tests/...` | unit / integration / black-box | builder or verifier |
 
 Acceptance:
 
@@ -106,18 +106,18 @@ For breaking changes only: consumer migration steps and the deprecation window.
 ## Proposal validation
 
 <!-- The spec-validator writes this block after applying
-     mature/checklists/validate-proposal.md. Keep it outside the proposed-body markers.
+     mature/checklists/change.md. Keep it outside the proposed-body markers.
      It records base_sha, proposal_sha, Result, and one row per section. -->
 
 ## Review
 
-<!-- The spec-reviewer writes the review packet here, including the
-     recommendation: ready to release / revise / reject. The agent adds the
-     user's approval echo (`sha256:<12hex>`) after the user replies with it. -->
+<!-- The validator writes the review packet here, including the
+     recommendation: ready to release / revise / reject. The agent records the
+     user's approval in the front-matter `approvals` after the echo. -->
 
 ## Notes
 
-<!-- Anything the reviewer needs that is not in the target body. -->
+<!-- Anything the validator needs that is not in the target body. -->
 
 <!-- BEGIN PROPOSED BODY -->
 <Copy the full body of the target spec here, then edit it. Remove the validation

@@ -8,7 +8,7 @@ stage: poc
 owner: "internal-tools"
 updated: 2026-12-02
 tags: [poc]
-validated_sha: "0afe74050ff329223f5a6f391e4b845f1a7a4358ec689dfc22dd2423e43d1969"
+validated_sha: "ce85b06bd44d022b6300d07e3698879afda90b4fe41f5bb7e6929f23f1e1e04a"
 links: []
 ---
 
@@ -60,7 +60,7 @@ paste and read. The POC covers one team and one deployment.
 
 | # | Assumption | Basis | Risk | Confirmed | Revisit |
 |---|---|---|---|---|---|
-| 1 | Links live in memory and are lost on restart | POC simplification in SPEC §7: in-memory store | low | no | before production |
+| 1 | Links live in memory and are lost on restart | POC simplification; the cheapest store | low | no | before production |
 | 2 | Only `http` and `https` URLs are accepted | The source says "link"; these are the common cases | low | no | first user feedback |
 | 3 | Any team member may create a short link | The source names an internal team, not roles | high | agent (POC) | before production |
 
@@ -80,10 +80,10 @@ paste and read. The POC covers one team and one deployment.
 <!-- BEGIN VALIDATION -->
 ## Validation
 
-- At: 2026-12-02T07:22:27+08:00
+- At: 2026-12-02T09:13:45+08:00
 - Result: pass
-- Checklist: checklists/validate.md @ a414c3e470ac
-- Checks: §1 pass, §2 pass, §3 pass, §4 pass, §5 pass, §6 pass, §7 pass, §8 pass, §9 pass, §10 pass (1 warning), §11 n/a
+- Checklist: checklists/validate.md @ c0204bbef373
+- Checks: §1 pass, §2 pass, §3 pass, §4 pass (1 warning), §5 pass, §6 pass, §7 pass, §8 pass, §9 pass, §10 n/a
 
 ### POC risks
 

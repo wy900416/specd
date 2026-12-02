@@ -23,7 +23,7 @@ Exit codes: `0` no blocks, `1` at least one block, `2` usage or missing
 
 - frontmatter: closed block, `id`/filename, lower-kebab id, kind, status/stage,
   version rules;
-- required sections: `Source`, `Context`, `Requirements` (except `adr`),
+- required sections: `Source`, `Context`, `Requirements`,
   `Assumptions`, `Agent Decisions`, `Conflicts`; `Acceptance` for `system`;
   `Validation` for `validated`;
 - `### REQ-` headings whose prefix is the spec `id` uppercased, with no duplicate
@@ -52,8 +52,7 @@ Exit codes: `0` no blocks, `1` at least one block, `2` usage or missing
 
 - full YAML/tables: `approvals`/`notified` entry contents, `spec` overrides,
   assumption/decision/conflict cells;
-- kind-required edges beyond what `links` states, or the direction policy for
-  draft/validated links;
+- link direction policy, or edges beyond the one `system` kind;
 - plan file maps, work tracks, DAG, disjoint files, or test-strategy coverage;
 - CHG impact, compatibility, migration, rollback, or the evidence behind a
   notification;
@@ -91,6 +90,6 @@ push and pull request.
 
 ## No shell?
 
-Use the `spec-validate-manual` skill in `.agents/skills/`. It applies the checks
-by hand and uses a shell hash when available; if no hash can be computed, it
-writes a blocked record instead of claiming a pass.
+Apply `checklists/validate.md` by hand. If no canonical hash can be computed,
+write a blocked record instead of claiming a pass; the validator never reports a
+hash it did not verify.

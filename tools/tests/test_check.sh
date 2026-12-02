@@ -74,7 +74,7 @@ A small team needs short links.
 - At: 2026-11-25T09:00:00+08:00
 - Result: pass
 - Checklist: checklists/validate.md @ 0123456789ab
-- Checks: §1 pass, §2 pass, §3 pass, §4 pass, §5 pass, §6 pass, §7 pass, §8 pass, §9 pass, §10 pass, §11 n/a
+- Checks: §1 pass, §2 pass, §3 pass, §4 pass, §5 pass, §6 pass, §7 pass, §8 pass, §9 pass, §10 n/a
 <!-- END VALIDATION -->
 EOF
 
@@ -89,7 +89,7 @@ rehash() {
   h=$(bash "$CHECK" hash "$SPEC")
   sed -i "s/^validated_sha: \".*\"$/validated_sha: \"$h\"/" "$SPEC"
 }
-CHECKS='- Checks: §1 pass, §2 pass, §3 pass, §4 pass, §5 pass, §6 pass, §7 pass, §8 pass, §9 pass, §10 pass, §11 n/a'
+CHECKS='- Checks: §1 pass, §2 pass, §3 pass, §4 pass, §5 pass, §6 pass, §7 pass, §8 pass, §9 pass, §10 n/a'
 
 sed -i '/^- Checks:/d' "$SPEC"; rehash
 if bash "$CHECK" check --root "$ROOT" >"$ROOT/out" 2>&1; then
@@ -501,6 +501,19 @@ if bash "$CHECK" check --root "$ROOT" >"$ROOT/out" 2>&1; then
 fi
 grep -q "approval echo" "$ROOT/out"
 printf '\n- approval echo: mature-demo@1.0.0 sha256:%s\n' "${mat_sha:0:12}" >> "$CHG"
+bash "$CHECK" check --root "$ROOT" >/dev/null
+
+# T-031: approved fields belong only to an approved spec.
+cp "$MAT" "$ROOT/mat2.bak"
+sed -i 's/^status: approved$/status: draft/' "$MAT"
+sed -i 's/^version: 1.0.0$/version: 0.1.0/' "$MAT"
+sed -i '/^approved_sha:/d' "$MAT"
+if bash "$CHECK" check --root "$ROOT" >"$ROOT/out" 2>&1; then
+  echo "expected approved_by on a draft to fail" >&2
+  exit 1
+fi
+grep -q "approved_by" "$ROOT/out"
+mv "$ROOT/mat2.bak" "$MAT"
 bash "$CHECK" check --root "$ROOT" >/dev/null
 
 echo "shell linter tests passed"

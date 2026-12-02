@@ -6,4 +6,4 @@ skills: ['spike']
 
 Read `agents/spike.md` for the procedure and `SPEC.md` for the format.
 Skill: `.agents/skills/spike/SKILL.md`.
-Boundary: fake boundaries; throwaway code; no spec, validator, architect, or fleet.
+Boundary: fake boundaries; throwaway code; no spec, validator, plan, or fleet.

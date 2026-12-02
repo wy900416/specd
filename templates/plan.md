@@ -5,7 +5,7 @@ spec_sha: "{{spec_sha}}"
 change: ""
 status: draft
 updated: {{date}}
-owner: "agent:architect"
+owner: "agent:builder"
 ---
 
 # Implementation plan: {{title}}
@@ -15,7 +15,7 @@ owner: "agent:architect"
 
 ## Scope
 
-- Spec: `{{spec_id}}` (validated)
+- Spec: `{{spec_id}}` (validated | approved)
 - In scope: `REQ-...`
 - Out of scope: <explicit non-goals for this implementation>
 
@@ -48,7 +48,7 @@ parallel; execution happens after both land.
 
 | Track | Agent | Files | Depends on | Done when |
 |---|---|---|---|---|
-| T1 | implementer | `<paths>` | | tests for REQ-... pass |
+| T1 | builder | `<paths>` | | tests for REQ-... pass |
 | V1 | verifier | `tests/...` | | every in-scope REQ has a test |
 
 ## Test Strategy
@@ -57,7 +57,7 @@ Conformance:
 
 | REQ | Test file | Level | Owner |
 |---|---|---|---|
-| `REQ-...` | `tests/...` | unit / integration / black-box | implementer or verifier |
+| `REQ-...` | `tests/...` | unit / integration / black-box | builder or verifier |
 
 Acceptance:
 
@@ -67,7 +67,7 @@ Acceptance:
 
 - Conformance gate: the verifier owns the black-box tests written from the spec.
 - Acceptance gate: the verifier owns the tests for `## Acceptance`; the user accepts.
-- Developer tests: the implementer owns unit/integration tests.
+- Developer tests: the builder owns unit/integration tests.
 - The verifier receives this table, not the architecture notes.
 
 ## Risks and Fences
