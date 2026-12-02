@@ -23,6 +23,9 @@
 | The spec is too large | Keep one system spec; split only on evidence. See [`bootstrap.md`](bootstrap.md#one-system-spec-first). |
 | I want no approval | Bootstrap is agent-validated. Mature changes are tiered by design; a major change needs consumers. |
 | I want an approval gate on bootstrap | Add your own review step before accepting; the validator is the built-in gate. |
+| `check` exits `2` with "no specs found" | The `--root` is wrong, or this seed has no specs yet. This is deliberate: a gate that checked nothing must not pass. Point it at a root with `specs/**/*.slf`. |
+| A pasted card or screenshot may be stale | Read the first line: `sha256:<64hex>`. Compare it with `python3 tools/specd.py hash <spec>`, or save the render and run `python3 tools/specd.py render --check <view.md>`. |
+| I need to know what changed since last time | Save `python3 tools/specd.py digest --root .` as a baseline, then run it with `--baseline <file>`. It prints changed, added, and removed specs. |
 
 ## First checks
 

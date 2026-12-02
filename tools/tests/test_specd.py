@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 """Tests for tools/specd.py. Run: python3 tools/tests/test_specd.py"""
 
+import contextlib
+import importlib.util
+import io
 import subprocess
 import sys
 import tempfile
@@ -184,6 +187,133 @@ proposal_sha: "{phash}"
         assert result.returncode == 1
         assert "a mature candidate is 0.x" in result.stderr, result.stderr
         demo.write_text(text)
+
+        # A root with no specs is not a pass: the gate checked nothing.
+        empty = root / "empty"
+        (empty / "specs").mkdir(parents=True)
+        result = run("check", "--root", str(empty))
+        assert result.returncode == 2, result.stderr
+        assert "no specs found" in result.stderr, result.stderr
+        result = run("check", "--root", str(root / "missing-root"))
+        assert result.returncode == 2, result.stderr
+
+        # A file under specs/ without a spec record is checked and blocked.
+        orphan = empty / "specs/orphan.slf"
+        orphan.write_text("schema|specd/1\n")
+        result = run("check", "--root", str(empty))
+        assert result.returncode == 1, result.stderr
+        assert "missing `spec` record" in result.stderr, result.stderr
+        orphan.unlink()
+
+        # Every record type has an explicit card; none falls back to raw SLF.
+        carded = root / "specs/system/carded.slf"
+        carded.write_text("\n".join([
+            "schema|specd/1",
+            "spec|carded|system|poc|draft||team|2026-12-02|Carded|Card forms.",
+            "src|2026-12-02|Show decisions and links.",
+            "ctx|A spec with every optional record.|none",
+            "goal|GOAL-001|a card is readable|open it|it is labelled|REQ-CARDED-001",
+            "req|REQ-CARDED-001|Show the record|must|user|a card|it prints|it is labelled|",
+            "asm|ASM-001|Cards beat raw SLF|the audit|low|no|never",
+            "dec|DEC-001|How to render|explicit cards|readable|raw SLF|true|never",
+            "conf|CON-001|demo|A conflict|keep;drop|resolved",
+            "link|relates-to|demo",
+        ]) + "\n")
+        result = run("ctx", str(carded), "--format", "card")
+        assert result.returncode == 0, result.stderr
+        for expected in ("asm ASM-001", "dec DEC-001", "conf CON-001",
+                         "link relates-to -> demo"):
+            assert expected in result.stdout, result.stdout
+        for raw in ("asm|ASM-001", "dec|DEC-001", "conf|CON-001", "link|relates-to"):
+            assert raw not in result.stdout, result.stdout
+        carded.unlink()
+
+        spec = importlib.util.spec_from_file_location("specd_under_test", TOOL)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        assert set(module.SCHEMA) <= set(module.CARD_FORMATS)
+        with contextlib.redirect_stderr(io.StringIO()):
+            try:
+                module.card({"t": "bogus"})
+            except SystemExit as exc:
+                assert exc.code == 2
+            else:
+                raise AssertionError("card() accepted a record type with no format")
+
+        # Views start with a provenance line carrying the canonical hash.
+        result = run("render", str(demo))
+        first = result.stdout.splitlines()[0]
+        assert first.startswith("> specd-view "), first
+        assert f"sha256:{demo_hash}" in first, first
+        assert f"source={demo}" in first, first
+        result = run("ctx", str(demo))
+        first = result.stdout.splitlines()[0]
+        assert first.startswith("# specd-view "), first
+        assert f"sha256:{demo_hash}" in first, first
+
+        # render --check: 0 current, 1 stale/tampered, 2 unusable view.
+        view = root / "demo.view.md"
+        view.write_text(run("render", str(demo)).stdout)
+        result = run("render", str(view), "--check")
+        assert result.returncode == 0, result.stderr
+        assert "matches" in result.stdout, result.stdout
+
+        original = demo.read_text()
+        demo.write_text(original.replace("A demo.", "A changed demo."))
+        result = run("render", str(view), "--check")
+        assert result.returncode == 1, result.stderr
+        assert "stale" in result.stderr, result.stderr
+        demo.write_text(original)
+
+        view.write_text(view.read_text().replace("A demo.", "A tampered demo."))
+        result = run("render", str(view), "--check")
+        assert result.returncode == 1, result.stderr
+        assert "does not match a fresh render" in result.stderr, result.stderr
+
+        bad_view = root / "bad.view.md"
+        bad_view.write_text("# not a view\n")
+        result = run("render", str(bad_view), "--check")
+        assert result.returncode == 2, result.stderr
+        assert "provenance marker" in result.stderr, result.stderr
+
+        # digest is deterministic and reports what changed since a baseline.
+        result = run("digest", "--root", str(root))
+        assert result.returncode == 0, result.stderr
+        assert f"sha256:{demo_hash}" in result.stdout, result.stdout
+        assert f"sha256:{orders_hash}" in result.stdout, result.stdout
+        assert result.stdout == run("digest", "--root", str(root)).stdout
+        result = run("digest", str(demo))
+        assert result.returncode == 0, result.stderr
+        assert "specs:1" in result.stdout, result.stdout
+
+        baseline = root / "digest.baseline"
+        baseline.write_text(run("digest", "--root", str(root)).stdout)
+        result = run("digest", "--root", str(root), "--baseline", str(baseline))
+        assert result.returncode == 0, result.stderr
+        assert "unchanged" in result.stdout, result.stdout
+
+        original = demo.read_text()
+        demo.write_text(original.replace("A demo.", "A changed demo."))
+        result = run("digest", "--root", str(root), "--baseline", str(baseline))
+        assert result.returncode == 1, result.stderr
+        assert "changed demo" in result.stdout, result.stdout
+        demo.write_text(original)
+
+        extra = root / "specs/system/extra.slf"
+        write_spec(extra, "extra", status="draft")
+        result = run("digest", "--root", str(root), "--baseline", str(baseline))
+        assert result.returncode == 1, result.stderr
+        assert "added extra" in result.stdout, result.stdout
+        baseline.write_text(run("digest", "--root", str(root)).stdout)
+        extra.unlink()
+        result = run("digest", "--root", str(root), "--baseline", str(baseline))
+        assert result.returncode == 1, result.stderr
+        assert "removed extra" in result.stdout, result.stdout
+
+        result = run("digest", "--root", str(root), "--baseline", str(root / "missing"))
+        assert result.returncode == 2, result.stderr
+        result = run("digest", "--root", str(empty))
+        assert result.returncode == 2, result.stderr
 
     print("specd tests passed")
 

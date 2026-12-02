@@ -142,8 +142,10 @@ Skills: `.agents/skills/{spike,spec-author,spec-validate,spec-review}`.
   `plans/<spec-id>.md`; code starts only when it is `ready` and `spec_sha`
   matches.
 - **The checker is required.** `python3 tools/specd.py check --root .` validates
-  the schema, references, and hashes. Without Python, the agent applies the
-  checklist by hand and blocks when no canonical hash can be computed.
+  the schema, references, and hashes. A root with no specs exits `2`: the gate
+  refuses to pass on nothing, so point it at the right root or write the spec
+  first. Without Python, the agent applies the checklist by hand and blocks when
+  no canonical hash can be computed.
 - **Fleet for disjoint files only.** One writer per file; tests run after writes.
 
 ## Where things live

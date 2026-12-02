@@ -28,6 +28,9 @@ The end-to-end loop: [`docs/workflow.md`](docs/workflow.md).
 - **Records, not prose.** A spec is `specs/system/<id>.slf`; one line per
   requirement, assumption, decision, goal, or validation record. The schema is in
   `SPEC.md` §3. `python3 tools/specd.py render` writes a Markdown view on demand.
+- **Views are traceable.** Every `ctx` card and `render` view starts with the
+  canonical hash of its source. `render --check` says whether a saved view is
+  current; `digest` says what changed since a baseline.
 - **Describe, don't interview.** One paragraph in, one draft out. The first
   useful answers come from a running product, not a questionnaire.
 - **One writer.** The agent writes every file; you never edit one by hand. If a
@@ -60,9 +63,13 @@ python3 tools/specd.py check --root .              # schema, refs, plans, change
 python3 tools/specd.py hash specs/system/<id>.slf  # canonical hash
 python3 tools/specd.py ctx <spec> --req REQ-...    # one requirement + context
 python3 tools/specd.py render <spec>               # Markdown for audit
+python3 tools/specd.py render --check <view.md>    # is this view current?
+python3 tools/specd.py digest --root .             # what changed since a baseline?
 ```
 
-It needs Python 3.10+ and no packages. The rules it enforces are in
+Every view starts with a `specd-view` line carrying the canonical hash, so a
+card pasted into chat or a screenshot can be checked for staleness. It needs
+Python 3.10+ and no packages. The rules it enforces are in
 [`tools/README.md`](tools/README.md) and `SPEC.md`.
 
 ## Where the human guard is

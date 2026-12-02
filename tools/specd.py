@@ -13,10 +13,17 @@ Commands:
     specd.py check [--root DIR | FILE]   specs, plans, changes
     specd.py hash FILE                   canonical SLF hash
     specd.py ctx FILE [--req ID] [--format slf|card]
-    specd.py render FILE                 Markdown view for audit
+    specd.py render [--check] FILE       Markdown view for audit
+    specd.py digest [--root DIR | FILE] [--baseline FILE]
     specd.py index DIR                   one summary line per spec
 
-Exit codes: 0 no blocks, 1 at least one block, 2 usage/parse error.
+Views (`ctx` and `render`) start with a `specd-view` provenance line that
+carries the canonical hash and the source path. `render --check` reads that
+line and returns 0 when the view is current, 1 when it is stale or tampered,
+and 2 when the view or its source cannot be read.
+
+Exit codes: 0 no blocks/changes, 1 at least one block/change,
+2 usage, parse, missing view, or empty root (nothing to check).
 """
 
 import argparse
@@ -46,6 +53,60 @@ SCHEMA = {
 LISTS = {"non_goals", "maps", "tests", "alt", "options", "findings"}
 CONFIRMED = re.compile(r"^(agent \(POC\)|user, \d{4}-\d{2}-\d{2}|needs-human|no)$")
 LINKS = {"depends-on", "relates-to", "supersedes", "superseded-by"}
+
+# One explicit card per record type. There is deliberately no fallback to the
+# raw SLF line: adding a type to SCHEMA without adding it here is a programming
+# error, not a record that silently leaks onto a human-facing card.
+CARD_FORMATS = {
+    "schema": lambda r: f"schema {r.get('v', '')}",
+    "spec": lambda r: (f"spec {r.get('id', '')} | {r.get('stage', '')} | "
+                       f"{r.get('status', '')} | {r.get('owner', '')} | "
+                       f"{r.get('summary', '')}"),
+    "src": lambda r: f"src {r.get('at', '')} | {r.get('text', '')}",
+    "ctx": lambda r: (f"ctx | {r.get('text', '')}" +
+                      (f" | non-goals: {'; '.join(r.get('non_goals', []))}"
+                       if r.get("non_goals") else "")),
+    "goal": lambda r: (f"goal {r.get('id', '')} | {r.get('signal', '')} | "
+                       f"{r.get('scenario', '')} | {r.get('expect', '')} | "
+                       f"{','.join(r.get('maps', []))}"),
+    "req": lambda r: (f"req {r.get('id', '')} | {r.get('p', '')} | "
+                      f"{r.get('s', '')} | G:{r.get('g', '')} | "
+                      f"W:{r.get('w', '')} | T:{r.get('th', '')}"),
+    "asm": lambda r: (f"asm {r.get('id', '')} | {r.get('risk', '')} | "
+                      f"{r.get('conf', '')} | {r.get('text', '')}"),
+    "dec": lambda r: (f"dec {r.get('id', '')} | q:{r.get('q', '')} | "
+                      f"chose:{r.get('chosen', '')} | why:{r.get('why', '')} | "
+                      f"alt:{'; '.join(r.get('alt', []))} | rev:{r.get('rev', '')} | "
+                      f"revisit:{r.get('revisit', '')}"),
+    "conf": lambda r: (f"conf {r.get('id', '')} | other:{r.get('other', '')} | "
+                       f"{r.get('conflict', '')} | "
+                       f"options:{'; '.join(r.get('options', []))} | "
+                       f"resolution:{r.get('resolution', '')}"),
+    "link": lambda r: f"link {r.get('rel', '')} -> {r.get('target', '')}",
+    "val": lambda r: (f"val {r.get('at', '')} | {r.get('result', '')} | "
+                      f"checklist:{r.get('checklist', '')} | "
+                      f"checks:{r.get('checks', '')} | "
+                      f"findings:{'; '.join(r.get('findings', []))}"),
+    "hash": lambda r: (f"hash | validated:{r.get('validated', '')} | "
+                       f"approved:{r.get('approved', '')}"),
+    "approval": lambda r: (f"approval {r.get('role', '')}/{r.get('name', '')} | "
+                           f"{r.get('at', '')} | scope:{r.get('scope', '')} | "
+                           f"echo:{r.get('echo', '')}"),
+    "notif": lambda r: (f"notif {r.get('consumer', '')}/{r.get('name', '')} | "
+                        f"{r.get('at', '')} | {r.get('channel', '')}"),
+}
+_CARD_MISSING = sorted(set(SCHEMA) - set(CARD_FORMATS))
+if _CARD_MISSING:
+    raise SystemExit("specd: no card format for record type(s): "
+                     + ", ".join(_CARD_MISSING))
+
+VIEW_RE = re.compile(
+    r"^(?:>|#)\s+specd-view\s+sha256:(?P<hash>[0-9a-f]{64})"
+    r"\s+spec=(?P<spec>\S*)"
+    r"\s+status=(?P<status>\S*)"
+    r"\s+source=(?P<source>.+?)\s*$")
+
+MANIFEST_HEADER_RE = re.compile(r"^digest sha256:[0-9a-f]{64} specs:\d+$")
 
 
 def die(msg):
@@ -423,8 +484,21 @@ def check_chg(path, specs):
 
 
 def check_root(root):
+    root_path = Path(root)
+    if not root_path.is_dir():
+        print(f"error: {root}: not a directory", file=sys.stderr)
+        return 2
     specs, dups = scan_specs(root)
+    spec_files = sorted(root_path.glob("specs/**/*.slf"))
+    accounted = {info["path"] for info in specs.values()} | {path for _, path in dups}
+    orphans = [path for path in spec_files if path not in accounted]
+    if not specs and not orphans:
+        print(f"error: {root}: no specs found under {root_path / 'specs'}; "
+              "nothing to check", file=sys.stderr)
+        return 2
     errors, warnings = [], []
+    for path in orphans:
+        errors.append(f"{path}: missing `spec` record")
     for sid, path in dups:
         errors.append(f"{path}: duplicate spec id {sid!r}")
     for sid, info in specs.items():
@@ -453,22 +527,10 @@ def check_root(root):
 
 
 def card(rec):
-    t = rec["t"]
-    if t == "spec":
-        return (f'spec {rec["id"]} | {rec["stage"]} | {rec["status"]} | '
-                f'{rec.get("owner")} | {rec.get("summary", "")}')
-    if t == "ctx":
-        ng = "; ".join(rec.get("non_goals", []))
-        return f'ctx | {rec.get("text", "")}' + (f' | non-goals: {ng}' if ng else "")
-    if t == "goal":
-        return (f'goal {rec["id"]} | {rec.get("signal")} | {rec.get("scenario")} | '
-                f'{rec.get("expect")} | {",".join(rec.get("maps", []))}')
-    if t == "req":
-        return (f'req {rec["id"]} | {rec.get("p")} | {rec.get("s")} | G:{rec.get("g")} | '
-                f'W:{rec.get("w")} | T:{rec.get("th")}')
-    if t == "asm":
-        return f'asm {rec["id"]} | {rec.get("risk")} | {rec.get("conf")} | {rec.get("text")}'
-    return dump([rec]).strip()
+    fmt = CARD_FORMATS.get(rec["t"])
+    if fmt is None:
+        die(f"no card format for record type {rec['t']!r}")
+    return fmt(rec)
 
 
 def ctx(recs, req_id=None):
@@ -488,11 +550,70 @@ def ctx(recs, req_id=None):
     return out
 
 
-def render(recs):
+def provenance(recs, path, prefix):
+    spec = one(recs, "spec") or {}
+    stage = str(spec.get("stage") or "")
+    status = str(spec.get("status") or "")
+    state = f"{stage}/{status}".strip("/") or "-"
+    return (f"{prefix} specd-view sha256:{digest(recs)} "
+            f"spec={spec.get('id') or '-'} status={state} source={path}")
+
+
+def resolve_source(raw, view_path):
+    source = Path(raw)
+    if source.is_absolute():
+        return source if source.is_file() else None
+    for base in (Path.cwd(), Path(view_path).resolve().parent):
+        candidate = (base / source).resolve()
+        if candidate.is_file():
+            return candidate
+    return None
+
+
+def check_view(view_path):
+    view_path = Path(view_path)
+    try:
+        text = view_path.read_text(encoding="utf-8")
+    except OSError as exc:
+        print(f"error: {view_path}: {exc}", file=sys.stderr)
+        return 2
+    lines = text.splitlines()
+    marker = VIEW_RE.match(lines[0]) if lines else None
+    if marker is None:
+        print(f"error: {view_path}: first line is not a specd-view provenance marker",
+              file=sys.stderr)
+        return 2
+    expected = marker.group("hash")
+    source_raw = marker.group("source").strip()
+    source = resolve_source(source_raw, view_path)
+    if source is None:
+        print(f"error: {view_path}: marker source {source_raw!r} not found", file=sys.stderr)
+        return 2
+    try:
+        recs = load(source)
+    except SystemExit:
+        return 2
+    except OSError as exc:
+        print(f"error: {source}: {exc}", file=sys.stderr)
+        return 2
+    actual = digest(recs)
+    if actual != expected:
+        print(f"stale: {view_path}: view records sha256:{expected}, "
+              f"but {source_raw} is now sha256:{actual}", file=sys.stderr)
+        return 1
+    if text != render(recs, source_raw):
+        print(f"block: {view_path}: view body does not match a fresh render "
+              f"of {source_raw}", file=sys.stderr)
+        return 1
+    print(f"ok: {view_path}: matches {source_raw} sha256:{actual}")
+    return 0
+
+
+def render(recs, path="<spec>"):
     spec = one(recs, "spec") or {}
     ctx_rec = one(recs, "ctx") or {}
     src = one(recs, "src") or {}
-    lines = [f"# {spec.get('title') or spec.get('id', '')}", ""]
+    lines = [provenance(recs, path, ">"), "", f"# {spec.get('title') or spec.get('id', '')}", ""]
     if spec.get("summary"):
         lines += [f"> {spec['summary']}", ""]
     lines += ["## Source", "", f"> {src.get('text', '')} ({src.get('at', '')})", ""]
@@ -552,14 +673,117 @@ def index(directory):
         print(json.dumps(row, sort_keys=True, ensure_ascii=False))
 
 
+def spec_manifest(target):
+    path = Path(target)
+    if path.is_file():
+        try:
+            recs = load(path)
+        except OSError as exc:
+            print(f"error: {path}: {exc}", file=sys.stderr)
+            return None
+        spec = one(recs, "spec")
+        if spec is None:
+            print(f"error: {path}: missing `spec` record", file=sys.stderr)
+            return None
+        if not spec.get("id"):
+            print(f"error: {path}: missing spec id", file=sys.stderr)
+            return None
+        return [{"id": spec["id"], "hash": digest(recs),
+                 "status": spec.get("status") or "-", "path": str(path)}]
+    if not path.is_dir():
+        print(f"error: {target}: not a file or directory", file=sys.stderr)
+        return None
+    specs, dups = scan_specs(path)
+    spec_files = sorted(path.glob("specs/**/*.slf"))
+    accounted = {info["path"] for info in specs.values()} | {p for _, p in dups}
+    orphans = [p for p in spec_files if p not in accounted]
+    if dups:
+        for sid, dup_path in dups:
+            print(f"error: {dup_path}: duplicate spec id {sid!r}", file=sys.stderr)
+        return None
+    if orphans:
+        for orphan in orphans:
+            print(f"error: {orphan}: missing `spec` record", file=sys.stderr)
+        return None
+    if not specs:
+        print(f"error: {target}: no specs found under {path / 'specs'}; "
+              "nothing to digest", file=sys.stderr)
+        return None
+    if any(not sid for sid in specs):
+        print(f"error: {target}: a spec record is missing its id", file=sys.stderr)
+        return None
+    return [{"id": sid, "hash": info["hash"],
+             "status": info["spec"].get("status") or "-",
+             "path": str(info["path"])}
+            for sid, info in sorted(specs.items())]
+
+
+def digest_cmd(target, baseline=None):
+    rows = spec_manifest(target)
+    if rows is None:
+        return 2
+    current = {row["id"]: row["hash"] for row in rows}
+    if baseline is None:
+        aggregate = hashlib.sha256(
+            "\n".join(f"{row['id']} {row['hash']}" for row in rows).encode("utf-8")
+        ).hexdigest()
+        print(f"digest sha256:{aggregate} specs:{len(rows)}")
+        for row in rows:
+            print(f"{row['id']} sha256:{row['hash']} {row['status']} {row['path']}")
+        return 0
+    try:
+        text = Path(baseline).read_text(encoding="utf-8")
+    except OSError as exc:
+        print(f"error: {baseline}: {exc}", file=sys.stderr)
+        return 2
+    old = {}
+    for n, line in enumerate(text.splitlines(), 1):
+        if not line.strip() or MANIFEST_HEADER_RE.fullmatch(line):
+            continue
+        match = re.fullmatch(r"(\S+) sha256:([0-9a-f]{64})(?:\s+.*)?", line)
+        if not match:
+            print(f"error: {baseline}:{n}: not a digest manifest line", file=sys.stderr)
+            return 2
+        sid, value = match.group(1), match.group(2)
+        if sid in old:
+            print(f"error: {baseline}:{n}: duplicate id {sid!r}", file=sys.stderr)
+            return 2
+        old[sid] = value
+    if not old:
+        print(f"error: {baseline}: empty digest manifest", file=sys.stderr)
+        return 2
+    changed = sorted(sid for sid in current.keys() & old.keys()
+                     if current[sid] != old[sid])
+    added = sorted(current.keys() - old.keys())
+    removed = sorted(old.keys() - current.keys())
+    if not changed and not added and not removed:
+        print(f"unchanged: {len(current)} spec(s) match {baseline}")
+        return 0
+    for sid in changed:
+        print(f"changed {sid} sha256:{old[sid][:12]} -> sha256:{current[sid][:12]}")
+    for sid in added:
+        print(f"added {sid} sha256:{current[sid][:12]}")
+    for sid in removed:
+        print(f"removed {sid} sha256:{old[sid][:12]}")
+    print(f"changed: {len(changed)} modified, {len(added)} added, "
+          f"{len(removed)} removed")
+    return 1
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["check", "hash", "ctx", "render", "index"])
+    ap.add_argument("cmd", choices=["check", "hash", "ctx", "render", "index", "digest"])
     ap.add_argument("path", nargs="?", default=".")
     ap.add_argument("--root", default=None)
     ap.add_argument("--req", default=None)
     ap.add_argument("--format", choices=["slf", "card"], default="slf")
+    ap.add_argument("--check", action="store_true")
+    ap.add_argument("--baseline", default=None)
     args = ap.parse_args()
+    if args.check and args.cmd != "render":
+        die("--check is only valid with render")
+    if args.baseline is not None and args.cmd != "digest":
+        die("--baseline is only valid with digest")
     if args.cmd == "check":
         target = Path(args.root or args.path)
         if target.is_file():
@@ -574,15 +798,21 @@ def main():
         return check_root(str(target))
     if args.cmd == "index":
         index(args.path); return 0
+    if args.cmd == "digest":
+        return digest_cmd(args.root or args.path, args.baseline)
+    if args.cmd == "render" and args.check:
+        return check_view(args.path)
     recs = load(args.path)
     if args.cmd == "hash":
         print(digest(recs)); return 0
     if args.cmd == "ctx":
-        for r in ctx(recs, args.req):
+        selected = ctx(recs, args.req)
+        print(provenance(recs, args.path, "#"))
+        for r in selected:
             print(card(r) if args.format == "card" else dump([r]).strip())
         return 0
     if args.cmd == "render":
-        sys.stdout.write(render(recs)); return 0
+        sys.stdout.write(render(recs, args.path)); return 0
     return 2
 
 
