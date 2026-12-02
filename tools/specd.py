@@ -10,23 +10,29 @@ the schema below.
     req|REQ-URL-SHORTENER-001|Create a short code|must|user|an absolute http or https URL|the team member shortens it|the response contains a short code|
 
 Commands:
-    specd.py check [--root DIR | FILE]   specs, plans, changes
+    specd.py check [--root DIR | FILE] [--allow-empty]
+                                         specs, plans, changes
     specd.py hash FILE                   canonical SLF hash
     specd.py ctx FILE [--req ID] [--format slf|card]
     specd.py render [--check] FILE       Markdown view for audit
-    specd.py digest [--root DIR | FILE] [--baseline FILE]
+    specd.py digest [--root DIR | FILE] [--baseline FILE | --risks]
+                                         record-level change manifest
     specd.py index DIR                   one summary line per spec
 
 Views (`ctx` and `render`) start with a `specd-view` provenance line that
-carries the canonical hash and the source path. `render --check` reads that
-line and returns 0 when the view is current, 1 when it is stale or tampered,
-and 2 when the view or its source cannot be read.
+carries the canonical hash and a repo-relative source path. `render --check`
+reads that line and returns 0 when the view is current, 1 when it is stale or
+tampered, and 2 when the view or its source cannot be read.
+
+`digest` exits 1 when a baseline differs; that is a result, not an error. 2 is
+reserved for an unusable baseline, a malformed store, or a missing root.
 
 Exit codes: 0 no blocks/changes, 1 at least one block/change,
-2 usage, parse, missing view, or empty root (nothing to check).
+2 usage, parse, missing view, or empty root (unless --allow-empty).
 """
 
 import argparse
+from collections import Counter
 from datetime import datetime, timezone
 import hashlib
 import json
@@ -106,7 +112,9 @@ VIEW_RE = re.compile(
     r"\s+status=(?P<status>\S*)"
     r"\s+source=(?P<source>.+?)\s*$")
 
-MANIFEST_HEADER_RE = re.compile(r"^digest sha256:[0-9a-f]{64} specs:\d+$")
+V1_HEADER_RE = re.compile(r"^digest sha256:[0-9a-f]{64} specs:\d+$")
+V1_RECORD_RE = re.compile(r"^\S+ sha256:[0-9a-f]{64}(?:\s|$)")
+V2_HEADER_RE = re.compile(r"^digest/2 sha256:([0-9a-f]{64}) specs:(\d+)$")
 
 
 def die(msg):
@@ -483,7 +491,7 @@ def check_chg(path, specs):
     return errors
 
 
-def check_root(root):
+def check_root(root, allow_empty=False):
     root_path = Path(root)
     if not root_path.is_dir():
         print(f"error: {root}: not a directory", file=sys.stderr)
@@ -493,6 +501,9 @@ def check_root(root):
     accounted = {info["path"] for info in specs.values()} | {path for _, path in dups}
     orphans = [path for path in spec_files if path not in accounted]
     if not specs and not orphans:
+        if allow_empty:
+            print("note: no spec found (allowed by --allow-empty)")
+            return 0
         print(f"error: {root}: no specs found under {root_path / 'specs'}; "
               "nothing to check", file=sys.stderr)
         return 2
@@ -550,19 +561,56 @@ def ctx(recs, req_id=None):
     return out
 
 
-def provenance(recs, path, prefix):
+def repo_root(path):
+    resolved = Path(path).resolve()
+    start = resolved.parent if resolved.is_file() else resolved
+    for base in (start, *start.parents):
+        if (base / ".git").exists():
+            return base
+    for base in (start, *start.parents):
+        if (base / "specs").is_dir():
+            return base
+    return None
+
+
+def source_label(path):
+    resolved = Path(path).resolve()
+    root = repo_root(resolved)
+    if root is not None:
+        try:
+            return resolved.relative_to(root).as_posix()
+        except ValueError:
+            pass
+    print(f"warning: {path}: no repository root (.git or specs/) found; "
+          "storing an absolute source path", file=sys.stderr)
+    return str(resolved)
+
+
+def provenance(recs, path, style):
     spec = one(recs, "spec") or {}
+    h = digest(recs)
     stage = str(spec.get("stage") or "")
     status = str(spec.get("status") or "")
     state = f"{stage}/{status}".strip("/") or "-"
-    return (f"{prefix} specd-view sha256:{digest(recs)} "
-            f"spec={spec.get('id') or '-'} status={state} source={path}")
+    sid = spec.get("id") or "-"
+    source = source_label(path)
+    if style == "card":
+        return (f"specd-view sha:{h[:12]} spec={sid} status={state} "
+                f"source={source} sha256:{h}")
+    prefix = ">" if style == "render" else "#"
+    return (f"{prefix} specd-view sha256:{h} spec={sid} status={state} "
+            f"source={source}")
 
 
 def resolve_source(raw, view_path):
     source = Path(raw)
     if source.is_absolute():
         return source if source.is_file() else None
+    root = repo_root(view_path)
+    if root is not None:
+        candidate = (root / source).resolve()
+        if candidate.is_file():
+            return candidate
     for base in (Path.cwd(), Path(view_path).resolve().parent):
         candidate = (base / source).resolve()
         if candidate.is_file():
@@ -601,7 +649,7 @@ def check_view(view_path):
         print(f"stale: {view_path}: view records sha256:{expected}, "
               f"but {source_raw} is now sha256:{actual}", file=sys.stderr)
         return 1
-    if text != render(recs, source_raw):
+    if text != render(recs, str(source)):
         print(f"block: {view_path}: view body does not match a fresh render "
               f"of {source_raw}", file=sys.stderr)
         return 1
@@ -613,7 +661,7 @@ def render(recs, path="<spec>"):
     spec = one(recs, "spec") or {}
     ctx_rec = one(recs, "ctx") or {}
     src = one(recs, "src") or {}
-    lines = [provenance(recs, path, ">"), "", f"# {spec.get('title') or spec.get('id', '')}", ""]
+    lines = [provenance(recs, path, "render"), "", f"# {spec.get('title') or spec.get('id', '')}", ""]
     if spec.get("summary"):
         lines += [f"> {spec['summary']}", ""]
     lines += ["## Source", "", f"> {src.get('text', '')} ({src.get('at', '')})", ""]
@@ -673,6 +721,13 @@ def index(directory):
         print(json.dumps(row, sort_keys=True, ensure_ascii=False))
 
 
+FIELD_LABELS = {
+    "p": "priority", "s": "source", "g": "given", "w": "when", "th": "then",
+    "q": "question", "alt": "alternatives", "rev": "reversible",
+    "non_goals": "non-goals",
+}
+
+
 def spec_manifest(target):
     path = Path(target)
     if path.is_file():
@@ -688,8 +743,7 @@ def spec_manifest(target):
         if not spec.get("id"):
             print(f"error: {path}: missing spec id", file=sys.stderr)
             return None
-        return [{"id": spec["id"], "hash": digest(recs),
-                 "status": spec.get("status") or "-", "path": str(path)}]
+        return [{"id": spec["id"], "recs": recs}]
     if not path.is_dir():
         print(f"error: {target}: not a file or directory", file=sys.stderr)
         return None
@@ -712,61 +766,230 @@ def spec_manifest(target):
     if any(not sid for sid in specs):
         print(f"error: {target}: a spec record is missing its id", file=sys.stderr)
         return None
-    return [{"id": sid, "hash": info["hash"],
-             "status": info["spec"].get("status") or "-",
-             "path": str(info["path"])}
+    return [{"id": sid, "recs": info["recs"]}
             for sid, info in sorted(specs.items())]
 
 
-def digest_cmd(target, baseline=None):
+def record_key(sid, rec):
+    return (sid, rec["t"], str(rec.get("id", "")))
+
+
+def record_ref(rec):
+    rid = str(rec.get("id", ""))
+    return f"{rec['t']} {rid}".rstrip()
+
+
+def record_summary(rec):
+    t = rec["t"]
+    if t == "req":
+        value = rec.get("title", "")
+    elif t == "asm":
+        value = rec.get("text", "")
+    elif t == "goal":
+        value = rec.get("signal", "")
+    elif t == "dec":
+        value = rec.get("q", "")
+    elif t == "conf":
+        value = rec.get("conflict", "")
+    elif t == "link":
+        value = f"{rec.get('rel', '')} -> {rec.get('target', '')}"
+    elif t in {"ctx", "src"}:
+        value = rec.get("text", "")
+    elif t == "schema":
+        value = rec.get("v", "")
+    elif t == "spec":
+        value = rec.get("title") or rec.get("summary", "")
+    elif t == "approval":
+        value = f"{rec.get('role', '')}/{rec.get('name', '')}"
+    elif t == "notif":
+        value = f"{rec.get('consumer', '')}/{rec.get('name', '')}"
+    else:
+        value = ""
+    return " ".join(str(value).splitlines()).strip()
+
+
+def field_diff(old, new):
+    for field in SCHEMA[old["t"]]:
+        before, after = old.get(field, ""), new.get(field, "")
+        if before == after:
+            continue
+        if isinstance(before, list):
+            before = ";".join(before)
+        if isinstance(after, list):
+            after = ";".join(after)
+        label = FIELD_LABELS.get(field, field)
+        yield (f"{label}: {json.dumps(str(before), ensure_ascii=False)} -> "
+               f"{json.dumps(str(after), ensure_ascii=False)}")
+
+
+def load_baseline(path):
+    try:
+        text = Path(path).read_text(encoding="utf-8")
+    except OSError as exc:
+        print(f"error: {path}: {exc}", file=sys.stderr)
+        return None
+    lines = [line for line in text.splitlines() if line.strip()]
+    if not lines:
+        print(f"error: {path}: empty digest baseline", file=sys.stderr)
+        return None
+    header = V2_HEADER_RE.fullmatch(lines[0])
+    if header is None:
+        if V1_HEADER_RE.fullmatch(lines[0]) or V1_RECORD_RE.match(lines[0]):
+            print(f"error: {path}: this is an old digest/1 baseline; "
+                  "regenerate it with `python3 tools/specd.py digest ...`",
+                  file=sys.stderr)
+        else:
+            print(f"error: {path}: not a digest/2 baseline; regenerate it",
+                  file=sys.stderr)
+        return None
+    records = {}
+    canonical = []
+    for n, line in enumerate(lines[1:], 2):
+        if "\t" not in line:
+            print(f"error: {path}:{n}: not a digest/2 record line; "
+                  "regenerate the baseline", file=sys.stderr)
+            return None
+        sid, raw = line.split("\t", 1)
+        try:
+            parsed = parse(raw, f"{path}:{n}")
+        except SystemExit:
+            return None
+        if len(parsed) != 1:
+            print(f"error: {path}:{n}: expected one record per baseline line",
+                  file=sys.stderr)
+            return None
+        rec = parsed[0]
+        if rec["t"] == "hash":
+            continue
+        line_text = rec_line(rec)
+        if line_text != raw:
+            print(f"error: {path}:{n}: record line is not canonical; "
+                  "regenerate the baseline", file=sys.stderr)
+            return None
+        canonical.append(f"{sid}\t{line_text}")
+        records.setdefault(sid, []).append(rec)
+    aggregate = hashlib.sha256("\n".join(sorted(canonical)).encode("utf-8")).hexdigest()
+    if aggregate != header.group(1):
+        print(f"error: {path}: aggregate does not match the record lines; "
+              "regenerate the baseline", file=sys.stderr)
+        return None
+    if len(records) != int(header.group(2)):
+        print(f"error: {path}: header says {header.group(2)} spec(s), "
+              f"body has {len(records)}", file=sys.stderr)
+        return None
+    return records
+
+
+def diff_specs(current, baseline):
+    current_ids, old_ids = set(current), set(baseline)
+    changed = False
+    for sid in sorted(current_ids - old_ids):
+        print(f"+ spec {sid} (new file)")
+        changed = True
+    for sid in sorted(old_ids - current_ids):
+        print(f"- spec {sid} (deleted)")
+        changed = True
+    common = sorted(current_ids & old_ids)
+    current_groups, old_groups = {}, {}
+    for sid in common:
+        for rec in current[sid]:
+            if rec["t"] != "hash":
+                current_groups.setdefault(record_key(sid, rec), []).append(rec)
+        for rec in baseline[sid]:
+            if rec["t"] != "hash":
+                old_groups.setdefault(record_key(sid, rec), []).append(rec)
+    for key in sorted(set(current_groups) | set(old_groups)):
+        sid, t, _ = key
+        if sid not in common:
+            continue
+        before = [rec_line(r) for r in old_groups.get(key, [])]
+        after = [rec_line(r) for r in current_groups.get(key, [])]
+        if sorted(before) == sorted(after):
+            continue
+        if t == "val":
+            print(f"~ val (revalidated)  [{sid}]")
+            changed = True
+            continue
+        before_only = list((Counter(before) - Counter(after)).elements())
+        after_only = list((Counter(after) - Counter(before)).elements())
+        before_only.sort()
+        after_only.sort()
+        if len(before_only) == 1 and len(after_only) == 1:
+            old = parse(before_only[0])[0]
+            new = parse(after_only[0])[0]
+            ref = record_ref(new)
+            for detail in field_diff(old, new):
+                print(f"~ {ref}  {detail}")
+            changed = True
+            continue
+        for line in before_only:
+            rec = parse(line)[0]
+            summary = record_summary(rec)
+            print(f"- {record_ref(rec)}" + (f"  {summary}" if summary else ""))
+            changed = True
+        for line in after_only:
+            rec = parse(line)[0]
+            summary = record_summary(rec)
+            print(f"+ {record_ref(rec)}" + (f"  {summary}" if summary else ""))
+            changed = True
+    return changed
+
+
+def risks_cmd(rows):
+    matches = []
+    for row in rows:
+        for rec in row["recs"]:
+            if rec["t"] != "asm":
+                continue
+            risk = str(rec.get("risk", ""))
+            conf = str(rec.get("conf", ""))
+            if risk == "high":
+                category = "high"
+            elif conf.startswith("agent"):
+                category = "agent"
+            else:
+                continue
+            matches.append((0 if category == "high" else 1,
+                            row["id"], str(rec.get("id", "")), category, rec))
+    if not matches:
+        print("no high-risk or unconfirmed assumptions")
+        return 0
+    matches.sort(key=lambda item: (item[0], item[1], item[2], rec_line(item[4])))
+    for _, sid, _, category, rec in matches:
+        conf = str(rec.get("conf", ""))
+        conf_short = "agent" if conf.startswith("agent") else conf
+        text = " ".join(str(rec.get("text", "")).splitlines()).strip()
+        revisit = str(rec.get("revisit", "") or "-")
+        print(f"{category:<6}asm {rec.get('id', '')}  {text}  "
+              f"({conf_short}, reopen: {revisit})  [{sid}]")
+    return 0
+
+
+def digest_cmd(target, baseline=None, risks=False):
     rows = spec_manifest(target)
     if rows is None:
         return 2
-    current = {row["id"]: row["hash"] for row in rows}
+    if risks:
+        return risks_cmd(rows)
+    current = {row["id"]: row["recs"] for row in rows}
     if baseline is None:
-        aggregate = hashlib.sha256(
-            "\n".join(f"{row['id']} {row['hash']}" for row in rows).encode("utf-8")
-        ).hexdigest()
-        print(f"digest sha256:{aggregate} specs:{len(rows)}")
-        for row in rows:
-            print(f"{row['id']} sha256:{row['hash']} {row['status']} {row['path']}")
+        lines = []
+        for sid, recs in current.items():
+            for rec in recs:
+                if rec["t"] != "hash":
+                    lines.append(f"{sid}\t{rec_line(rec)}")
+        lines.sort()
+        aggregate = hashlib.sha256("\n".join(lines).encode("utf-8")).hexdigest()
+        print(f"digest/2 sha256:{aggregate} specs:{len(current)}")
+        for line in lines:
+            print(line)
         return 0
-    try:
-        text = Path(baseline).read_text(encoding="utf-8")
-    except OSError as exc:
-        print(f"error: {baseline}: {exc}", file=sys.stderr)
+    old = load_baseline(baseline)
+    if old is None:
         return 2
-    old = {}
-    for n, line in enumerate(text.splitlines(), 1):
-        if not line.strip() or MANIFEST_HEADER_RE.fullmatch(line):
-            continue
-        match = re.fullmatch(r"(\S+) sha256:([0-9a-f]{64})(?:\s+.*)?", line)
-        if not match:
-            print(f"error: {baseline}:{n}: not a digest manifest line", file=sys.stderr)
-            return 2
-        sid, value = match.group(1), match.group(2)
-        if sid in old:
-            print(f"error: {baseline}:{n}: duplicate id {sid!r}", file=sys.stderr)
-            return 2
-        old[sid] = value
-    if not old:
-        print(f"error: {baseline}: empty digest manifest", file=sys.stderr)
-        return 2
-    changed = sorted(sid for sid in current.keys() & old.keys()
-                     if current[sid] != old[sid])
-    added = sorted(current.keys() - old.keys())
-    removed = sorted(old.keys() - current.keys())
-    if not changed and not added and not removed:
+    if not diff_specs(current, old):
         print(f"unchanged: {len(current)} spec(s) match {baseline}")
         return 0
-    for sid in changed:
-        print(f"changed {sid} sha256:{old[sid][:12]} -> sha256:{current[sid][:12]}")
-    for sid in added:
-        print(f"added {sid} sha256:{current[sid][:12]}")
-    for sid in removed:
-        print(f"removed {sid} sha256:{old[sid][:12]}")
-    print(f"changed: {len(changed)} modified, {len(added)} added, "
-          f"{len(removed)} removed")
     return 1
 
 
@@ -779,11 +1002,19 @@ def main():
     ap.add_argument("--format", choices=["slf", "card"], default="slf")
     ap.add_argument("--check", action="store_true")
     ap.add_argument("--baseline", default=None)
+    ap.add_argument("--risks", action="store_true")
+    ap.add_argument("--allow-empty", action="store_true")
     args = ap.parse_args()
     if args.check and args.cmd != "render":
         die("--check is only valid with render")
     if args.baseline is not None and args.cmd != "digest":
         die("--baseline is only valid with digest")
+    if args.risks and args.cmd != "digest":
+        die("--risks is only valid with digest")
+    if args.risks and args.baseline is not None:
+        die("--risks does not take --baseline")
+    if args.allow_empty and args.cmd != "check":
+        die("--allow-empty is only valid with check")
     if args.cmd == "check":
         target = Path(args.root or args.path)
         if target.is_file():
@@ -795,11 +1026,11 @@ def main():
                 print(f"warning: {w}", file=sys.stderr)
             print(f"checked 1 spec(s): {len(errors)} block(s), {len(warnings)} warning(s)")
             return 1 if errors else 0
-        return check_root(str(target))
+        return check_root(str(target), args.allow_empty)
     if args.cmd == "index":
         index(args.path); return 0
     if args.cmd == "digest":
-        return digest_cmd(args.root or args.path, args.baseline)
+        return digest_cmd(args.root or args.path, args.baseline, args.risks)
     if args.cmd == "render" and args.check:
         return check_view(args.path)
     recs = load(args.path)
@@ -807,7 +1038,7 @@ def main():
         print(digest(recs)); return 0
     if args.cmd == "ctx":
         selected = ctx(recs, args.req)
-        print(provenance(recs, args.path, "#"))
+        print(provenance(recs, args.path, "card" if args.format == "card" else "slf"))
         for r in selected:
             print(card(r) if args.format == "card" else dump([r]).strip())
         return 0

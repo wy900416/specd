@@ -196,6 +196,11 @@ proposal_sha: "{phash}"
         assert "no specs found" in result.stderr, result.stderr
         result = run("check", "--root", str(root / "missing-root"))
         assert result.returncode == 2, result.stderr
+        result = run("check", "--root", str(empty), "--allow-empty")
+        assert result.returncode == 0, result.stderr
+        assert "note: no spec found (allowed by --allow-empty)" in result.stdout, result.stdout
+        result = run("check", "--root", str(root / "missing-root"), "--allow-empty")
+        assert result.returncode == 2, result.stderr
 
         # A file under specs/ without a spec record is checked and blocked.
         orphan = empty / "specs/orphan.slf"
@@ -203,6 +208,8 @@ proposal_sha: "{phash}"
         result = run("check", "--root", str(empty))
         assert result.returncode == 1, result.stderr
         assert "missing `spec` record" in result.stderr, result.stderr
+        result = run("check", "--root", str(empty), "--allow-empty")
+        assert result.returncode == 1, result.stderr
         orphan.unlink()
 
         # Every record type has an explicit card; none falls back to raw SLF.
@@ -240,16 +247,36 @@ proposal_sha: "{phash}"
             else:
                 raise AssertionError("card() accepted a record type with no format")
 
-        # Views start with a provenance line carrying the canonical hash.
+        # Views start with a provenance line; source paths are repo-relative.
         result = run("render", str(demo))
         first = result.stdout.splitlines()[0]
-        assert first.startswith("> specd-view "), first
+        assert first.startswith("> specd-view sha256:"), first
         assert f"sha256:{demo_hash}" in first, first
-        assert f"source={demo}" in first, first
+        assert "source=specs/system/demo.slf" in first, first
         result = run("ctx", str(demo))
         first = result.stdout.splitlines()[0]
-        assert first.startswith("# specd-view "), first
+        assert first.startswith("# specd-view sha256:"), first
         assert f"sha256:{demo_hash}" in first, first
+        result = run("ctx", str(demo), "--format", "card")
+        first = result.stdout.splitlines()[0]
+        assert first.startswith("specd-view sha:"), first
+        assert f"sha:{demo_hash[:12]}" in first, first
+        assert f"sha256:{demo_hash}" in first, first
+        assert not first.startswith("#"), first
+
+        # A spec outside any root falls back to an absolute path and warns.
+        with tempfile.TemporaryDirectory() as outside_tmp:
+            loose = Path(outside_tmp) / "loose.slf"
+            loose.write_text("\n".join([
+                "schema|specd/1",
+                "spec|loose|system|poc|draft||team|2026-12-02|Loose|Loose.",
+                "src|2026-12-02|Loose.",
+                "ctx|Loose.|none",
+            ]) + "\n")
+            result = run("render", str(loose))
+            first = result.stdout.splitlines()[0]
+            assert f"source={loose.resolve()}" in first, first
+            assert "no repository root" in result.stderr, result.stderr
 
         # render --check: 0 current, 1 stale/tampered, 2 unusable view.
         view = root / "demo.view.md"
@@ -276,15 +303,20 @@ proposal_sha: "{phash}"
         assert result.returncode == 2, result.stderr
         assert "provenance marker" in result.stderr, result.stderr
 
-        # digest is deterministic and reports what changed since a baseline.
+        # digest/2 is record-level, deterministic, and diffs at field level.
         result = run("digest", "--root", str(root))
         assert result.returncode == 0, result.stderr
-        assert f"sha256:{demo_hash}" in result.stdout, result.stdout
-        assert f"sha256:{orders_hash}" in result.stdout, result.stdout
+        first = result.stdout.splitlines()[0]
+        assert first.startswith("digest/2 sha256:"), first
+        assert "specs:2" in first, first
+        assert "demo\tspec|demo|" in result.stdout, result.stdout
+        assert "orders\tspec|orders|" in result.stdout, result.stdout
+        assert f"sha256:{demo_hash}" not in result.stdout, result.stdout
         assert result.stdout == run("digest", "--root", str(root)).stdout
         result = run("digest", str(demo))
         assert result.returncode == 0, result.stderr
         assert "specs:1" in result.stdout, result.stdout
+        assert "demo\tspec|demo|" in result.stdout, result.stdout
 
         baseline = root / "digest.baseline"
         baseline.write_text(run("digest", "--root", str(root)).stdout)
@@ -293,23 +325,95 @@ proposal_sha: "{phash}"
         assert "unchanged" in result.stdout, result.stdout
 
         original = demo.read_text()
-        demo.write_text(original.replace("A demo.", "A changed demo."))
+        demo.write_text(original.replace("it prints ok", "it prints pong"))
         result = run("digest", "--root", str(root), "--baseline", str(baseline))
         assert result.returncode == 1, result.stderr
-        assert "changed demo" in result.stdout, result.stdout
+        assert "~ req REQ-DEMO-001" in result.stdout, result.stdout
+        assert 'then: "it prints ok" -> "it prints pong"' in result.stdout, result.stdout
         demo.write_text(original)
 
         extra = root / "specs/system/extra.slf"
         write_spec(extra, "extra", status="draft")
         result = run("digest", "--root", str(root), "--baseline", str(baseline))
         assert result.returncode == 1, result.stderr
-        assert "added extra" in result.stdout, result.stdout
+        assert "+ spec extra (new file)" in result.stdout, result.stdout
         baseline.write_text(run("digest", "--root", str(root)).stdout)
         extra.unlink()
         result = run("digest", "--root", str(root), "--baseline", str(baseline))
         assert result.returncode == 1, result.stderr
-        assert "removed extra" in result.stdout, result.stdout
+        assert "- spec extra (deleted)" in result.stdout, result.stdout
 
+        # Changed field, added req, removed asm, and a compressed val line.
+        diffable = root / "specs/system/diffable.slf"
+        diffable.write_text("\n".join([
+            "schema|specd/1",
+            "spec|diffable|system|poc|draft||team|2026-12-02|Diffable|Diff.",
+            "src|2026-12-02|Diff.",
+            "ctx|Diff.|none",
+            "goal|GOAL-001|d|open|it works|REQ-DIFFABLE-001",
+            "req|REQ-DIFFABLE-001|Keep me|must|user|a thing|it runs|old then|",
+            "asm|ASM-001|Remove me|basis|low|no|never",
+            "asm|ASM-002|Change me|basis|low|no|never",
+            "val|2026-12-02T09:00:00+08:00|pass|checklists/validate.md@0123456789ab|1:p|",
+        ]) + "\n")
+        baseline.write_text(run("digest", "--root", str(root)).stdout)
+        diffable.write_text("\n".join([
+            "schema|specd/1",
+            "spec|diffable|system|poc|draft||team|2026-12-02|Diffable|Diff.",
+            "src|2026-12-02|Diff.",
+            "ctx|Diff.|none",
+            "goal|GOAL-001|d|open|it works|REQ-DIFFABLE-001",
+            "req|REQ-DIFFABLE-001|Keep me|must|user|a thing|it runs|new then|",
+            "req|REQ-DIFFABLE-900|Cancel a link|must|user|a link|it is cancelled|it is gone|",
+            "asm|ASM-002|Changed me|basis|low|no|never",
+            "val|2026-12-03T09:00:00+08:00|pass|checklists/validate.md@0123456789ab|1:p|",
+        ]) + "\n")
+        result = run("digest", "--root", str(root), "--baseline", str(baseline))
+        assert result.returncode == 1, result.stderr
+        assert "~ req REQ-DIFFABLE-001" in result.stdout, result.stdout
+        assert 'then: "old then" -> "new then"' in result.stdout, result.stdout
+        assert "+ req REQ-DIFFABLE-900  Cancel a link" in result.stdout, result.stdout
+        assert "- asm ASM-001  Remove me" in result.stdout, result.stdout
+        assert "~ asm ASM-002" in result.stdout, result.stdout
+        assert 'text: "Change me" -> "Changed me"' in result.stdout, result.stdout
+        assert "~ val (revalidated)" in result.stdout, result.stdout
+        diffable.unlink()
+
+        # v1 baselines are rejected, not guessed.
+        v1 = root / "digest.v1"
+        v1.write_text("digest sha256:" + "0" * 64 + " specs:2\n")
+        result = run("digest", "--root", str(root), "--baseline", str(v1))
+        assert result.returncode == 2, result.stderr
+        assert "old digest/1" in result.stderr, result.stderr
+
+        # --risks lists high-risk and agent-only assumptions, high first.
+        riskable = root / "specs/system/riskable.slf"
+        riskable.write_text("\n".join([
+            "schema|specd/1",
+            "spec|riskable|system|poc|draft||team|2026-12-02|Riskable|Risks.",
+            "src|2026-12-02|Risks.",
+            "ctx|Risks.|none",
+            "goal|GOAL-001|r|open|it works|REQ-RISKABLE-001",
+            "req|REQ-RISKABLE-001|Work|must|user|a thing|it runs|it works|",
+            "asm|ASM-001|High unconfirmed|basis|high|agent (POC)|before production",
+            "asm|ASM-002|Agent only|basis|low|agent (POC)|before release",
+            "asm|ASM-003|Safe|basis|low|no|never",
+        ]) + "\n")
+        result = run("digest", "--risks", "--root", str(root))
+        assert result.returncode == 0, result.stderr
+        lines = result.stdout.splitlines()
+        high = next(i for i, line in enumerate(lines) if "ASM-001" in line)
+        agent = next(i for i, line in enumerate(lines) if "ASM-002" in line)
+        assert high < agent, result.stdout
+        assert ("high  asm ASM-001  High unconfirmed  "
+                "(agent, reopen: before production)") in result.stdout
+        assert ("agent asm ASM-002  Agent only  "
+                "(agent, reopen: before release)") in result.stdout
+        assert "ASM-003" not in result.stdout, result.stdout
+        riskable.unlink()
+
+        result = run("digest", "--risks", "--root", str(root), "--baseline", str(baseline))
+        assert result.returncode == 2, result.stderr
         result = run("digest", "--root", str(root), "--baseline", str(root / "missing"))
         assert result.returncode == 2, result.stderr
         result = run("digest", "--root", str(empty))

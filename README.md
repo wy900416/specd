@@ -29,8 +29,10 @@ The end-to-end loop: [`docs/workflow.md`](docs/workflow.md).
   requirement, assumption, decision, goal, or validation record. The schema is in
   `SPEC.md` §3. `python3 tools/specd.py render` writes a Markdown view on demand.
 - **Views are traceable.** Every `ctx` card and `render` view starts with the
-  canonical hash of its source. `render --check` says whether a saved view is
-  current; `digest` says what changed since a baseline.
+  canonical hash of its source; the card leads with a short hash and the source
+  path is repo-relative. `render --check` says whether a saved view is current;
+  `digest` reports record-level changes since a baseline, and `digest --risks`
+  lists the assumptions a human should read first.
 - **Describe, don't interview.** One paragraph in, one draft out. The first
   useful answers come from a running product, not a questionnaire.
 - **One writer.** The agent writes every file; you never edit one by hand. If a
@@ -60,11 +62,14 @@ The end-to-end loop: [`docs/workflow.md`](docs/workflow.md).
 
 ```bash
 python3 tools/specd.py check --root .              # schema, refs, plans, changes
+python3 tools/specd.py check --root . --allow-empty # explicit empty-seed exception
 python3 tools/specd.py hash specs/system/<id>.slf  # canonical hash
 python3 tools/specd.py ctx <spec> --req REQ-...    # one requirement + context
 python3 tools/specd.py render <spec>               # Markdown for audit
 python3 tools/specd.py render --check <view.md>    # is this view current?
-python3 tools/specd.py digest --root .             # what changed since a baseline?
+python3 tools/specd.py digest --root .             # record-level manifest
+python3 tools/specd.py digest --root . --baseline old.digest  # what changed?
+python3 tools/specd.py digest --risks --root .     # assumptions to read first
 ```
 
 Every view starts with a `specd-view` line carrying the canonical hash, so a

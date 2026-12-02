@@ -410,16 +410,21 @@ never truncate pinned or target content. `python3 tools/specd.py ctx <spec> --re
 lines); use it instead of loading the whole spec.
 
 A `ctx` or `render` result is a **view**, not a spec. Its first line is a
-`specd-view` marker carrying the source's canonical hash and path; the marker is
-not a record and the view is not parsed as a spec. A view without the marker, or
-with a hash that no longer matches the source, is stale. `render --check <view>`
-returns `0` for a current view, `1` for a stale or tampered one, and `2` when
-the view or its source is unreadable.
+`specd-view` marker carrying the source's canonical hash and a repo-relative
+path; the marker is not a record and the view is not parsed as a spec. A card
+leads with a 12-hex short hash for a human and keeps the full hash later on the
+same line. A view without the marker, or with a hash that no longer matches the
+source, is stale. `render --check <view>` returns `0` for a current view, `1`
+for a stale or tampered one, and `2` when the view or its source is unreadable.
 
 `python3 tools/specd.py digest --root .` is the deterministic "what changed"
-command: it prints one line per spec with the full canonical hash. With
-`--baseline` it reports changed, added, and removed specs and does not read or
-judge product intent.
+command. Its `digest/2` manifest stores one canonical record line per spec; the
+aggregate is SHA-256 over the sorted `(spec-id, rec_line)` pairs. With
+`--baseline` it reports record-level changes (field-level for a modified
+record), compresses a changed `val` to one line, reports a new or deleted spec
+at file level, and does not read or judge product intent. Exit `1` means
+differences, not a tool error. `digest --risks` lists the `high` and
+agent-unconfirmed assumptions to read first.
 
 ## 13. Security
 

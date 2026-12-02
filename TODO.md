@@ -26,7 +26,7 @@
 - **T-004** — The gate is the file, including its labelled `basis`/`why`/`alt`;
   the author's outside rationale is not read.
 - **T-005** — A checker covers the mechanical subset; CI runs the tests, the
-  worked example, and the repository check when the seed has specs.
+  worked example, and the explicitly empty-seed `check --root . --allow-empty`.
 - **T-006** — One precedence order, at the top of `SPEC.md`.
 - **T-007** — "Semantic edit" is defined mechanically; the checker flags a stale
   hash.

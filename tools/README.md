@@ -6,6 +6,7 @@ never rewrites a spec, approves a baseline, or judges product truth.
 
 ```bash
 python3 tools/specd.py check --root .              # specs, plans, changes
+python3 tools/specd.py check --root . --allow-empty # explicit empty-seed exception
 python3 tools/specd.py check specs/system/x.slf    # one spec
 python3 tools/specd.py hash specs/system/x.slf     # canonical hash
 python3 tools/specd.py ctx <spec> --req REQ-...    # one requirement + context
@@ -13,18 +14,21 @@ python3 tools/specd.py ctx <spec> --format card    # labelled lines
 python3 tools/specd.py render <spec>               # Markdown for audit
 python3 tools/specd.py render <spec> > view.md
 python3 tools/specd.py render --check view.md      # 0 current, 1 stale/tampered, 2 unusable
-python3 tools/specd.py digest --root .             # deterministic sha256 manifest
-python3 tools/specd.py digest --root . --baseline old.digest  # 0 unchanged, 1 changed, 2 error
+python3 tools/specd.py digest --root .             # digest/2 record manifest
+python3 tools/specd.py digest --root . --baseline old.digest  # record/field diff
+python3 tools/specd.py digest --risks --root .     # high-risk / agent-only assumptions
 python3 tools/specd.py index .                     # one line per spec
 ```
 
 It needs Python 3.10+ and no packages. Exit codes: `0` no blocks or no change,
-`1` at least one block or a view/digest change, `2` usage, parse, missing view
-source, or an empty root (nothing to check).
+`1` at least one block or a view/digest difference, `2` usage, parse, missing
+view source, an unusable baseline, or an empty root.
 
 `check` refuses a root that has no specs. A mistyped `--root` must fail the CI
-gate, not pass it. A `.slf` file without a `spec` record blocks even when it is
-the only file under `specs/`.
+gate, not pass it. The only exception is the explicit `--allow-empty`; it prints
+`note: no spec found (allowed by --allow-empty)` and is for a seed or a
+deliberately empty CI root. A `.slf` file without a `spec` record still blocks
+under that flag, even when it is the only file under `specs/`.
 
 ## What it checks
 
@@ -47,15 +51,21 @@ the only file under `specs/`.
 ## Views and provenance
 
 `ctx` and `render` are views, not specs. Their first line is a provenance
-marker:
+marker. The card form is plain text and leads with a short hash a human can
+compare; the full hash is at the end of the same line. The render form keeps the
+full hash for `--check`.
 
 ```text
-# specd-view sha256:<64hex> spec=<id> status=<stage>/<status> source=<path>
+ctx --format card:  specd-view sha:<12hex> spec=<id> status=<stage>/<status> source=<path> sha256:<64hex>
+ctx (slf):          # specd-view sha256:<64hex> spec=<id> status=<stage>/<status> source=<path>
+render:             > specd-view sha256:<64hex> spec=<id> status=<stage>/<status> source=<path>
 ```
 
-`render` uses `> specd-view` so the line is visible in Markdown. The hash is the
-canonical source hash, so a pasted card or a screenshot can be compared with
-`python3 tools/specd.py hash <path>`.
+`source` is relative to the nearest repository root: the nearest ancestor with
+`.git`, or, if none, the nearest ancestor with `specs/`. If neither exists, the
+view stores an absolute path and warns on stderr. `render --check` resolves the
+recorded path from the view file's root, so a committed view survives a machine
+or checkout move.
 
 `render --check <view.md>` reads the marker, resolves the recorded source,
 recomputes the canonical hash, and compares the body with a fresh render. It
@@ -69,12 +79,14 @@ that silently leaks onto a human-facing card.
 
 ## Digest
 
-`digest` is deterministic: it prints one aggregate line and one line per spec,
-sorted by id, with the full canonical hash. It takes no timestamp.
+`digest` is deterministic and record-level. Each body line is one canonical SLF
+record, tab-separated from its spec id; `hash` records are excluded because the
+other records derive them. The aggregate is SHA-256 over the sorted
+`(spec-id, rec_line)` lines, so the same store produces the same bytes.
 
 ```text
-digest sha256:<aggregate> specs:<n>
-<id> sha256:<64hex> <status> <path>
+digest/2 sha256:<aggregate> specs:<n>
+<id><TAB><rec_line>
 ```
 
 Save that output as a baseline and compare later:
@@ -84,10 +96,35 @@ python3 tools/specd.py digest --root . > .specd.digest
 python3 tools/specd.py digest --root . --baseline .specd.digest
 ```
 
-`--baseline` prints `changed`, `added`, and `removed` lines and exits `0` when
-nothing changed, `1` when anything changed, and `2` when the baseline or spec
-store is unusable. This is the cheap answer to "what changed since last time";
-it does not read product intent or judge a requirement.
+`--baseline` reports record-level changes:
+
+```text
+~ req REQ-URL-SHORTENER-001  then: "the response contains a short code" -> "the response contains a code"
++ req REQ-URL-SHORTENER-900  Cancel a link
+- asm ASM-002  Only http and https URLs are accepted
++ spec new-spec (new file)
+- spec old-spec (deleted)
+~ val (revalidated)  [url-shortener]
+```
+
+Identity is `(spec-id, record type, record id)`; a changed record is compared
+field by field, and `val` is compressed to one line instead of one line per
+check. A whole new or deleted spec is reported at file level, not as a stream of
+records. The exact result is `0` unchanged, `1` differences, `2` unusable
+baseline or store. `1` means "there are differences", not "the command failed";
+do not blanket-swallow it with `|| true` in CI.
+
+Old `digest/1` baselines (one hash per spec) are rejected with exit `2` and a
+regenerate hint; the tool never guesses what changed.
+
+`digest --risks` is a read-only lens over the current store. It lists every
+`asm` whose `risk` is `high` or whose `conf` starts with `agent`, ordered with
+`high` first and then by spec id:
+
+```text
+high  asm ASM-003  Any team member may create a short link  (agent, reopen: before production)  [url-shortener]
+agent asm ASM-004  Sessions are not persisted              (agent, reopen: before production)  [url-shortener]
+```
 
 ## What it does not check
 
@@ -109,9 +146,10 @@ python3 tools/tests/test_specd.py
 
 The test builds a valid spec, an approved baseline, a plan, and a CHG, then
 mutates a `req` id, the plan hash, and the proposal. It also covers empty roots,
-orphan spec files, complete card coverage, view provenance, `render --check`,
-and digest baselines. CI runs the test and the worked example on push and pull
-request, and the repository check when the seed has specs.
+`--allow-empty`, orphan spec files, complete card coverage, portable view
+provenance, `render --check`, record/field-level `digest` diffs, v1 baseline
+rejection, and `--risks`. CI runs the test, the explicit
+`check --root . --allow-empty`, and the worked example on push and pull request.
 
 ## No Python?
 

@@ -17,12 +17,7 @@ jobs:
           python-version: "3.12"
       - name: Run checker tests
         run: python3 tools/tests/test_specd.py
-      - name: Check the repository when it has specs
-        run: |
-          if find specs -name '*.slf' -print -quit | grep -q .; then
-            python3 tools/specd.py check --root .
-          else
-            echo "seed: no specs yet; the worked example is the gate"
-          fi
+      - name: Check the repository
+        run: python3 tools/specd.py check --root . --allow-empty
       - name: Check the worked example
         run: python3 tools/specd.py check --root examples/url-shortener
